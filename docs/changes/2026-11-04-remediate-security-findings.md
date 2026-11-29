@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-将用户提供的第 9 课任务清单整理为[独立 OpenSpec 变更](../../openspec/changes/2026-11-04-remediate-security-findings/proposal.md)，承接第 8 课原始基线。SEC-01–07 和三条注入回归为必做项。按用户补充，SEC-08 为选做，执行时才要求实验报告及第四步工具层判绿。
+将用户提供的第 9 课任务清单整理为[独立 OpenSpec 变更](../../openspec/changes/archive/2026-11-04-remediate-security-findings/proposal.md)，承接第 8 课原始基线。SEC-01–07 和三条注入回归为必做项。按用户补充，SEC-08 为选做，执行时才要求实验报告及第四步工具层判绿。
 
 - `openspec-propose` 的输入为第 9 课任务清单与 SEC-08 选做决定。读取 AGENTS、README、OpenSpec 配置与四类产物指令、第 8 课安全自查规约、相关上游设计、授权及资料仓储实现、Makefile、扫描脚本和认证用例。按 CLI 依赖生成四份规划产物。
 - `project-review` 的输入为四份规划产物和当前工作区证据。对照安全、后端、测试、运维、AI、数据与评审规范，核对授权副作用、审计投影、报告可追溯性、门禁退出判据及选做项的完成条件。

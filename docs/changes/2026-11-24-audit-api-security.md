@@ -33,7 +33,7 @@
 
 ## 评审结论
 
-按 `project-review` 读取 AGENTS、README、后端、安全、测试、评审规范及安全修复规约，核对了入口授权、拒绝路径、审计事务和数据投影。按 `openspec-propose`、`openspec-apply-change` 建立并严格校验工程工具变更，按 `project-add-tests` 检查脚本的正常、失败与边界场景。业务接口、数据结构、模型和部署配置均无修改。GitHub 分支详情 API 首次核对因匿名配额返回 403；公开分支页的默认分支记录确认 main 已启用保护。工具侧性能仅以本次运行取证；拒绝审计的容量结论仍待独立验证。人工代码评审及跨机器复验待执行。[变更计划](../../openspec/changes/2026-11-24-audit-api-security/tasks.md) · [历史安全问题与处置](../../reports/security-fix-log.md)
+按 `project-review` 读取 AGENTS、README、后端、安全、测试、评审规范及安全修复规约，核对了入口授权、拒绝路径、审计事务和数据投影。按 `openspec-propose`、`openspec-apply-change` 建立并严格校验工程工具变更，按 `project-add-tests` 检查脚本的正常、失败与边界场景。业务接口、数据结构、模型和部署配置均无修改。GitHub 分支详情 API 首次核对因匿名配额返回 403；公开分支页的默认分支记录确认 main 已启用保护。工具侧性能仅以本次运行取证；拒绝审计的容量结论仍待独立验证。人工代码评审及跨机器复验待执行。[变更计划](../../openspec/changes/archive/2026-11-24-audit-api-security/tasks.md) · [历史安全问题与处置](../../reports/security-fix-log.md)
 
 ## 2026-11-24 MCP 初始化禁缓存复测
 

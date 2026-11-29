@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-本次交付[提案](../../openspec/changes/2026-11-04-add-streaming-ai-assistant/proposal.md)、[设计](../../openspec/changes/2026-11-04-add-streaming-ai-assistant/design.md)、四份增量能力规格和[实施任务](../../openspec/changes/2026-11-04-add-streaming-ai-assistant/tasks.md)。规约以第 7 课规范与已合入的开发骨架为工程基线。第 3、4 课业务仍在规划，主规格为空。第 5 课显式新增持久会话，继续按上游 QA-01 保持单次问答的无历史副作用。
+本次交付[提案](../../openspec/changes/archive/2026-11-04-add-streaming-ai-assistant/proposal.md)、[设计](../../openspec/changes/archive/2026-11-04-add-streaming-ai-assistant/design.md)、四份增量能力规格和[实施任务](../../openspec/changes/archive/2026-11-04-add-streaming-ai-assistant/tasks.md)。规约以第 7 课规范与已合入的开发骨架为工程基线。第 3、4 课业务仍在规划，主规格为空。第 5 课显式新增持久会话，继续按上游 QA-01 保持单次问答的无历史副作用。
 
 ## 验证记录
 

@@ -299,8 +299,8 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 | [工程规范](openspec/changes/establish-project-standards/tasks.md)与[开发骨架](openspec/changes/archive/2026-11-04-add-skeleton/tasks.md) | 工程规则提供约束，骨架提供应用工厂、默认拒绝、就绪与门禁 | 骨架 3.2、4 组实现与自动化验证已完成，人工复核交最终验收 1.3；[第 7 课收尾](docs/lesson-07/acceptance.md)承担相应复验、回滚和课程交付 |
 | [认证与资料](openspec/changes/archive/2026-11-04-add-class-auth-material-ingest/tasks.md) | 骨架运行基线 | 4.3 实现与完整自动化回归已完成；人工代码复核交项目最终验收 1.3，功能走查交 2.6–2.8，合并前仍须评审。下游复用 Cookie 会话、同源写入防护、当前班级身份、资料版本和撤销 |
 | [检索与问答](openspec/changes/archive/2026-11-04-add-traceable-retrieval/tasks.md) | 可运行的认证与资料，重点是原文读取、撤销和班级隔离 | 第 5 组承担自动化效果与真实依赖回归，人工标注及效果裁决交最终验收 2.4。CA-04 与检索相关主规格已按依赖顺序同步 |
-| [流式助手](openspec/changes/2026-11-04-add-streaming-ai-assistant/tasks.md) | 认证、资料和检索的可运行契约，含有限证据、出处与 QA-01 | 第 5 组完成自动化门禁及 AI 回归，四项真人复验交最终验收 2.9。反馈契约交异步教学看板 |
-| [受控 MCP](openspec/changes/2026-11-04-add-controlled-mcp-tools/tasks.md) | 独立服务可先实现，宿主接入依赖助手的技能、SSE 和私有记录 | 第 4 组完成真实 Compose 自动化互操作，真人复验交最终验收 2.10。人工教学闭环、AI 候选题与安全预检可独立于 MCP |
+| [流式助手](openspec/changes/archive/2026-11-04-add-streaming-ai-assistant/tasks.md) | 认证、资料和检索的可运行契约，含有限证据、出处与 QA-01 | 第 5 组完成自动化门禁及 AI 回归，四项真人复验交最终验收 2.9。反馈契约交异步教学看板 |
+| [受控 MCP](openspec/changes/archive/2026-11-04-add-controlled-mcp-tools/tasks.md) | 独立服务可先实现，宿主接入依赖助手的技能、SSE 和私有记录 | 第 4 组完成真实 Compose 自动化互操作，真人复验交最终验收 2.10。人工教学闭环、AI 候选题与安全预检可独立于 MCP |
 | [异步教学](openspec/changes/2026-11-04-add-async-teaching-workflows/tasks.md) | 人工建题、测验、规则评分依赖骨架与认证。候选题另需 Kafka、检索证据与固定提示配置。看板未解决数接流式助手反馈。后台索引选做，要求核心闭环自动化验证通过及已同步的 IX-01 | 第 5 组验证闭环和异步三判据，7.4 完成实现交付。课末专项复验由安全预检执行 |
 | [课末安全预检](openspec/changes/2026-11-04-add-post-async-security-precheck/tasks.md) | 异步教学 7.4 的可运行候选、5.2 并发与事务证据，以及认证、检索、配置和技能调用 | 本变更执行课程 SEC-01–07 自动化技术自查并建立 `make check-security`；真人独立复验交最终验收 4.1。异步原 7.1–7.3 已移交，不回流阻断实现 |
 | [安全修复](openspec/changes/2026-11-04-remediate-security-findings/tasks.md) | 安全预检的版本、报告和实际复现结果 | 修复并复测实际发现，复用预检安全入口。SEC-08 按第 9 课必做四步，真人观察交最终验收 4.3 |

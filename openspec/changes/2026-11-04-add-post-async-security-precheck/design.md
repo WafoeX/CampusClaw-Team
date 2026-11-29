@@ -1,6 +1,6 @@
 ## Context
 
-仓库已有认证与资料路由，`make check` 分别调用 Gitleaks 和 Trivy。当前秘密扫描包含本地 Git 引用可达历史及可跟踪的工作区文件，前端产物、运行日志和镜像仍需对候选单独取证。依赖检查已锁定扫描镜像并使用 `uv.lock`。异步教学和技能相关规约属于上游待取证能力，见[异步任务设计](../2026-11-04-add-async-teaching-workflows/design.md)和[助手设计](../2026-11-04-add-streaming-ai-assistant/design.md)。
+仓库已有认证与资料路由，`make check` 分别调用 Gitleaks 和 Trivy。当前秘密扫描包含本地 Git 引用可达历史及可跟踪的工作区文件，前端产物、运行日志和镜像仍需对候选单独取证。依赖检查已锁定扫描镜像并使用 `uv.lock`。异步教学和技能相关规约属于上游待取证能力，见[异步任务设计](../2026-11-04-add-async-teaching-workflows/design.md)和[助手设计](../archive/2026-11-04-add-streaming-ai-assistant/design.md)。
 
 ## Goals / Non-Goals
 

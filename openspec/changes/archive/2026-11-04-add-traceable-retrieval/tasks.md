@@ -51,7 +51,7 @@
 
 ## 验收证据对照
 
-实施结果归入[本变更证据](../../../docs/changes/2026-11-04-add-traceable-retrieval.md)，原始报告用忽略目录 `reports/2026-11-04-add-traceable-retrieval/`，合成评测数据放 `tests/eval/`。对照 HTTP、业务码、data 形状与实际副作用，保留请求标识、环境、失败和复测；不得写入凭据或真实个人资料。
+实施结果归入[本变更证据](../../../../docs/changes/2026-11-04-add-traceable-retrieval.md)，原始报告用忽略目录 `reports/2026-11-04-add-traceable-retrieval/`，合成评测数据放 `tests/eval/`。对照 HTTP、业务码、data 形状与实际副作用，保留请求标识、环境、失败和复测；不得写入凭据或真实个人资料。
 
 | 规格与场景 | 任务 | 证据重点 |
 | --- | --- | --- |

@@ -33,6 +33,14 @@
 - 本地 Markdown 链接检查首轮因 `git ls-files` 对中文路径输出引号转义而在读取阶段失败，未形成链接结论；改用 NUL 分隔读取后发现 23 个归档层级变化造成的相对链接缺失，修复后复跑实际检查 566 个本地链接，缺失 0。
 - README、第 7 课证据入口和最终验收就绪表已更新到主干基线 `ae30d2e`，只记录 OpenSpec 目录归档事实；课程人工验收、真实标签、候选冻结及真人结果仍保持未执行。
 
+### 交付门禁与失败复测
+
+- 首次 `make check` 的严格 OpenSpec、静态检查、602 项单元/API、4 项启动和秘密扫描通过；随后 Trivy 从 `mirror.gcr.io/aquasec/trivy-db:2` 更新漏洞库时连接超时，命令退出 2，真实集成未执行，因此该轮不计通过。
+- 缓存数据库的 `NextUpdate` 已过，未用旧库冒充结果。直接 `docker pull docker.m.daocloud.io/aquasec/trivy-db:2` 因 OCI empty config 媒体类型被 Docker 客户端拒绝；改由同一锁定 Trivy 通过 `--db-repository docker.m.daocloud.io/aquasec/trivy-db:2` 获取同 schema 2 数据库，原 High/Critical 判据扫描 `uv.lock` 为 0。
+- `CAMPUSCLAW_TEST_DOCKER_MIRROR=docker.m.daocloud.io make check` 复跑退出 0：30 项 OpenSpec、252 个 Python 文件格式、Ruff、分层、场景映射、13 个 API 清单、602 项单元/API、4 项启动、历史与工作区秘密、锁定依赖及 17 项真实集成/浏览器全部通过；集成部分 805.97 秒。依赖镜像保持 Compose 登记的完整 SHA-256。
+- 候选 `bbf492aa5ab32a4562cca8bf254b5ff757fbc047` 的安全资产采集首轮因 PTY 与 Compose 构建控制台不兼容，在 setup 阶段 1 项错误、13 项未选择；改用与完整门禁一致的非 PTY 调用后，`security_precheck` 1 项通过、13 项未选择，40.10 秒，隔离容器和卷已清理。
+- `make check-security SECURITY_ASSETS=reports/security-assets-20261129-bbf492a SECURITY_CANDIDATE=bbf492aa5ab32a4562cca8bf254b5ff757fbc047` 退出 0：412 个可达提交、工作区、前端、日志、应用镜像和 MCP 镜像秘密均为 0；锁定依赖 High 0、Critical 0；数据库 schema 2，更新时间 `2026-11-29T12:59:24.917854136Z`。
+
 ## 评审结论
 
-16 项归档、主规格同步、状态文档与本地链接整理已完成；三个未完成变更及缺人工批准的 `establish-project-standards` 保持活动状态。本文只记录助手自检，不构成人工批准。最终 `make check`、`make check-security`、远端 PR 和 CI 状态在实际执行后追加。
+16 项归档、主规格同步、状态文档、本地链接和双门禁整理已完成；三个未完成变更及缺人工批准的 `establish-project-standards` 保持活动状态。`project-review` 自检结论为可提交人工评审：本轮不改变业务、数据、模型、提示词或检索行为，没有以自动化冒充真人结果，也没有执行发布或标签。本文不构成人工批准；远端 PR 与 CI 状态在实际创建和运行后追加。

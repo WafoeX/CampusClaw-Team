@@ -23,6 +23,7 @@
 | 流式助手与受控 MCP | 创建应用、技能、私有流式会话、反馈、连接器、工具对话、MCP 服务、工具审计八项主规格；依次归档两个变更并修复活动安全变更及历史证据链接 | `openspec validate --specs --strict`；八项逐文件规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；主规格 17 项通过，全仓 32 项通过 |
 | 安全与工程门禁 | 创建安全预检、安全修复、场景追溯、共享限流四项主规格；按预检→修复顺序归档，并归档限流追溯及无 delta spec 的 API 安全审查；修复活动异步任务和既有归档链接 | `openspec validate --specs --strict`；四项逐文件规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；主规格 21 项通过，全仓 32 项通过 |
 | 学生界面刷新 | 创建 `student-interface-theme` 主规格，归档界面刷新变更；活动变更未发现指向旧目录的相对链接 | `openspec validate --specs --strict`；规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；主规格 22 项通过，全仓 32 项通过 |
+| 教学闭环能力 | 核对 PR #74、#76、#77、#78 均为 `MERGED` 且 `APPROVED`；创建拒绝审计预算、教师改分、错题讲解和异步正式交卷四项主规格，归档对应变更并修复证据入口 | `gh pr view`；`openspec validate --specs --strict`；四项规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；四项实现均已合入主干并经真实批准；主规格 26 项通过，全仓 32 项通过 |
 
 ## 评审结论
 

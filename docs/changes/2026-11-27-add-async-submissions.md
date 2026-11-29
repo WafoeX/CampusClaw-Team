@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-本变更把学生正式交卷从同步 `201` 调整为持久 `202` 受理和本人任务轮询，保持规则评分、唯一提交、答案开放、教师改分与班级隔离边界。规划和实施以 [OpenSpec 变更](../../openspec/changes/2026-11-27-add-async-submissions/proposal.md)为准。
+本变更把学生正式交卷从同步 `201` 调整为持久 `202` 受理和本人任务轮询，保持规则评分、唯一提交、答案开放、教师改分与班级隔离边界。规划和实施以 [已归档 OpenSpec 变更](../../openspec/changes/archive/2026-11-27-add-async-submissions/proposal.md)为准。
 
 ## 验证记录
 

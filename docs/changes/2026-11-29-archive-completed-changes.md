@@ -1,0 +1,25 @@
+# 2026-11-29 已完成 OpenSpec 归档整理
+
+## 变更说明
+
+本变更在 PR #79 经真实评审并合入 `main` 后，从合并提交 `ae30d2e` 建立独立分支，按依赖顺序把已完成且已有合并、评审与证据的增量规格同步到主规格，再移动到 `openspec/changes/archive/`。未完成的三个变更保持活动状态。`establish-project-standards` 虽然任务全部勾选，但 PR #1 仍为 `REVIEW_REQUIRED`，既有证据也明确人工评审未发生，因此本轮不归档。
+
+## 技能调用记录
+
+| 技能 | 输入与读取 | 动作 | 结果 |
+| --- | --- | --- | --- |
+| `openspec-archive-change` | 仓库、逐项变更名、`instructions archive`、`status --json`、proposal/design/spec/tasks | 核对工件、任务、delta spec、主规格和归档目标，逐项同步后移动目录 | 进行中；每组结果见下表 |
+| `openspec-sync-specs` | `artifactPaths.specs.existingOutputPaths` 与每项 `instructions specs --json` | 将 ADDED/MODIFIED 条款智能合并到 `openspec/specs/`，同步后逐能力比对 | 进行中；未复制 delta 操作标题到主规格 |
+| `project-review` | 本变更差异、AGENTS、README、安全及评审规范、实际命令 | 核对范围、链接、证据和人工批准边界 | 待全部归档组完成后收尾 |
+| `project-add-tests` | 纯文档/OpenSpec 归档整理 | 未补业务测试；本轮不改变运行行为 | 不适用，理由为仅同步规范、移动历史规划和修复文档链接 |
+| `project-prompt-eval` | 模型、提示词、检索参数变化核对 | 未执行模型评测 | 不适用，本轮不改变模型、提示词或检索参数 |
+
+## 验证记录
+
+| 归档组 | 同步与归档 | 实际验证 | 结果 |
+| --- | --- | --- | --- |
+| 骨架与认证资料 | 创建 `skeleton-access`、`skeleton-check`、`skeleton-runtime`、`class-auth-material-ingest` 四项主规格；归档两个已完成变更；修复 README、课程文档和活动变更引用 | `openspec validate --specs --strict`；逐文件规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；主规格 5 项通过，全仓 23 项通过 |
+
+## 评审结论
+
+当前为归档整理进行中证据，不构成人工批准。每组只在主规格同步后归档；未完成任务、缺人工评审或仍无法满足 MODIFIED 前置的变更不会移动。最终双门禁、PR 与人工评审状态在收尾时补记。

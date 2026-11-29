@@ -37,7 +37,7 @@ docker compose logs --tail=50 app
 
 登录、资料、问答和教学页面共用靛蓝与薄荷绿主题。配色、状态与窄屏规则见[产品视觉基线](docs/standards/01-产品设计规范.md#术语与视觉基线)。
 
-后续业务入口见[班级认证与资料入库任务](openspec/changes/2026-11-04-add-class-auth-material-ingest/tasks.md)。骨架的交付项见[开发骨架任务](openspec/changes/2026-11-04-add-skeleton/tasks.md)。
+后续业务入口见[班级认证与资料入库任务](openspec/changes/archive/2026-11-04-add-class-auth-material-ingest/tasks.md)。骨架的交付项见[开发骨架任务](openspec/changes/archive/2026-11-04-add-skeleton/tasks.md)。
 
 ### 本地验证班级登录
 
@@ -296,8 +296,8 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 | 变更 | 实施输入或验收前置 | 验证与评审归属 |
 | --- | --- | --- |
-| [工程规范](openspec/changes/establish-project-standards/tasks.md)与[开发骨架](openspec/changes/2026-11-04-add-skeleton/tasks.md) | 工程规则提供约束，骨架提供应用工厂、默认拒绝、就绪与门禁 | 骨架 3.2、4 组实现与自动化验证已完成，人工复核交最终验收 1.3；[第 7 课收尾](docs/lesson-07/acceptance.md)承担相应复验、回滚和课程交付 |
-| [认证与资料](openspec/changes/2026-11-04-add-class-auth-material-ingest/tasks.md) | 骨架运行基线 | 4.3 实现与完整自动化回归已完成；人工代码复核交项目最终验收 1.3，功能走查交 2.6–2.8，合并前仍须评审。下游复用 Cookie 会话、同源写入防护、当前班级身份、资料版本和撤销 |
+| [工程规范](openspec/changes/establish-project-standards/tasks.md)与[开发骨架](openspec/changes/archive/2026-11-04-add-skeleton/tasks.md) | 工程规则提供约束，骨架提供应用工厂、默认拒绝、就绪与门禁 | 骨架 3.2、4 组实现与自动化验证已完成，人工复核交最终验收 1.3；[第 7 课收尾](docs/lesson-07/acceptance.md)承担相应复验、回滚和课程交付 |
+| [认证与资料](openspec/changes/archive/2026-11-04-add-class-auth-material-ingest/tasks.md) | 骨架运行基线 | 4.3 实现与完整自动化回归已完成；人工代码复核交项目最终验收 1.3，功能走查交 2.6–2.8，合并前仍须评审。下游复用 Cookie 会话、同源写入防护、当前班级身份、资料版本和撤销 |
 | [检索与问答](openspec/changes/2026-11-04-add-traceable-retrieval/tasks.md) | 可运行的认证与资料，重点是原文读取、撤销和班级隔离 | 第 5 组承担自动化效果与真实依赖回归，人工标注及效果裁决交最终验收 2.4。归档前要求主规格有 CA-04 |
 | [流式助手](openspec/changes/2026-11-04-add-streaming-ai-assistant/tasks.md) | 认证、资料和检索的可运行契约，含有限证据、出处与 QA-01 | 第 5 组完成自动化门禁及 AI 回归，四项真人复验交最终验收 2.9。反馈契约交异步教学看板 |
 | [受控 MCP](openspec/changes/2026-11-04-add-controlled-mcp-tools/tasks.md) | 独立服务可先实现，宿主接入依赖助手的技能、SSE 和私有记录 | 第 4 组完成真实 Compose 自动化互操作，真人复验交最终验收 2.10。人工教学闭环、AI 候选题与安全预检可独立于 MCP |

@@ -1,6 +1,6 @@
 # 第 7 课验收记录
 
-更新日期：2026-11-05。Flask 分层、统一响应和日志、外置配置、MySQL/Qdrant 环境及检查入口已经交付。组员从 README 启动并接入业务。课程取证在本页跟踪。[开发者快速开始](../../README.md#开发者快速开始) · [骨架任务](../../openspec/changes/2026-11-04-add-skeleton/tasks.md)
+更新日期：2026-11-05。Flask 分层、统一响应和日志、外置配置、MySQL/Qdrant 环境及检查入口已经交付。组员从 README 启动并接入业务。课程取证在本页跟踪。[开发者快速开始](../../README.md#开发者快速开始) · [骨架任务](../../openspec/changes/archive/2026-11-04-add-skeleton/tasks.md)
 
 | 事项 | 证据和状态 |
 | --- | --- |

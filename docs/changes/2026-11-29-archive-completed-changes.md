@@ -19,6 +19,7 @@
 | 归档组 | 同步与归档 | 实际验证 | 结果 |
 | --- | --- | --- | --- |
 | 骨架与认证资料 | 创建 `skeleton-access`、`skeleton-check`、`skeleton-runtime`、`class-auth-material-ingest` 四项主规格；归档两个已完成变更；修复 README、课程文档和活动变更引用 | `openspec validate --specs --strict`；逐文件规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；主规格 5 项通过，全仓 23 项通过 |
+| 可追溯检索 | 完整合并 `CA-04`，保留原场景并增加索引撤销、清理补偿和并发场景；创建章节、索引、检索、资料问答四项主规格；归档检索变更并修复上下游链接 | `openspec validate --specs --strict`；逐能力规范化差异比对；`openspec validate --all --strict`；`make check-specs`；`git diff --check` | 通过；主规格 9 项通过，全仓 26 项通过 |
 
 ## 评审结论
 

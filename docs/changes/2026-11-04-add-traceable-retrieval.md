@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-只新增 [OpenSpec 规划](../../openspec/changes/2026-11-04-add-traceable-retrieval/proposal.md)、[设计](../../openspec/changes/2026-11-04-add-traceable-retrieval/design.md)、五份增量规格、[实施任务](../../openspec/changes/2026-11-04-add-traceable-retrieval/tasks.md)和本记录。范围涵盖章节、切片与双库发布、三模式检索、单次问答、原文与索引联动删除及课程评测。工作区已有部分骨架；第 3 课认证和资料原文变更仍处于规划阶段。本次未改动源码、规范和已有用户文档。
+只新增 [OpenSpec 规划](../../openspec/changes/archive/2026-11-04-add-traceable-retrieval/proposal.md)、[设计](../../openspec/changes/archive/2026-11-04-add-traceable-retrieval/design.md)、五份增量规格、[实施任务](../../openspec/changes/archive/2026-11-04-add-traceable-retrieval/tasks.md)和本记录。范围涵盖章节、切片与双库发布、三模式检索、单次问答、原文与索引联动删除及课程评测。工作区已有部分骨架；第 3 课认证和资料原文变更仍处于规划阶段。本次未改动源码、规范和已有用户文档。
 
 ## 验证记录
 

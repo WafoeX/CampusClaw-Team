@@ -1,6 +1,6 @@
 ## Context
 
-本仓库有 Flask 应用工厂、默认拒绝的授权服务、MySQL/Qdrant 就绪探测和真实 `make check`。认证与资料已有工作区候选，检索仍待实现。第 4 课 [QA-01](../2026-11-04-add-traceable-retrieval/specs/grounded-material-qa/spec.md) 的 `POST /api/v1/material-answers` 无会话副作用；[检索与出处](../2026-11-04-add-traceable-retrieval/specs/traceable-retrieval/spec.md) 使用班级范围、真实片段与版本。实现前按可运行上游候选、适用规约与自动化回归核对认证、错误、检索范围、出处定位及配置；发现差异先更新本变更。动机和边界见[提案](proposal.md)。
+本仓库有 Flask 应用工厂、默认拒绝的授权服务、MySQL/Qdrant 就绪探测和真实 `make check`。认证与资料已有工作区候选，检索仍待实现。第 4 课 [QA-01](../../specs/grounded-material-qa/spec.md) 的 `POST /api/v1/material-answers` 无会话副作用；[检索与出处](../../specs/traceable-retrieval/spec.md) 使用班级范围、真实片段与版本。实现前按可运行上游候选、适用规约与自动化回归核对认证、错误、检索范围、出处定位及配置；发现差异先更新本变更。动机和边界见[提案](proposal.md)。
 
 ## Goals / Non-Goals
 

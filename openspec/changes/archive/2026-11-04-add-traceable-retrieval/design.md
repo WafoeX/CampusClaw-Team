@@ -2,7 +2,7 @@
 
 ## Context
 
-见[提案](proposal.md)。复用第 3 课的当前数据库身份、同源 HTTPS Cookie 会话与写入防护、稳定 UUID、原文版本、元数据修订号和 MySQL 原文字节；正文当前不可通过 PATCH 修改。第 3 课的 [CA-04](../../specs/class-auth-material-ingest/spec.md#requirement-ca-04-授权下载与清理) 已进入主规格，可合入本变更的完整修改条款。当前 Compose 固定 MySQL 8.4 和 Qdrant 1.15.3，仅应用映射宿主端口；Qdrant 不可达时骨架 /health 为 200 且 degraded。
+见[提案](proposal.md)。复用第 3 课的当前数据库身份、同源 HTTPS Cookie 会话与写入防护、稳定 UUID、原文版本、元数据修订号和 MySQL 原文字节；正文当前不可通过 PATCH 修改。第 3 课的 [CA-04](../../../specs/class-auth-material-ingest/spec.md#requirement-ca-04-授权下载与清理) 已进入主规格，可合入本变更的完整修改条款。当前 Compose 固定 MySQL 8.4 和 Qdrant 1.15.3，仅应用映射宿主端口；Qdrant 不可达时骨架 /health 为 200 且 degraded。
 
 ## Goals / Non-Goals
 

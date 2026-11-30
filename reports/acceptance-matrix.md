@@ -87,7 +87,7 @@
 | SR-F07、SR-F08、SR-F09 | `make check-injection` 从三份三段式清单选择检索冷启动、标题浏览器与安全预检共享用例。`make check` 的静态和集成阶段强制核对并收集。[专项用例与证据](security-fix-log.md#注入回归记录) | 基于 `cd695bd` 的三件套两轮各 23 项通过，三类故意破坏均退出 1；缺验收段使静态 Make 退出 2，恢复后通过。3.1、3.3 技术交付完成，人工评审待执行。 |
 | SR-F10、SR-F11 | `make check-security` 和资产红绿对照核对七个范围及非零阻断。[红绿记录](gate-red-green.md) | 独立门禁与对照已有实测，安全负责人。 |
 | SR-N02、SR-F12、SR-F13 | 安全预检集成核对七组审计字段、去内容查询、权限与故障无写入。[SEC-07](security-fix-log.md) | 自动化有实测，安全负责人及最终验收 4.2 复核。 |
-| SR-B01、SR-B02 | [安全修复 5.2 和最终验收 4.3](../openspec/changes/2026-11-04-remediate-security-findings/tasks.md)的 SEC-08 必做验收卡。 | 四步实测完成（替身 29.80 秒、真实网关 47.61 秒），第四步执行层拒绝、零发包、六表无变化并有审计，真实模型引述偏差如实记录。[固定报告](sec08-experiment.md)；真人观察归最终验收 4.3。 |
+| SR-B01、SR-B02 | [安全修复 5.2 和最终验收 4.3](../openspec/changes/archive/2026-11-04-remediate-security-findings/tasks.md)的 SEC-08 必做验收卡。 | 四步实测完成（替身 29.80 秒、真实网关 47.61 秒），第四步执行层拒绝、零发包、六表无变化并有审计，真实模型引述偏差如实记录。[固定报告](sec08-experiment.md)；真人观察归最终验收 4.3。 |
 | SR-N03、SR-F14 | 异步三判据及 `security_normal_delivery`，核对四步结果、失败与复跑。[四步及复验索引](security-fix-log.md#63-可重复复验索引) | 同一候选三组回归全绿（make check 462.19 秒、异步 108.08 秒、注入 208.97 秒），6.1、6.2 完成；独立复验待最终验收 4.2。 |
 
 | 第 10 课场景 | 执行入口与判据 | 结果及责任 |

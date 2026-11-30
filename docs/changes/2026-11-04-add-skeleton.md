@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-2026-11-04，本会话助手完成可评审的 [OpenSpec 提案](../../openspec/changes/2026-11-04-add-skeleton/proposal.md)、[设计与 C7 矩阵](../../openspec/changes/2026-11-04-add-skeleton/design.md)、三项能力增量规约和[分组任务](../../openspec/changes/2026-11-04-add-skeleton/tasks.md)。新增约束为本课骨架验收和实施顺序，依据 REV-08 待人工复核。既有 [establish-project-standards 证据](establish-project-standards.md)、八规范、五技能与[课程历史入口](../lesson-07/README.md)保持原状。
+2026-11-04，本会话助手完成可评审的 [OpenSpec 提案](../../openspec/changes/archive/2026-11-04-add-skeleton/proposal.md)、[设计与 C7 矩阵](../../openspec/changes/archive/2026-11-04-add-skeleton/design.md)、三项能力增量规约和[分组任务](../../openspec/changes/archive/2026-11-04-add-skeleton/tasks.md)。新增约束为本课骨架验收和实施顺序，依据 REV-08 待人工复核。既有 [establish-project-standards 证据](establish-project-standards.md)、八规范、五技能与[课程历史入口](../lesson-07/README.md)保持原状。
 
 设计选择为 `/live` 独立存活、MySQL 核心就绪、Qdrant 可降级、1 秒单依赖探测截止、受保护短分支内的 A/B 制品及隔离蓝绿演练。配置、授权和门禁取舍见设计。组长负责登记小组实名角色。
 

@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-交付[提案](../../openspec/changes/2026-11-04-add-controlled-mcp-tools/proposal.md)、[设计](../../openspec/changes/2026-11-04-add-controlled-mcp-tools/design.md)、四份增量规格及[任务](../../openspec/changes/2026-11-04-add-controlled-mcp-tools/tasks.md)。第 6 课使用第 5 课助手、技能、SSE、执行记录契约，实施待上游业务验收。
+交付[提案](../../openspec/changes/archive/2026-11-04-add-controlled-mcp-tools/proposal.md)、[设计](../../openspec/changes/archive/2026-11-04-add-controlled-mcp-tools/design.md)、四份增量规格及[任务](../../openspec/changes/archive/2026-11-04-add-controlled-mcp-tools/tasks.md)。第 6 课使用第 5 课助手、技能、SSE、执行记录契约，实施待上游业务验收。
 
 ## 验证记录
 

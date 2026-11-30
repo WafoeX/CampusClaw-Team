@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-11-28，主干基线 `e2ada0d`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。本轮补齐正式交卷任务的七列审计关联并完成 H5 自动化四步回归，第 10 课技术任务推进至 9/14；最终人工验收仍为 0/21。真实课程模型效果、课程差异结论、正式告警收件、候选冻结和人工体验仍待完成。由 lezhonglezhong 统一推进收尾，按[最终验收剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选 `a0dd0a0` 及其镜像仅代表历史版本，新候选尚未冻结；历史成功不自动代表本轮全部成果通过。选题说明中的外部历史证据不作为本仓库结论。
+**当前阶段（2026-11-29，主干基线 `ae30d2e`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷任务的七列审计关联及 H5 自动化四步回归已随 PR #79 合入，第 10 课技术任务为 9/14；最终人工验收仍为 0/21。本轮归档整理已把 16 项经批准合入的完成变更同步到主规格并移入 `openspec/changes/archive/`；三个未完成变更和缺人工批准的 `establish-project-standards` 保持活动状态。真实课程模型效果、课程差异结论、正式告警收件、候选冻结和人工体验仍待完成。由 lezhonglezhong 统一推进收尾，按[最终验收剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选 `a0dd0a0` 及其镜像仅代表历史版本，新候选尚未冻结；历史成功不自动代表本轮全部成果通过。选题说明中的外部历史证据不作为本仓库结论。
 
 ## 开发者快速开始
 
@@ -37,7 +37,7 @@ docker compose logs --tail=50 app
 
 登录、资料、问答和教学页面共用靛蓝与薄荷绿主题。配色、状态与窄屏规则见[产品视觉基线](docs/standards/01-产品设计规范.md#术语与视觉基线)。
 
-后续业务入口见[班级认证与资料入库任务](openspec/changes/2026-11-04-add-class-auth-material-ingest/tasks.md)。骨架的交付项见[开发骨架任务](openspec/changes/2026-11-04-add-skeleton/tasks.md)。
+后续业务入口见[班级认证与资料入库任务](openspec/changes/archive/2026-11-04-add-class-auth-material-ingest/tasks.md)。骨架的交付项见[开发骨架任务](openspec/changes/archive/2026-11-04-add-skeleton/tasks.md)。
 
 ### 本地验证班级登录
 
@@ -179,7 +179,7 @@ uv run --locked pytest -q tests/browser
 | C7-04 最小运行骨架 | 分层与通用授权机制、空值 `.env.example`、外置配置且缺失失败、匿名 `/health` 返回版本/时间/依赖状态、单行 JSON 请求标识日志、Dockerfile/Compose 一键启动 | 已交付，主干干净源码可启动并达到就绪 |
 | C7-05 真实测试与门禁 | 健康能力正常/失败/边界用例，独立数据，一键门禁（本项目选 `make check`）；失败非零、改坏逻辑能变红 | 代码检查、断网测试和真实依赖集成已有结果，完整门禁与故障注入验收见[骨架证据](docs/changes/2026-11-04-add-skeleton.md) |
 | C7-06 独立会话与跨成员复现 | 无历史会话只给仓库/变更名能执行，另一次相同改动遵守同一规范；每名成员在自己机器按 README 冷启动 | 未执行；当前审查不充当独立会话或跨机器证据；全组与评审责任人 |
-| C7-07 回滚、归档与标签 | 本课完成当前/前一可运行版本的回滚演练，记录步骤/耗时；验收及人工评审后归档骨架变更，建立真实版本标签，证据汇总 `docs/lesson-07/` | A/B 制品与本机回滚已验证，归档及版本标签待人工验收；运维与评审责任人 |
+| C7-07 回滚、归档与标签 | 本课完成当前/前一可运行版本的回滚演练，记录步骤/耗时；验收及人工评审后归档骨架变更，建立真实版本标签，证据汇总 `docs/lesson-07/` | A/B 制品与本机回滚已验证；骨架 OpenSpec 已在依赖整理中归档，真实课程验收和版本标签仍待人工完成；运维与评审责任人 |
 
 来源：[四步与课内完成要求](https://devops.hello1023.com/课件/第7课-课件-小组项目启动/pages/project.html)、[仓库与主干保护](https://devops.hello1023.com/课件/第7课-课件-小组项目启动/pages/repo.html)、[规约验收](https://devops.hello1023.com/课件/第7课-课件-小组项目启动/pages/spec.html)、[骨架五维核查](https://devops.hello1023.com/课件/第7课-课件-小组项目启动/pages/skeleton.html)、[本课回滚演练](https://devops.hello1023.com/课件/第7课-课件-小组项目启动/pages/std-ops.html)。深入核对的 33 页来源、正式任务清单、逐项缺口和关闭条件见[第 7 课证据入口](docs/lesson-07/README.md)，文档检查见[验证记录](docs/changes/establish-project-standards.md)。
 
@@ -296,14 +296,14 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 | 变更 | 实施输入或验收前置 | 验证与评审归属 |
 | --- | --- | --- |
-| [工程规范](openspec/changes/establish-project-standards/tasks.md)与[开发骨架](openspec/changes/2026-11-04-add-skeleton/tasks.md) | 工程规则提供约束，骨架提供应用工厂、默认拒绝、就绪与门禁 | 骨架 3.2、4 组实现与自动化验证已完成，人工复核交最终验收 1.3；[第 7 课收尾](docs/lesson-07/acceptance.md)承担相应复验、回滚和课程交付 |
-| [认证与资料](openspec/changes/2026-11-04-add-class-auth-material-ingest/tasks.md) | 骨架运行基线 | 4.3 实现与完整自动化回归已完成；人工代码复核交项目最终验收 1.3，功能走查交 2.6–2.8，合并前仍须评审。下游复用 Cookie 会话、同源写入防护、当前班级身份、资料版本和撤销 |
-| [检索与问答](openspec/changes/2026-11-04-add-traceable-retrieval/tasks.md) | 可运行的认证与资料，重点是原文读取、撤销和班级隔离 | 第 5 组承担自动化效果与真实依赖回归，人工标注及效果裁决交最终验收 2.4。归档前要求主规格有 CA-04 |
-| [流式助手](openspec/changes/2026-11-04-add-streaming-ai-assistant/tasks.md) | 认证、资料和检索的可运行契约，含有限证据、出处与 QA-01 | 第 5 组完成自动化门禁及 AI 回归，四项真人复验交最终验收 2.9。反馈契约交异步教学看板 |
-| [受控 MCP](openspec/changes/2026-11-04-add-controlled-mcp-tools/tasks.md) | 独立服务可先实现，宿主接入依赖助手的技能、SSE 和私有记录 | 第 4 组完成真实 Compose 自动化互操作，真人复验交最终验收 2.10。人工教学闭环、AI 候选题与安全预检可独立于 MCP |
+| [工程规范](openspec/changes/establish-project-standards/tasks.md)与[开发骨架](openspec/changes/archive/2026-11-04-add-skeleton/tasks.md) | 工程规则提供约束，骨架提供应用工厂、默认拒绝、就绪与门禁 | 骨架 3.2、4 组实现与自动化验证已完成，人工复核交最终验收 1.3；[第 7 课收尾](docs/lesson-07/acceptance.md)承担相应复验、回滚和课程交付 |
+| [认证与资料](openspec/changes/archive/2026-11-04-add-class-auth-material-ingest/tasks.md) | 骨架运行基线 | 4.3 实现与完整自动化回归已完成；人工代码复核交项目最终验收 1.3，功能走查交 2.6–2.8，合并前仍须评审。下游复用 Cookie 会话、同源写入防护、当前班级身份、资料版本和撤销 |
+| [检索与问答](openspec/changes/archive/2026-11-04-add-traceable-retrieval/tasks.md) | 可运行的认证与资料，重点是原文读取、撤销和班级隔离 | 第 5 组承担自动化效果与真实依赖回归，人工标注及效果裁决交最终验收 2.4。CA-04 与检索相关主规格已按依赖顺序同步 |
+| [流式助手](openspec/changes/archive/2026-11-04-add-streaming-ai-assistant/tasks.md) | 认证、资料和检索的可运行契约，含有限证据、出处与 QA-01 | 第 5 组完成自动化门禁及 AI 回归，四项真人复验交最终验收 2.9。反馈契约交异步教学看板 |
+| [受控 MCP](openspec/changes/archive/2026-11-04-add-controlled-mcp-tools/tasks.md) | 独立服务可先实现，宿主接入依赖助手的技能、SSE 和私有记录 | 第 4 组完成真实 Compose 自动化互操作，真人复验交最终验收 2.10。人工教学闭环、AI 候选题与安全预检可独立于 MCP |
 | [异步教学](openspec/changes/2026-11-04-add-async-teaching-workflows/tasks.md) | 人工建题、测验、规则评分依赖骨架与认证。候选题另需 Kafka、检索证据与固定提示配置。看板未解决数接流式助手反馈。后台索引选做，要求核心闭环自动化验证通过及已同步的 IX-01 | 第 5 组验证闭环和异步三判据，7.4 完成实现交付。课末专项复验由安全预检执行 |
-| [课末安全预检](openspec/changes/2026-11-04-add-post-async-security-precheck/tasks.md) | 异步教学 7.4 的可运行候选、5.2 并发与事务证据，以及认证、检索、配置和技能调用 | 本变更执行课程 SEC-01–07 自动化技术自查并建立 `make check-security`；真人独立复验交最终验收 4.1。异步原 7.1–7.3 已移交，不回流阻断实现 |
-| [安全修复](openspec/changes/2026-11-04-remediate-security-findings/tasks.md) | 安全预检的版本、报告和实际复现结果 | 修复并复测实际发现，复用预检安全入口。SEC-08 按第 9 课必做四步，真人观察交最终验收 4.3 |
+| [课末安全预检](openspec/changes/archive/2026-11-04-add-post-async-security-precheck/tasks.md) | 异步教学 7.4 的可运行候选、5.2 并发与事务证据，以及认证、检索、配置和技能调用 | 本变更执行课程 SEC-01–07 自动化技术自查并建立 `make check-security`；真人独立复验交最终验收 4.1。异步原 7.1–7.3 已移交，不回流阻断实现 |
+| [安全修复](openspec/changes/archive/2026-11-04-remediate-security-findings/tasks.md) | 安全预检的版本、报告和实际复现结果 | 修复并复测实际发现，复用预检安全入口。SEC-08 按第 9 课必做四步，真人观察交最终验收 4.3 |
 | [第 10 课交付](openspec/changes/2026-11-04-define-lesson-10-acceptance/tasks.md)与[项目最终验收](openspec/changes/2026-11-04-project-final-acceptance/tasks.md) | 第 10 课 1–4 组完成交付验证，且纳入交付的必做能力和证据齐备后，由 5.1 冻结候选 | 项目最终验收用同一候选执行跨功能卡，结果回到第 10 课 5.2–5.4。正式人工走查只安排一轮，换候选后复验受影响场景 |
 
 课程等价由对应任务记录。正式交卷 `202` 和教师改分已经实现；第 5 课 Bearer Swagger、独立评分写入路径、JSON 技能字段、MCP 目录及去内容审计映射等差异在确认前保留为验收缺项。只暂停依赖未决契约的任务，已明确契约的独立组可以继续。

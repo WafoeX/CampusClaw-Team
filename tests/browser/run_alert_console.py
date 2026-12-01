@@ -113,6 +113,7 @@ def run():
         mac = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
         executable = executable or (str(mac) if mac.is_file() else None)
         browser = None
+        artifacts = None
         container = "campusclaw-alert-browser-" + root.name.rsplit("-", 1)[-1]
         try:
             start(directory, values, config)
@@ -204,6 +205,14 @@ def run():
                     str(artifacts),
                 ]
             subprocess.run(command, env=environment, check=True, timeout=90)
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            # CI 失败时保留浏览器自身的原因，不能只剩 DevTools 等待超时。
+            if artifacts and (artifacts / "browser.log").is_file():
+                details = (artifacts / "browser.log").read_text(errors="replace")
+                for secret in (config.panel_password, config.receiver_token):
+                    details = details.replace(secret, "[已脱敏]")
+                print("隔离浏览器失败日志：\n" + details[-8192:], file=sys.stderr)
+            raise
         finally:
             if browser:
                 browser.terminate()

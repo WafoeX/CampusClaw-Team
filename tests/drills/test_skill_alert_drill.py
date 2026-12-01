@@ -1,6 +1,7 @@
 """显式执行的实际时间演练；独立于常规集成，耗时约十三分钟。"""
 
 import json
+import os
 from pathlib import Path
 
 from tests.integration.test_alert_https import certificate
@@ -45,18 +46,27 @@ def test_L10_N05_L10_F05_real_time_skill_alert_drill(stack, tmp_path):
         "app:/tmp/feedback_runtime.py",
     )
     install_configuration_client(compose)
-    output = compose(
-        "exec",
-        "-T",
-        "-e",
-        "CAMPUSCLAW_ALERT_DRILL=1",
-        "app",
-        "python",
-        "-c",
-        "import sys; sys.path.insert(0, '/tmp'); exec(sys.argv[1])",
-        (ROOT / "tests/integration/ai_apps_runtime.py").read_text(),
-        timeout=900,
-    )
+
+    def execute():
+        return compose(
+            "exec",
+            "-T",
+            "-e",
+            "CAMPUSCLAW_ALERT_DRILL=1",
+            "app",
+            "python",
+            "-c",
+            "import sys; sys.path.insert(0, '/tmp'); exec(sys.argv[1])",
+            (ROOT / "tests/integration/ai_apps_runtime.py").read_text(),
+            timeout=900,
+        )
+
+    if os.environ.get("CAMPUSCLAW_ALERT_CONSOLE_DRILL") == "1":
+        from tests.drills.console_bridge import run_with_console
+
+        output = run_with_console(compose, execute, tmp_path, version)
+    else:
+        output = execute()
     report = json.loads(
         next(
             line.removeprefix("ALERT_DRILL ")

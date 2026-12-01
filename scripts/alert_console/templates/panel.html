@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>告警与观测 · CampusClaw</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="/static/panel.css">
+  <script src="/static/panel.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <div class="shell">
+    <aside>
+      <div class="brand"><span class="mark" aria-hidden="true">C</span><strong>CampusClaw</strong></div>
+      <p class="eyebrow">运行控制台</p>
+      <nav aria-label="运维导航"><a href="#main" aria-current="page">◉　告警与观测</a><a href="#metrics">⌁　技能指标</a><a href="#history">▤　收件历史</a></nav>
+      <div class="aside-note"><span class="pill">本机 HTTPS</span><p>每次告警有回执，<br>每次恢复可追溯。</p></div>
+    </aside>
+    <div class="workspace">
+      <header><strong>运维工作台</strong><div class="identity"><span id="owner">负责人专用</span><button id="logout" class="quiet" hidden>退出登录</button></div></header>
+      <main id="main">
+        <section class="page-intro"><p class="eyebrow">OBSERVABILITY / 告警与观测</p><h1>让异常有迹可循</h1><p class="muted">查看技能运行情况、告警送达与恢复记录。</p></section>
+        <p id="message" class="notice" role="status" aria-live="polite">正在连接本机服务…</p>
+        <button id="retry" class="primary" hidden>重新加载</button>
+        <section id="login-panel" class="card login-card" hidden>
+          <span class="pill">仅限运维负责人</span><h2>登录告警面板</h2><p class="muted">使用本机生成的面板口令。接收令牌仅供发送器使用。</p>
+          <form id="login-form"><label for="password">面板口令</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required><button type="submit" class="primary">登录面板</button></form>
+        </section>
+        <div id="dashboard" hidden>
+          <section class="toolbar" aria-label="观测筛选">
+            <label for="version">候选版本<select id="version"><option value="">暂无候选</option></select></label>
+            <label for="state">收件状态<select id="state"><option value="">全部状态</option><option value="firing">告警中</option><option value="resolved">已恢复</option></select></label>
+            <button id="refresh" class="primary">↻ 刷新</button>
+            <label class="auto"><input id="auto" type="checkbox" checked>每 15 秒刷新</label>
+          </section>
+          <div class="summary-grid">
+            <article class="card summary"><span class="muted">当前告警</span><strong id="active">—</strong><small id="active-note">等待收件</small></article>
+            <article class="card summary"><span class="muted">已收事件</span><strong id="total">—</strong><small>该候选 · 最近 90 天</small></article>
+            <article class="card summary"><span class="muted">最近送达</span><strong id="delivery">—</strong><small>首次持久回执 · 目标 ≤ 120 秒</small></article>
+            <article class="card summary"><span class="muted">采样状态</span><strong id="freshness">暂无</strong><small id="sampled-at">等待指标采样</small></article>
+          </div>
+          <section class="section-heading" id="metrics"><div><p class="eyebrow">SKILL METRICS</p><h2>技能运行趋势</h2></div><span class="muted">近 1 小时 · 每窗 5 分钟</span></section>
+          <div class="chart-grid">
+            <article class="card chart-card"><h3>技能调用量</h3><p class="muted">每个技能独立计数</p><div id="calls-chart" class="chart"></div><div id="calls-legend" class="legend"></div></article>
+            <article class="card chart-card"><h3>逐技能错误率</h3><p class="muted">失败次数 ÷ 调用次数</p><div id="errors-chart" class="chart"></div><div id="errors-legend" class="legend"></div></article>
+            <article class="card chart-card"><h3>接口 P95</h3><p class="muted">业务 API 响应时间 · 毫秒</p><div id="latency-chart" class="chart"></div><div id="latency-legend" class="legend"></div></article>
+            <article class="card chart-card"><h3>教学队列深度</h3><p class="muted">每个窗口的最后一次待处理数</p><div id="queue-chart" class="chart"></div><div id="queue-legend" class="legend"></div></article>
+          </div>
+          <details class="card"><summary>查看各窗口的指标数值</summary><div id="metric-table" class="table-wrap"></div></details>
+          <section class="section-heading" id="history"><div><p class="eyebrow">EVENT INBOX</p><h2>告警收件历史</h2></div><span id="event-count" class="muted">最近 100 条</span></section>
+          <section class="card inbox"><div id="events-empty" class="empty" hidden><span aria-hidden="true">◎</span><h3>暂无收件记录</h3><p>发送器接入后，告警与恢复回执会显示在这里。</p></div><div class="table-wrap" id="event-table"></div></section>
+          <section class="rule-card"><strong>当前告警规则</strong><p>5 分钟内至少 20 次调用，错误率严格大于 1% 且持续 5 分钟。每 15 秒评估一次，触发后 120 秒内取得收件回执。</p></section>
+          <footer><span id="updated">尚未刷新</span><span>仅展示去内容运维数据 · 缺样不等于正常</span></footer>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

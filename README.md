@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-11-29，主干基线 `ae30d2e`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷任务的七列审计关联及 H5 自动化四步回归已随 PR #79 合入，第 10 课技术任务为 9/14；最终人工验收仍为 0/21。本轮归档整理已把 16 项经批准合入的完成变更同步到主规格并移入 `openspec/changes/archive/`；三个未完成变更和缺人工批准的 `establish-project-standards` 保持活动状态。真实课程模型效果、课程差异结论、正式告警收件、候选冻结和人工体验仍待完成。由 lezhonglezhong 统一推进收尾，按[最终验收剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选 `a0dd0a0` 及其镜像仅代表历史版本，新候选尚未冻结；历史成功不自动代表本轮全部成果通过。选题说明中的外部历史证据不作为本仓库结论。
+**当前阶段（2026-12-01，主干基线 `a33c2c9`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷七列审计及 H5 自动化四步回归随 PR #79 合入；第 10 课仍为 9/14，最终人工验收为 0/21。磁盘归档目录有 17 个变更、主规格 26 项。四个既有活动变更之外，本工作区新增本机告警接收与面板变更，技术任务 5/5、双门禁通过，待人工复核且尚未提交/合入；负责人由用户本人承担，入口和凭据说明见[本机告警服务](docs/operations/alert-console.md)。真实课程模型效果、同候选业务告警演练、门限评审、候选冻结和人工体验仍待完成。由 lezhonglezhong 统一推进收尾，按[最终验收剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选 `a0dd0a0` 及其镜像仅代表历史版本，新候选尚未冻结；历史成功不自动代表本轮全部成果通过。选题说明中的外部历史证据不作为本仓库结论。
 
 ## 开发者快速开始
 
@@ -283,6 +283,8 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 持续演练可用 `uv run --locked python -m scripts.watch_skill_alerts` 轮询完整候选日志，每 15 秒衔接评估与投递。按[轮询入口](reports/delivery-runtime.md#第-10-课告警轮询入口41-部分)设置固定起点、结束时间和追加中的日志文件。
 
 运行 `uv run --locked python scripts/check_pytest.py -q -s tests/drills/test_skill_alert_drill.py` 可在一次性 Compose 中执行约十三分钟的实际时间演练，使用固定模型故障替身、真实 MySQL 和临时 TLS 收件端。该命令独立于常规门禁，完整经过五分钟持续条件、拒收重试和恢复窗口，脱敏产物写入本机 `reports/observability/drill-*`。
+
+2026-12-01 用户已明确承担告警责任，并授权建立本机接收端与面板。新增服务的面板为 `https://localhost:9443`，收件入口为 `https://localhost:9443/api/v1/alerts`；接收令牌和独立面板口令已生成到 Git 忽略的私有配置。启动、证书信任、登录、采样和发送方法见[本机告警服务](docs/operations/alert-console.md)，实际进度见[告警交接](reports/delivery-runtime.md#2026-12-01-本机告警服务交接)。该地址仅本机可用，配置与接口测试不等于完整的 4.1 连续失败演练；4.1 完成后才进入候选冻结。
 
 教学压测复用隔离 Compose，可用环境配置控制并发、样本数和合成数据量。复跑参数、分页索引效果及回退验证见[压测报告](reports/bench.md)。
 

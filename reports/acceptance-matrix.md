@@ -92,7 +92,7 @@
 
 | 第 10 课场景 | 执行入口与判据 | 结果及责任 |
 | --- | --- | --- |
-| L10-F01 | 本矩阵、`scripts/scenario_trace.py`、[5.1 候选清单](candidate-checklist.md)，核对缺项和版本。 | 前四组核对完毕，候选固定为 `a0dd0a0`（CI 44506786210 三任务全绿，镜像摘要、配置与演示数据见清单）。4.1 两项真人确认与 4.3 课程结论已登记去向；评测人员指定与冻结决定待验收负责人，当前候选未冻结。 |
+| L10-F01 | 本矩阵、`scripts/scenario_trace.py`、[5.1 候选清单](candidate-checklist.md)，核对缺项和版本。 | `a0dd0a0` 仅为历史输入，新候选未冻结。4.3 自动化技术项已完成；4.1 负责人和本机通道已落实，门限评审与同候选实际业务送达证据仍未齐备，仍属冻结前置。课程语义与真人试用按最终验收登记，不能据此豁免告警交付。 |
 | L10-N01 | 隔离集成 `cold_start_and_recovery` 运行 [两轮解题引导](../tests/integration/ai_apps_runtime.py)，通过会话消息 API 核对 SSE 增量、持久回复及引用。 | 固定替身下两轮通过，2026-11-19 复跑退出 0、161.21 秒。人工教学意图待最终验收。教学实施人、验收人。 |
 | L10-N02 | 隔离集成和浏览器核对教师改分、修订审计、迟到结果保护以及学生/教师/汇总视图。 | PR #76 已合入；固定替身、事务回滚、并发修订和 390px 浏览器改分已通过，最终候选人工教学意图待验收。教学实施人、验收人。 |
 | L10-N03 | 隔离集成运行 [错题回顾](../tests/integration/teaching_runtime.py)和[模型会话](../tests/integration/ai_apps_runtime.py)，浏览器回归覆盖启动、增量、追问、取消与重试。 | PR #77 已合入；确定性固定槽位、空引用、短答案及注入边界已执行，真实课程模型质量和真人体验归最终验收。教学实施人。 |
@@ -100,7 +100,7 @@
 | L10-F03 | 同一断言前后执行 `make check` 和 CI，核对合入与构建的阻断及恢复。 | 红绿实测通过；两条命令于 2026-11-19 在候选 `d7ac3d1` 复核退出 0（make check 引用 6.1 等价运行）。管理员同日将 `make check-security` 加入 main 必需状态检查，与 `make check` 并列，双门禁均为主干准入条件。实施人、仓库管理员。 |
 | L10-N04、L10-F04 | 候选构建与隔离 `cold_start_and_recovery`，核对版本、制品、配置失败和停库撤流。 | 实测通过，证据见制品运行报告。运维负责人。 |
 | L10-N05 | 4.1 复用审计关联、`cold_start_and_recovery`、`real_kafka` 及 `tests/unit/test_observability_dashboard.py`。 | 同一隔离候选的三种技能、接口 P95 和真实队列已出图，浏览器对照通过。持续失败与本地 HTTPS 告警送达由 2026-11-18 实际时间演练覆盖；剩正式阈值评审确认与负责人收件。运维负责人。[面板实测](delivery-runtime.md#第-10-课运行观测面板41-部分) |
-| L10-F05 | 4.1，规则、`tests/unit/test_alert_delivery.py`、`tests/integration/test_alert_receiver.py` 和 `tests/integration/test_alert_https.py` 核对缺样、TLS、回执和重试。 | 本地 HTTP/TLS 接收端与实际命令回归通过。持续故障演练证据见实际时间演练行；剩正式阈值、负责人收件与正式收件通道登记。运维负责人。[HTTPS 复验](delivery-runtime.md#2026-11-18-本地-https-命令行复验) |
+| L10-F05 | 4.1，规则、`tests/unit/test_alert_delivery.py`、`tests/integration/test_alert_receiver.py` 和 `tests/integration/test_alert_https.py` 核对缺样、TLS、回执和重试。 | 2026-12-01，基线 `a33c2c9` 的面板/告警定向22+2项通过；后续用户接手，新增本机接收与在线面板17+2项通过、凭据已配置。Docker已恢复，同候选实际业务连续失败演练仍待收口。[本轮复验与交接](delivery-runtime.md#2026-12-01-本机告警服务交接) |
 | L10-N05、L10-F05 的轮询衔接 | `tests/unit/test_alert_watcher.py` 和既有 HTTPS 集成核对自动评估、未确认重试及恢复顺序。 | 注入时间回归、一轮真实 TLS 命令和下行的实际时间演练通过。[轮询入口](delivery-runtime.md#第-10-课告警轮询入口41-部分) |
 | L10-N05、L10-F05 的实际时间演练 | `tests/drills/test_skill_alert_drill.py`，隔离 MySQL、真实应用入口、固定故障替身与本地 HTTPS。 | 690.43 秒演练通过，53 次失败和 33 次成功，1 次拒收后重试确认及恢复确认。正式负责人收件与阈值待确认。[实际取证](delivery-runtime.md#2026-11-18-实际结果) |
 | L10-N06、L10-F06 | 4.2 同口径两轮，按提交、查询、检索和消费吞吐核对饱和与改进。 | 两轮有效测量通过。最初环境与夹具失败保留，未纳入对照。性能实施人。[压测取证](bench.md) |

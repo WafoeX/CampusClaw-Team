@@ -1,5 +1,37 @@
 # 第 10 课 5.1 候选准备清单
 
+## 修复源码040f079（最新）
+
+拟冻结源码为 `040f079c824d2da65312fee4f8e7139c39e59588`，已推送[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)。修复为测试浏览器增加独立可写XDG配置/缓存目录；原远端Crashpad失败已有实际日志，页面、安全、TLS断言及全部门禁保留。[PR CI 46663457863](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663457863)和[分支CI 46663445395](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663445395)的完整双门禁及自动构建均成功。源码040f079的本机及远端制品、690.36秒连续告警、九服务冷启动与19请求烟测通过，详见[最新候选证据](delivery-runtime.md#040f079-浏览器修复后的交付候选)。配置、两班合成数据、模型别名及人员沿用下表；技术输入已齐备，交lezhonglezhong作出冻结决定，尚未冻结。
+
+## 后继源码029a848（历史）
+
+此前源码 `029a8485bcfb6dd0ae41c90596c592816f2c997b` 的本机镜像、九服务冷启动、19请求烟测和690.37秒演练通过，触发/恢复回执0.979431/1.110227秒。但[CI 46656944690](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46656944690)两次attempt仍因Linux浏览器启动失败而阻断构建，不能冻结；本轮换候选502及冷启动恢复见[历史候选复测](delivery-runtime.md#029a848-后继候选与冷启动复验)。
+
+正式规则已由用户确认，4.1已完成。5.1的冻结决定由lezhonglezhong基于完整新候选输入作出，独立复验由用户本人担任。本清单没有代填冻结决定、人工观察或合并批准。
+
+## 2026-12-01 固定配置与评测人员
+
+以下为最新源码040f079的固定输入，人员、配置和合成数据定义沿用本轮确认。29f7ff7首轮本地成功与远端失败均保留在[运行证据](delivery-runtime.md#2026-12-01-连续告警与候选复验)，不能当作最终候选的远端成功。
+
+| 固定项 | 本轮实际输入 |
+| --- | --- |
+| 验收负责人 | lezhonglezhong（用户于2026-12-01明确指定） |
+| 独立复验同伴 | 用户本人（同次指定）；仍须实际从干净目录复验并留记录 |
+| 告警负责人 | 用户本人；本机收件与面板已配置并实测 |
+| 源码与制品 | 040f079完整提交见页首；本机arm64镜像摘要及层检查见[运行证据](delivery-runtime.md#040f079-浏览器修复后的交付候选) |
+| 应用入口 | `https://localhost:8444`，九服务已启动、探针就绪；本机可访问，跨机器复验需在独立机器依README创建自己的环境 |
+| 告警入口 | `https://localhost:9443`；690.36秒实际演练，firing/resolved回执分别0.582715秒、0.718646秒，活动告警0 |
+| 运行配置 | 本克隆 `runtime/acceptance/config.json` 26键，根 `.env.example` 27键；秘密仅私有环境，键集合见下 |
+| 模型配置 | `CHAT_MODEL=course-chat`、`EMBEDDING_MODEL=course-embedding`、维度2048、检索阈值0.449357；这里只固定网关配置别名，不冒充底层模型快照或真实质量通过 |
+| 合成数据 | `seed_demo_accounts` 的A/B班各一师一生；`smoke_acceptance`增加本轮合成资料、题目及测验，19请求、正式提交幂等与持久平均分5；无真实学生数据 |
+| 账号与秘密 | `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`；口令仅在私有配置的 `CAMPUSCLAW_SEED_PASSWORD`，面板口令独立 |
+| 未执行 | 真人业务/体验、独立机器、真实模型评测与课程口径确认、代码合并评审；均交最终验收，不伪造结果 |
+
+运行配置26键：`APP_BUILD_REVISION`、`APP_HOST_PORT`、`APP_PUBLIC_ORIGIN`、`CAMPUSCLAW_SEED_PASSWORD`、`CHAT_API_KEY`、`CHAT_BASE_URL`、`CHAT_MODEL`、`DEMO_GID`、`DEMO_UID`、`EMBEDDING_API_KEY`、`EMBEDDING_BASE_URL`、`EMBEDDING_DIM`、`EMBEDDING_MODEL`、`MCP_SERVICE_NETWORK`、`MCP_SERVICE_TOKEN`、`MYSQL_DATABASE`、`MYSQL_HOST`、`MYSQL_PASSWORD`、`MYSQL_PORT`、`MYSQL_ROOT_PASSWORD`、`MYSQL_USER`、`QDRANT_API_KEY`、`QDRANT_URL`、`RETRIEVAL_MIN_SCORE`、`TEACHING_JOBS_ENABLED`、`TOOL_PRACTICE_SIGNING_KEY`。告警服务另有 `ALERT_OWNER`、`ALERT_PANEL_URL`、`ALERT_RECEIVER_URL`、`ALERT_RECEIVER_TOKEN`、`ALERT_PANEL_PASSWORD`、`ALERT_DATA_DIR`、`SSL_CERT_FILE` 七键；证书/私钥和配置均被Git忽略。
+
+正式规则确认已完成：用户于2026-12-01在本会话明确“确认沿用现有规则”，即五分钟窗口至少20次、错误率严格大于1%持续五分钟、15秒评估、120秒回执。此前[PR #50](https://github.com/WafoeX/CampusClaw-Team/pull/50)的代码批准明确保留正式阈值待评审，本次依据新确认收口4.1，不倒填历史批准。5.1仍由lezhonglezhong基于完整输入作出冻结决定；真人结果不作为冻结前置。
+
 ## 2026-11-28 本轮候选状态
 
 主干盘点基线为 `e2ada0d`，本轮新候选未冻结。下方 `a0dd0a0`、CI 与镜像摘要为历史固定输入，不包含其后的安全、界面、教师改分、错题讲解、正式交卷及审计关联，不能直接用于本轮全部功能的正式验收。先按[剩余事项表](final-acceptance-readiness.md)关闭技术前置，再记录新候选的完整提交、双门禁与构建运行、两个镜像摘要、完整配置键集合、合成数据和模型信息；尚无结果不填占位摘要。
@@ -19,7 +51,7 @@
 | 2.3 红绿演练 | [x] | 完成。改坏、阻断与恢复记录见 `reports/gate-red-green.md`。 |
 | 3.1 制品、容器与迁移 | [x] | 完成。镜像无源码/构建工具/秘密、缺配置与停库阻断证据见 `reports/delivery-runtime.md`。 |
 | 3.2 推送后自动门禁与构建 | [x] | 完成。运行编号、源提交、镜像标签与摘要、运行版本见 `reports/delivery-runtime.md` 及下方固定输入。 |
-| 4.1 告警（L10-N05、L10-F05） | [ ] | 证据收口已合入（PR #60）：实际时间演练 690.43 秒（53 失败/33 成功、1 次拒收后重试、恢复确认）已归档 `reports/delivery-runtime.md`。剩正式阈值评审确认并入库、负责人与正式收件通道两项真人项。 |
+| 4.1 告警（L10-N05、L10-F05） | [x] | 2026-12-01：用户确认正式规则，040f079三个技能实际690.36秒演练、面板、触发/恢复送达及503重试反例均通过。[最新取证](delivery-runtime.md#2026-12-01-连续告警与候选复验) |
 | 4.2 压测（L10-N06、L10-F06） | [x] | 完成。两轮同口径数据、改进与饱和点见 `reports/bench.md`。 |
 | 4.3 H5 四步回归（L10-N07、L10-F07、L10-F08） | [x] | `58cb77c` 于 2026-11-28 在隔离 Chromium/MySQL 通过（1 项、148.93 秒）：同源 Cookie、明确来源、正式交卷 202/三态、受理与终态七列审计、跨班空结果均已验证。三名真实使用者试用与反馈归最终验收 4.5。 |
 
@@ -34,11 +66,14 @@
 - 数据：演示数据由 `app/adapters/auth_repository.py` 的 `seed_demo_accounts`（第 165 行）合成两班演示账号，无真实用户数据。
 - 准入：main 必需状态检查为 `make check` 与 `make check-security` 双门禁（2026-11-19 起）。
 
-## 未执行的真人项登记（不作为冻结前置）
+## 告警交付已收口与冻结决定
+
+4.1于2026-12-01完成：负责人、本机通道、正式规则确认及源码040f079的实际时间技术取证均齐备。5.1的源码、制品、配置、数据和人员已整理；冻结仍由lezhonglezhong作出实际决定，不能代填。具体证据见[连续演练](delivery-runtime.md#2026-12-01-连续告警与候选复验)。
+
+## 冻结后统一执行的真人项
 
 | 项 | 去向 |
 | --- | --- |
-| 4.1 正式阈值评审确认并入库、负责人与正式收件通道 | 运维负责人 |
 | Cookie/Swagger、评分写入及已实现 H5 审计的课程语义结论 | 最终验收 1.5 |
 | 5.2 跨功能主路径、失败与边界的人工走查 | 最终验收 1.3 |
 | 5.3 另一人干净目录独立启动与四步复验 | 最终验收 4.4 |

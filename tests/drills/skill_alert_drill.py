@@ -16,7 +16,7 @@ from scripts.watch_skill_alerts import watch
 
 
 def run_skill_alert_drill(
-    *, request, frames, service, model, path, skills, target, version, initial
+    *, request, frames, service, model, path, skills, target, version, initial, backlog
 ):
     folder = Path("/tmp/alert-drill")
     folder.mkdir()
@@ -24,6 +24,18 @@ def run_skill_alert_drill(
     source.write_text("".join(json.dumps(row) + "\n" for row in initial))
     started = datetime.now(UTC)
     monotonic = time.monotonic()
+    metadata = folder / "metadata.pending"
+    metadata.write_text(
+        json.dumps(
+            {
+                "version": version,
+                "skills": list(skills),
+                "start": started.isoformat(),
+                "until": (started + timedelta(seconds=690)).isoformat(),
+            }
+        )
+    )
+    metadata.replace(folder / "metadata.json")
     receipts, polls = {}, []
     reject = [True]
     watcher_result = []
@@ -127,6 +139,18 @@ def run_skill_alert_drill(
                             break
                         threading.Event().wait(0.01)
                     assert service.capacity.active == 0
+                    # 使用与 teaching-relay 相同的仓储查询读取真实隔离库积压。
+                    print(
+                        json.dumps(
+                            {
+                                "ts": datetime.now(UTC).isoformat(),
+                                "version": version,
+                                "module": "teaching_backlog",
+                                **backlog(),
+                            }
+                        ),
+                        flush=True,
+                    )
                     # 先满足窗口的最小样本量，再每十秒持续产生实际请求。
                     if sum(counts.values()) >= 20:
                         time.sleep(10)

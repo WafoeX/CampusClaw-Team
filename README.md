@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-11-29，主干基线 `ae30d2e`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷任务的七列审计关联及 H5 自动化四步回归已随 PR #79 合入，第 10 课技术任务为 9/14；最终人工验收仍为 0/21。本轮归档整理已把 16 项经批准合入的完成变更同步到主规格并移入 `openspec/changes/archive/`；三个未完成变更和缺人工批准的 `establish-project-standards` 保持活动状态。真实课程模型效果、课程差异结论、正式告警收件、候选冻结和人工体验仍待完成。由 lezhonglezhong 统一推进收尾，按[最终验收剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选 `a0dd0a0` 及其镜像仅代表历史版本，新候选尚未冻结；历史成功不自动代表本轮全部成果通过。选题说明中的外部历史证据不作为本仓库结论。
+**当前阶段（2026-12-01，主干基线 `a33c2c9`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷七列审计及 H5 自动化四步回归随 PR #79 合入。本机 HTTPS 告警面板、连续失败与送达/恢复、九服务预验收已落实，代码进入[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)。修复源码 `040f079` 的分支与PR双门禁、自动镜像构建均通过；同版本690.36秒连续告警、九服务冷启动与19请求烟测也通过，见[最新运行证据](reports/delivery-runtime.md#040f079-浏览器修复后的交付候选)。第10课目前10/14，4.1技术取证及正式规则确认已完成；5.1冻结决定尚未作出，最终人工验收0/21。验收负责人lezhonglezhong，告警及独立复验由用户本人负责。主规格26项、归档变更17个、活动变更5个；新增告警变更技术5/5、代码待人工评审及合入。真实课程模型效果、课程差异、真人体验与独立机器复验仍按[剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选及外部历史证据不能代表本轮成果；完整配置、数据及人员见[候选清单](reports/candidate-checklist.md)。
 
 ## 开发者快速开始
 
@@ -284,6 +284,8 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 运行 `uv run --locked python scripts/check_pytest.py -q -s tests/drills/test_skill_alert_drill.py` 可在一次性 Compose 中执行约十三分钟的实际时间演练，使用固定模型故障替身、真实 MySQL 和临时 TLS 收件端。该命令独立于常规门禁，完整经过五分钟持续条件、拒收重试和恢复窗口，脱敏产物写入本机 `reports/observability/drill-*`。
 
+2026-12-01 用户已明确承担告警责任，并授权建立本机接收端与面板。新增服务的面板为 `https://localhost:9443`，收件入口为 `https://localhost:9443/api/v1/alerts`；接收令牌和独立面板口令已生成到 Git 忽略的私有配置。启动、证书信任、登录、采样和发送方法见[本机告警服务](docs/operations/alert-console.md)，实际进度见[告警交接](reports/delivery-runtime.md#2026-12-01-本机告警服务交接)。该地址仅本机可用，配置与接口测试不等于完整的 4.1 连续失败演练；4.1 完成后才进入候选冻结。
+
 教学压测复用隔离 Compose，可用环境配置控制并发、样本数和合成数据量。复跑参数、分页索引效果及回退验证见[压测报告](reports/bench.md)。
 
 ## 小组协作与增量流程
@@ -450,6 +452,8 @@ make check-security SECURITY_ASSETS=reports/security-assets SECURITY_CANDIDATE="
 
 ### 完整预验收环境
 
-在干净提交上运行 `uv run --locked python -m scripts.start_acceptance start`，可用本克隆独立的 Compose 项目、合成数据库和回环端口启动 app、HTTPS 网关、MySQL、Qdrant、MCP、Kafka、relay 与 worker。依赖仓库不可达时可追加 `--mirror-host=<镜像仓库主机名>`；工具只转换已知依赖并保留完整 SHA-256。`status` 核对八项服务、双探针和实际提交版本，`smoke` 通过真实 HTTPS 和数据库验证三种合成身份、跨班隐藏、答案开放边界、草稿、交卷幂等及教师汇总，`stop` 只停止本克隆服务并保留数据卷和私有配置。
+在干净提交上运行 `uv run --locked python -m scripts.start_acceptance start`，可用本克隆独立的 Compose 项目、合成数据库和回环端口启动 app、HTTPS 网关、MySQL、Qdrant、MCP、Kafka、relay 与 worker。依赖仓库不可达时可追加 `--mirror-host=<镜像仓库主机名>`；工具只转换已知依赖并保留完整 SHA-256。`status` 核对九项服务、双探针和实际提交版本，`smoke` 通过真实 HTTPS 和数据库验证三种合成身份、跨班隐藏、答案开放边界、草稿、交卷幂等及教师汇总，`stop` 只停止本克隆服务并保留数据卷和私有配置。
+
+切换源码候选时，先运行 `uv run --locked python -m scripts.start_acceptance stop`，检出目标完整提交后再执行 `start`、`smoke`。该入口按冷启动取证；仅替换运行中的应用容器可能使旧网关继续使用先前上游地址并返回502。保留首次失败日志后，用上述停启流程复验，不删除数据卷。2026-12-01从29f7ff7切至029a848的实际失败及恢复见[候选复测](reports/delivery-runtime.md#029a848-后继候选与冷启动复验)。
 
 私有状态位于忽略目录 `runtime/acceptance/`。合成账号为 `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`，口令只从 `runtime/acceptance/config.json` 的 `CAMPUSCLAW_SEED_PASSWORD` 在本机读取，不输出到终端或提交。HTTPS 地址为 `https://localhost:8444`，证书只用于该隔离环境。根目录私有 `.env` 可提供 `CHAT_*`、`EMBEDDING_*` 和 `RETRIEVAL_MIN_SCORE`；缺少时状态明确为未配置，确定性烟测不能替代真实模型或真人最终验收。真实运行证据见[完整隔离预验收环境](docs/changes/2026-11-25-acceptance-environment.md)。

@@ -1498,6 +1498,12 @@ malformed = frames(
 assert [name for name, _ in malformed] == ["meta", "error"]
 assert malformed[-1][1]["code"] == 1501
 session_chat.failure = None
+# error 终帧不代表后台生产者已释放模型租约；与前面的 invalid-turn 同样等待清理。
+for _ in range(100):
+    if service.capacity.active == 0:
+        break
+    threading.Event().wait(0.01)
+assert service.capacity.active == 0
 # 后续脚本会演练跨多个历史版本的物理降级，先清理本段合成专用技能。
 with engine.begin() as connection:
     connection.execute(skills.delete().where(skills.c.id == mistake_skill["id"]))
@@ -1800,6 +1806,8 @@ print("OBSERVABILITY_CAPTURE " + json.dumps(observations + http_observations))
 print("L10_N05_SKILL_OBSERVATIONS_OK: skills=3 succeeded=3 failed=1 interrupted=1")
 
 if os.environ.get("CAMPUSCLAW_ALERT_DRILL") == "1":
+    from app.adapters.teaching_jobs import TeachingJobs
+
     exec(Path("/tmp/skill_alert_drill.py").read_text())
     globals()["run_skill_alert_drill"](
         request=request,
@@ -1811,6 +1819,7 @@ if os.environ.get("CAMPUSCLAW_ALERT_DRILL") == "1":
         target=builtin["id"],
         version=settings.version,
         initial=observation_logs,
+        backlog=TeachingJobs(engine).metrics,
     )
 
 # ST-B01/F04：真实召回超过4片，截取仍只在绑定材料内；检索失败在流前拒绝且无消息写入。

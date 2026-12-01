@@ -1606,6 +1606,52 @@
         "runner": "verify_teaching_core",
         "assertion": "assert all(response.status_code == 202 for response in burst_responses), [response.json for response in burst_responses]"
       }
+    },
+    "2026-12-01-add-alert-console/specs/alert-console/spec.md": {
+      "AC-N01": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_N01_concurrent_replay_survives_restart"
+      },
+      "AC-F01": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_F01_conflict_key_duplicate_fields_and_size"
+      },
+      "AC-F02": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_F02_credentials_cannot_cross_roles"
+      },
+      "AC-F03": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_F03_unknown_paths_methods_and_http"
+      },
+      "AC-F04": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_F04_atomic_failure_corruption_and_recovery"
+      },
+      "AC-F05": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_F05_sessions_sources_expiry_and_budgets"
+      },
+      "AC-F06": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_F06_configuration_rejects_missing_secret_permissions_and_duplicates"
+      },
+      "AC-B02": {
+        "test": "tests/unit/test_alert_console.py",
+        "function": "test_AC_B02_retention_capacity_and_restored_copy"
+      },
+      "AC-N03": {
+        "test": "tests/integration/test_alert_console.py",
+        "function": "test_AC_N03_real_tls_start_stop_and_persistent_receipt"
+      },
+      "AC-N02": {
+        "test": "tests/integration/test_alert_console.py",
+        "function": "test_AC_N02_AC_B01_real_browser_four_states_and_widths"
+      },
+      "AC-B01": {
+        "test": "tests/integration/test_alert_console.py",
+        "function": "test_AC_N02_AC_B01_real_browser_four_states_and_widths"
+      }
     }
   },
   "planned": {

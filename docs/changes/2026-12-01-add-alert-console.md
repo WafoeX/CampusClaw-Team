@@ -138,3 +138,15 @@
 诊断修订8e102b5的[CI 46662785185](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46662785185)在40.80秒内实际得到1 failed/1 passed。Chromium自身输出 `chrome_crashpad_handler: --database is required` 及 `recvmsg: Connection reset by peer`，见 `reports/alert-console-ci-46662785185-diagnostic.log`。容器沿用宿主UID1001而没有相应用户配置目录，先前仅设置profile不足以满足Crashpad配置路径。
 
 修复在隔离临时根目录创建0700的browser-config/browser-cache，向本次浏览器子进程显式传入 `XDG_CONFIG_HOME`、`XDG_CACHE_HOME`，两平台均与开发者的配置隔离；不修改系统HOME，不改变宿主UID/私有样本权限。Linux amd64/UID1001实际启动探针通过且原Crashpad数据库错误消失，本机HTTPS/浏览器2 passed/8.60秒，静态门禁通过；原页面/安全/TLS断言及超时均保留。远端完整结果仍须修复提交的CI验证。
+
+### 040f079最终技术复验与交接
+
+修复提交 `040f079c824d2da65312fee4f8e7139c39e59588` 的[分支CI 46663445395](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663445395)及[PR #81 CI 46663457863](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663457863)均完成完整make check、make check-security和自动构建。两边均为621单元/API、4启动、19集成通过；集成耗时分别751.06秒、819.38秒。原Linux失败真正恢复为绿，未跳过测试、放宽断言或改正式阈值；PR仍未合并。
+
+同一040f079本机制品构建、九服务冷启动、19请求烟测及实际690.36秒演练通过，触发/恢复回执0.582715/0.718646秒，三技能89/1/1次、P95/真实pending有数据，活动告警0。一次性收件端首次503和重试继续通过。额外采集并扫描该源码的应用资产、4份实际告警前端和自身日志，417个可达提交及全部资产秘密0、High/Critical0。版本、各平台镜像摘要、失败/恢复和原始报告位置统一见[最终运行证据](../../reports/delivery-runtime.md#040f079-浏览器修复后的交付候选)。
+
+最终增量自审：接口、业务、数据库、公共函数和性能无新增运行行为；错误处理新增限长脱敏浏览器诊断，安全保持宿主UID、临时0700目录、固定证书公钥和私有数据权限。脚本门禁和真实浏览器证明修复；没有将AI自审写作独立人工评审。CI新增提前执行原HTTPS/浏览器用例是为及时暴露平台失败，完整原门禁仍在后续执行；该约束改动待人工复核。四份主交接入口已统一040f079候选，早先失败按版本保留。
+
+用户确认的负责人、正式规则和评测人员继续有效；技术项已齐备，后继纯证据归档提交不改变040f079的候选身份。冻结、真人试用及独立复验仍由实际人员完成，不自填5.1–5.4或最终验收结果。
+
+最终文档归档核验：`make check-static CHANGE=2026-11-04-define-lesson-10-acceptance`及`git diff --check`退出0；212个本地链接无缺失，580个可入库文件与两份私有配置中的实际凭据逐字节比对命中0；私有配置和原始演练产物继续忽略，review-02/03可跟踪。技术候选040f079的完整门禁已如上实测，后继证据提交仅同步文档，不新增业务或声称人工批准。

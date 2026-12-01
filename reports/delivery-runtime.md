@@ -298,3 +298,64 @@ L10-F05反例另由同次运行的一次性HTTPS接收器执行：首次503不�
 现有预验收入口随后同提交启动九服务，HTTPS入口为 `https://localhost:8444`，MySQL/Qdrant就绪，探针版本匹配；烟测19请求通过，真实MySQL持久平均分5。模型配置存在，真实模型效果评测与人工验收仍为未执行。私有演示账号配置位于 `runtime/acceptance/config.json`，不得入库。持续演练的独立容器/卷已清理，保留用户本机告警服务和预验收环境供后续检查。
 
 正式规则确认补记：用户在本轮技术结果可审阅后明确“确认沿用现有规则”，对应2026-12-01本机正式运营参数已写回设计，未改代码或阈值。第10课4.1据此完成、进度10/14；5.1尚待验收负责人冻结决定，5.2–5.4人工部分未执行。
+
+## 029a848 后继候选与冷启动复验
+
+首轮远端CI 46653078857的安全任务成功，常规门禁因Linux宿主浏览器未生成DevToolsActivePort而失败（18集成通过/1失败），构建依赖被阻断。保留失败，修复仅触及测试浏览器启动器：Linux使用既有浏览器容器与宿主UID/GID，保留页面断言、TLS固定公钥和等待预算，增加启动日志。后继完整源码为 `029a8485bcfb6dd0ae41c90596c592816f2c997b`；与29f7ff7相比，应用、MCP、接收端、告警规则、锁依赖及Dockerfile均无差异，但后继候选仍重新取得实际版本证据。
+
+本机 `scripts.build_candidate` 退出0，镜像层检查5/4、双探针200、源码与运行修订一致。macOS26.7/arm64、Docker29.4.2下的两个摘要：
+
+- `campusclaw-skeleton:029a8485bcfb6dd0ae41c90596c592816f2c997b`：`sha256:f459c57c60a2fa76d8b7165ac2668308a439b58c50d3e3aa957fd538c99ac52c`。
+- `campusclaw-mcp:029a8485bcfb6dd0ae41c90596c592816f2c997b`：`sha256:7f3c53e1d4b139b8c4a823039d760905048ff414a09bb4fbef4f38b06c8848f8`。
+
+复用上一轮在线环境直接start首次退出1，实际 `/live` 与 `/health` 均502；原输出为 `reports/alert-console-candidate-acceptance-start-029a848.log`，启动细节另存 `reports/alert-console-acceptance-switch-first.log`。配置为静态 `proxy_pass http://app:8080`，本轮应用被替换而原网关保留，据此判断是旧上游解析未刷新；不是证书或新源码门禁通过的证据。
+
+随后按冷启动契约执行本克隆 `stop → start → smoke`，三条均退出0，保留数据卷与私有配置。九服务运行，新版本双探针通过，19请求烟测及持久平均分5通过。日志分别为 `reports/alert-console-candidate-acceptance-cold-stop-029a848.log`、`cold-start-029a848.log`、`cold-smoke-029a848.log`（后三者与前者同名前缀）。README补充该实际换候选流程，没有修改网关安全或放宽就绪判据。
+
+旧版完整演练原始文件归档到 `reports/observability/29f7ff7/`，避免默认输出被后继演练覆盖后失去来源。正式规则确认保持有效，操作人与责任人沿用本轮指定人员；后继演练与远端CI的最终结果继续记在本节。
+
+029a848的同版本连续演练已实际完成：退出0，1 passed/717.64秒，实际持续690.37秒，53次故障、33次恢复成功请求。三个实际技能为 `41aa3f2c-adf3-525e-bf19-550e8990c9ed`、`8af969fb-3cd4-5975-925c-701ce07311a1`、`aef321dd-7835-4201-8e2b-a41e3d7cf4d1`，终态调用89/1/1；面板有数据窗口P95为31.72/39.05/41.62ms，真实pending均0，主技能失败占比29/31、25/30、0/28。
+
+| 动作（北京时间） | 触发/开始 | 本机首次回执 | 时差 |
+| --- | --- | --- | --- |
+| 开始 | 2026-12-01 21:31:20.798390 | 不适用 | 实际时钟 |
+| firing | 21:36:35.798390 | 21:36:36.777821 | 0.979431秒 |
+| resolved | 21:42:05.798390 | 21:42:06.908617 | 1.110227秒 |
+| 采样结束 | 21:42:50.798390 | 不适用 | watcher退出0 |
+
+本机事件ID依次为 `91f7eff4c6801916849c7971ae76a477c2e48facf3f86f849ce74743cbb57263` 和 `bbbe059d968ab3e0ecce19767ed5f7ba918a8aaee1d26d99783dd67bd2de7e10`，面板按版本筛选确认两条回执、活动0。一次性HTTPS反例仍首次503，触发重试21:36:50.874696确认、恢复21:42:05.961258确认，投递失败1、最终退出0。原始输出为 `reports/alert-console-real-drill-029a848.log`，该版完整演练文件另存 `reports/observability/029a848/`。
+
+本机运行成功不能替代远端门禁：CI 46656944690两次attempt均因告警浏览器启动失败而阻断构建，attempt 1集成17通过/2失败，attempt 2为18通过/1失败。后续诊断修订8e102b5输出脱敏浏览器日志并在CI提前验证原用例；全部断言和完整门禁保留。远端已出现[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)，由账号WafoeX创建；本会话没有将提交或PR存在冒充人工批准。
+
+## 040f079 浏览器修复后的交付候选
+
+本轮最终修复源码为 `040f079c824d2da65312fee4f8e7139c39e59588`，改动限浏览器启动器及证据；相对29f7ff7的应用、MCP、告警服务/规则、依赖锁与Dockerfile均无差异。新候选仍单列取证，不挪用先前修订的成功。远端定位及修复详见[变更档案](../docs/changes/2026-12-01-add-alert-console.md#linux持续失败的诊断补齐)。
+
+本机不可变镜像构建退出0，应用5层、MCP4层，源码/运行修订均040f079，双探针200；日志 `reports/alert-console-candidate-build-040f079.log`。macOS26.7/arm64、Docker29.4.2的摘要如下，远端Linux制品另列：
+
+- `campusclaw-skeleton:040f079c824d2da65312fee4f8e7139c39e59588`：`sha256:51981242ccdb979b87b45e3087fc9ed99b27933e45701f79428e05cea17cdb06`。
+- `campusclaw-mcp:040f079c824d2da65312fee4f8e7139c39e59588`：`sha256:bc435266113ba8acba91d9c0f5dd6085fee13e34657e0e22e2cf9cd2f992a382`。
+
+首次cold-stop成功，但start被既有干净源码判据拒绝（退出1/ValueError）：三份待归档文档尚有改动，未进入容器启动。将这三份本轮文档以0600补丁保存，临时恢复至提交并核对干净，再执行start、smoke，均退出0，九服务运行、双探针版本匹配、19请求及持久平均分5通过；finally原样恢复文档。没有绕过干净检查、修改生产配置或删除数据卷。保留首次失败及后续 `reports/alert-console-candidate-acceptance-clean-start-040f079.log`、`clean-smoke-040f079.log`。入口仍为 `https://localhost:8444`，真人结果未执行。
+
+同源码实际时间演练退出0，1 passed/713.07秒；实际持续690.36秒，53次故障、33次恢复成功请求。三个实际技能为 `a584d563-4b51-5e0b-a752-f1a622ed15ce`、`8b761c48-d03a-5f06-961a-922f9680b567`、`3f7b6a44-5eb7-43e6-9185-0bc9fa2e3e63`，终态调用89/1/1；三个有数据窗口P95为34.71/40.08/39.90ms，真实pending均0，主技能失败占比29/31、25/30、0/28。面板按040f079筛选确认两个回执及活动告警0。
+
+| 动作（北京时间） | 触发/开始 | 本机首次回执 | 时差 |
+| --- | --- | --- | --- |
+| 开始 | 2026-12-01 22:07:22.956332 | 不适用 | 实际时钟 |
+| firing | 22:12:37.956332 | 22:12:38.539047 | 0.582715秒 |
+| resolved | 22:18:07.956332 | 22:18:08.674978 | 0.718646秒 |
+| 采样结束 | 22:18:52.956332 | 不适用 | watcher退出0 |
+
+本机事件ID为 `6ef87c95c30a2490b13b78353e5467a94e0a108f1f2cffb0a9d5e18d191ca3a5`、`8e55b935d6f64c1f863a5fa6fef19381a73196d9626f1d93ece5ca9cf36b72f6`。一次性HTTPS反例首次503后，同事件于22:12:53.038916重试确认，恢复于22:18:08.125494确认；失败1次、最终退出0。原始日志 `reports/alert-console-real-drill-040f079.log`，完整五份演练文件独立保留在 `reports/observability/040f079/`，不覆盖前两版来源。
+
+同提交安全资产定向采集1 passed/13 deselected，24.77秒；追加实际4份告警前端资源和自身服务日志后，`make check-security SECURITY_ASSETS=reports/security-assets-alert-candidate-040f079`退出0。417个可达提交及工作区、前端、日志、两镜像秘密均0，High/Critical均0，本机漏洞库更新时间2026-12-01T07:10:20.651039486Z；告警10文件指纹仍为 `25ae16f135fc67e77aade71c76f4350ba62f43512a0175e9adb4b00bbb91c288`。原始输出为 `reports/alert-console-candidate-security-capture-040f079.log` 和 `reports/alert-console-candidate-security-040f079.log`。
+
+分支推送运行[46663445395](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663445395)三任务全部成功：HTTPS/浏览器2项（35.15秒）；完整make check含31项规约、264文件格式、621单元/API（7.76秒）、4启动（3.24秒）、19集成（751.06秒）；安全门禁417个可达提交及各资产秘密0、High/Critical0，远端漏洞库更新时间2026-12-01T13:06:31.321709952Z。构建JSON的source_revision/running_revision均为完整040f079，ci_run_id为46663445395，层检查5/4、双探针200。Linux amd64制品：
+
+- app：`sha256:de77e7dec16e437e8e67f1ef244670eb53cd0032745c642f0b876f92889e1c55`。
+- MCP：`sha256:92edfc531dcc651f025dd4b2938383d27f8a9e096fc05d08220a5cebcdc68bdf`。
+
+原始摘要与构建JSON保留于 `reports/alert-console-ci-46663445395-summary.log`、`reports/alert-console-ci-46663445395-build.json`。它们与上文本机arm64制品分别标识，不混用摘要。
+
+[PR #81运行46663457863](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663457863)也全部成功：HTTPS/浏览器2项（32.38秒），完整make check为621单元/API、4启动、19集成（819.38秒），独立安全门禁与自动构建均通过。PR构建实际验证临时合并修订 `9694080178e51703856ef6b7a6fd8f4915e8b2b2`，双探针200；该修订不是分支040f079，也不表示PR已合并。当前技术候选固定为040f079，后续仅归档证据的文档提交不替换该运行候选。5.1仍待lezhonglezhong的冻结决定，人工验收与独立复验未执行。

@@ -134,3 +134,7 @@
 本机同版本Chromium158在Linux arm64、UID1001及Linux amd64/UID1001启动探针均取得DevTools端口，尚不能从这些结果确定远端原因。现有测试仅保留browser.log在临时runner，错误未进入CI日志；补齐失败时最多8192字符的脱敏输出，接收令牌和面板口令均先替换。CI提前执行同一HTTPS/浏览器用例，以便先获得平台失败原因，后续完整make check仍保留全部原检查。此CI约束变化为故障诊断和提前反馈，未降低断言、超时、身份或TLS约束，仍待人工复核。
 
 新增诊断后本机2项HTTPS/浏览器回归通过（8.58秒），`make check-static CHANGE=2026-12-01-add-alert-console`退出0。远端根因及修复另行如实记录，当前不能宣布029a848可冻结。
+
+诊断修订8e102b5的[CI 46662785185](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46662785185)在40.80秒内实际得到1 failed/1 passed。Chromium自身输出 `chrome_crashpad_handler: --database is required` 及 `recvmsg: Connection reset by peer`，见 `reports/alert-console-ci-46662785185-diagnostic.log`。容器沿用宿主UID1001而没有相应用户配置目录，先前仅设置profile不足以满足Crashpad配置路径。
+
+修复在隔离临时根目录创建0700的browser-config/browser-cache，向本次浏览器子进程显式传入 `XDG_CONFIG_HOME`、`XDG_CACHE_HOME`，两平台均与开发者的配置隔离；不修改系统HOME，不改变宿主UID/私有样本权限。Linux amd64/UID1001实际启动探针通过且原Crashpad数据库错误消失，本机HTTPS/浏览器2 passed/8.60秒，静态门禁通过；原页面/安全/TLS断言及超时均保留。远端完整结果仍须修复提交的CI验证。

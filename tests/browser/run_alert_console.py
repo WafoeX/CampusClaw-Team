@@ -133,6 +133,15 @@ def run():
                 **os.environ,
                 "ALERT_TEST_PANEL_PASSWORD": config.panel_password,
             }
+            # 宿主 UID 在容器中不一定有 passwd/home；Crashpad 仍需可写配置目录。
+            # 仅传给本次浏览器子进程，不读写开发者的浏览器配置或缓存。
+            for key, name in (
+                ("XDG_CONFIG_HOME", "browser-config"),
+                ("XDG_CACHE_HOME", "browser-cache"),
+            ):
+                location = root / name
+                location.mkdir(mode=0o700)
+                environment[key] = str(location)
             artifacts = Path(
                 os.environ.get("ALERT_BROWSER_ARTIFACTS", root / "screenshots")
             ).resolve()
@@ -143,6 +152,7 @@ def run():
                         [executable, *arguments],
                         stdout=browser_log,
                         stderr=browser_log,
+                        env=environment,
                     )
                 for _ in range(100):
                     if (profile / "DevToolsActivePort").exists():
@@ -193,6 +203,10 @@ def run():
                     f"{artifacts}:{artifacts}",
                     "-e",
                     "ALERT_TEST_PANEL_PASSWORD",
+                    "-e",
+                    "XDG_CONFIG_HOME",
+                    "-e",
+                    "XDG_CACHE_HOME",
                     "--entrypoint",
                     "sh",
                     "campusclaw-teaching-browser:local",

@@ -98,3 +98,25 @@
 规则自审发现实际空队列返回 `states={}`，原新面板投影要求存在pending键而丢弃该样本。新增AC-B01回归先红（1 failed/1 passed，退出1，`reports/alert-console-backlog-red.log`），按既有聚合器口径修复为已采样但无pending分组时计0，非法states仍拒绝；复测19 passed/0.08秒，退出0。日志桥接单元断言半行延迟、重复快照不重复累计，以及截短/替换必须失败。无数据仍为暂无，不伪造指标。
 
 `project-add-tests`、`project-review`及`openspec-apply-change`继续用于第10课4.1；读取原变更四件、测试/安全/运维/完成规范和实际夹具，严格校验通过。当前静态门禁通过；真实时间演练与候选全门禁在固定源码后另记，不提前判通过。首次定向命令误写两个测试文件名而退出4（未执行测试，原日志保留）；按实际路径复测，不修改测试判据。
+
+### 固定源码后的完整交付验证
+
+固定并推送源码 `29f7ff75e6a317a8b4ed77954dc0423ed9168798` 后，41项相关回归和2项TLS/浏览器通过；实际时间演练1 passed/719.06秒，持续690.31秒，53次故障与33次恢复请求。本机接收器确认firing和resolved，时差0.277740/0.400640秒，面板API三技能调用89/1/1、真实队列0和P95均有数据。原一次性接收器首次503与后续重试保留，通道分列。全部细节见[运行证据](../../reports/delivery-runtime.md#2026-12-01-连续告警与候选复验)。
+
+- `make check` 退出0：31项规约、264文件格式与其余静态项，621项单元/API、4项启动、19项真实集成（503.66秒）；`reports/alert-console-candidate-make-check-29f7ff7.log`。
+- 同提交独立采集安全资产1 passed/13 deselected，24.00秒；加入实际新面板资源和自身服务日志后 `make check-security SECURITY_ASSETS=reports/security-assets-alert-candidate-29f7ff7` 退出0。414个可达提交及其余全部资产秘密0、High/Critical0；数据库更新时间2026-12-01T07:10:20.651039486Z。
+- `uv run --locked python -m scripts.build_candidate 29f7ff75e6a317a8b4ed77954dc0423ed9168798` 退出0，源码/镜像/运行版本一致，应用5层、MCP4层，双探针200；本地无CI运行号，不冒充远端构建。
+- `scripts.start_acceptance start`、`smoke` 均退出0，九服务启动、19请求、持久平均分5，真实模型评测和人工验收明确未执行。保留本机预验收环境，演练专用容器与卷已正常收尾。
+- 新增[review-02](../../reports/review-02.md)与[review-03](../../reports/review-03.md)分别记录真实零积压和非ASCII口令问题，`.gitignore`只精确放行这两份脱敏Markdown，原始产物继续忽略。该约束文件变化为了落实L10-08证据索引，未放宽扫描或批准门禁，仍须人工复核。
+
+用户本轮指定最终验收负责人lezhonglezhong、独立复验为用户本人。助手只记录授权与已完成技术验证，没有代填两人的观察或签署。正式告警规则确认及冻结决定以[候选清单](../../reports/candidate-checklist.md)记录为准。
+
+运营规则确认：用户后续明确“确认沿用现有规则”，实际确认已同步第10课设计和4.1勾选，课程进度10/14。该答复只确认既定告警规则，没有冒充代码合并批准、冻结决定或真人测试通过。
+
+### 首轮远端门禁失败与浏览器启动修复
+
+源码29f7ff7的[CI 46653078857](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46653078857)安全任务通过，但常规门禁退出2：621+4通过、集成18通过/1失败（770.03秒），构建按门禁依赖跳过。失败为Linux宿主浏览器未生成DevToolsActivePort，AC-N02/AC-B01等待超时，原输出保留于 `reports/alert-console-ci-46653078857-failure.log`。不能以本机通过代替远端成功，也不重跑碰运气掩盖平台问题。
+
+修复限测试启动器：Linux复用仓库已有的Chromium容器与锁定Node基础镜像，容器使用宿主UID/GID，保持私有采样副本的所有者与0600权限；macOS继续本机独立profile。两条路径均保留浏览器日志，宿主提前退出时直接报错。没有放宽页面断言、等待预算、TLS公钥固定或运行服务安全约束；既有容器测试所用的Chromium启动参数未改变。修复后的macOS真实TLS/浏览器2 passed/8.72秒，Linux远端复测待后继源码CI确认。
+
+本次修复不改变应用、接收服务、告警规则或数据结构，原29f7ff7的实际演练保留版本边界。29f7ff7不能作为远端门禁成功候选；后继候选重新取同版本制品、演练和CI证据，再交5.1冻结。

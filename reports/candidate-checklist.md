@@ -1,5 +1,27 @@
 # 第 10 课 5.1 候选准备清单
 
+## 2026-12-01 可复验候选输入
+
+本节为最新输入，历史段保留。源码候选为 `29f7ff75e6a317a8b4ed77954dc0423ed9168798`，已推送 `change/2026-12-01-lesson10-alert-handoff`；本地双门禁、真实690.31秒告警演练、不可变制品构建及完整预验收环境烟测均通过。远端[CI 46653078857](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46653078857)由该源码推送触发，首轮结果为安全通过、常规门禁因Linux浏览器启动失败、构建阻断。已修复测试启动器，后继源码与复验将在下节更新；29f7ff7尚不可冻结。当前尚未代验收负责人宣布冻结。
+
+| 固定项 | 本轮实际输入 |
+| --- | --- |
+| 验收负责人 | lezhonglezhong（用户于2026-12-01明确指定） |
+| 独立复验同伴 | 用户本人（同次指定）；仍须实际从干净目录复验并留记录 |
+| 告警负责人 | 用户本人；本机收件与面板已配置并实测 |
+| 源码与制品 | 完整提交见上；两个本机arm64镜像的不可变摘要及层检查见[运行证据](delivery-runtime.md#2026-12-01-连续告警与候选复验) |
+| 应用入口 | `https://localhost:8444`，九服务已启动、探针就绪；本机可访问，跨机器复验需在独立机器依README创建自己的环境 |
+| 告警入口 | `https://localhost:9443`；690.31秒实际演练，firing/resolved回执分别0.277740秒、0.400640秒，活动告警0 |
+| 运行配置 | 本克隆 `runtime/acceptance/config.json` 26键，根 `.env.example` 27键；秘密仅私有环境，键集合见下 |
+| 模型配置 | `CHAT_MODEL=course-chat`、`EMBEDDING_MODEL=course-embedding`、维度2048、检索阈值0.449357；这里只固定网关配置别名，不冒充底层模型快照或真实质量通过 |
+| 合成数据 | `seed_demo_accounts` 的A/B班各一师一生；`smoke_acceptance`增加本轮合成资料、题目及测验，19请求、正式提交幂等与持久平均分5；无真实学生数据 |
+| 账号与秘密 | `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`；口令仅在私有配置的 `CAMPUSCLAW_SEED_PASSWORD`，面板口令独立 |
+| 未执行 | 真人业务/体验、独立机器、真实模型评测与课程口径确认、代码合并评审；均交最终验收，不伪造结果 |
+
+运行配置26键：`APP_BUILD_REVISION`、`APP_HOST_PORT`、`APP_PUBLIC_ORIGIN`、`CAMPUSCLAW_SEED_PASSWORD`、`CHAT_API_KEY`、`CHAT_BASE_URL`、`CHAT_MODEL`、`DEMO_GID`、`DEMO_UID`、`EMBEDDING_API_KEY`、`EMBEDDING_BASE_URL`、`EMBEDDING_DIM`、`EMBEDDING_MODEL`、`MCP_SERVICE_NETWORK`、`MCP_SERVICE_TOKEN`、`MYSQL_DATABASE`、`MYSQL_HOST`、`MYSQL_PASSWORD`、`MYSQL_PORT`、`MYSQL_ROOT_PASSWORD`、`MYSQL_USER`、`QDRANT_API_KEY`、`QDRANT_URL`、`RETRIEVAL_MIN_SCORE`、`TEACHING_JOBS_ENABLED`、`TOOL_PRACTICE_SIGNING_KEY`。告警服务另有 `ALERT_OWNER`、`ALERT_PANEL_URL`、`ALERT_RECEIVER_URL`、`ALERT_RECEIVER_TOKEN`、`ALERT_PANEL_PASSWORD`、`ALERT_DATA_DIR`、`SSL_CERT_FILE` 七键；证书/私钥和配置均被Git忽略。
+
+正式规则确认已完成：用户于2026-12-01在本会话明确“确认沿用现有规则”，即五分钟窗口至少20次、错误率严格大于1%持续五分钟、15秒评估、120秒回执。此前[PR #50](https://github.com/WafoeX/CampusClaw-Team/pull/50)的代码批准明确保留正式阈值待评审，本次依据新确认收口4.1，不倒填历史批准。5.1仍由lezhonglezhong基于完整输入作出冻结决定；真人结果不作为冻结前置。
+
 ## 2026-11-28 本轮候选状态
 
 主干盘点基线为 `e2ada0d`，本轮新候选未冻结。下方 `a0dd0a0`、CI 与镜像摘要为历史固定输入，不包含其后的安全、界面、教师改分、错题讲解、正式交卷及审计关联，不能直接用于本轮全部功能的正式验收。先按[剩余事项表](final-acceptance-readiness.md)关闭技术前置，再记录新候选的完整提交、双门禁与构建运行、两个镜像摘要、完整配置键集合、合成数据和模型信息；尚无结果不填占位摘要。
@@ -19,7 +41,7 @@
 | 2.3 红绿演练 | [x] | 完成。改坏、阻断与恢复记录见 `reports/gate-red-green.md`。 |
 | 3.1 制品、容器与迁移 | [x] | 完成。镜像无源码/构建工具/秘密、缺配置与停库阻断证据见 `reports/delivery-runtime.md`。 |
 | 3.2 推送后自动门禁与构建 | [x] | 完成。运行编号、源提交、镜像标签与摘要、运行版本见 `reports/delivery-runtime.md` 及下方固定输入。 |
-| 4.1 告警（L10-N05、L10-F05） | [ ] | 2026-12-01 用户已接手，`https://localhost:9443` 接收端与在线面板已实现、生成配置并启动；新增17项单元及2项TLS/浏览器通过，完整make check及make check-security复测通过。Docker已恢复；最终候选的三个技能、门限评审及连续失败送达/恢复演练尚未收口。[告警交接](delivery-runtime.md#2026-12-01-本机告警服务交接) |
+| 4.1 告警（L10-N05、L10-F05） | [x] | 2026-12-01：用户确认正式规则，29f7ff7三个技能实际690.31秒演练、面板、触发/恢复送达及503重试反例均通过。[最新取证](delivery-runtime.md#2026-12-01-连续告警与候选复验) |
 | 4.2 压测（L10-N06、L10-F06） | [x] | 完成。两轮同口径数据、改进与饱和点见 `reports/bench.md`。 |
 | 4.3 H5 四步回归（L10-N07、L10-F07、L10-F08） | [x] | `58cb77c` 于 2026-11-28 在隔离 Chromium/MySQL 通过（1 项、148.93 秒）：同源 Cookie、明确来源、正式交卷 202/三态、受理与终态七列审计、跨班空结果均已验证。三名真实使用者试用与反馈归最终验收 4.5。 |
 
@@ -34,9 +56,9 @@
 - 数据：演示数据由 `app/adapters/auth_repository.py` 的 `seed_demo_accounts`（第 165 行）合成两班演示账号，无真实用户数据。
 - 准入：main 必需状态检查为 `make check` 与 `make check-security` 双门禁（2026-11-19 起）。
 
-## 冻结前仍需完成的告警交付
+## 告警交付已收口与冻结决定
 
-4.1 是第 4 组交付任务。负责人和本机收件端已落实；门限评审与最终候选实际业务连续失败的送达/恢复证据尚未齐备，仍阻断 5.1；不能将这部分配置和运行交付划入冻结后的真人试用。具体输入、当前实现值和接手步骤见[告警交接](delivery-runtime.md#2026-12-01-本机告警服务交接)。
+4.1于2026-12-01完成：负责人、本机通道、正式规则确认及源码29f7ff7的实际时间技术取证均齐备。5.1的源码、制品、配置、数据和人员已整理；冻结仍由lezhonglezhong作出实际决定，不能代填。具体证据见[连续演练](delivery-runtime.md#2026-12-01-连续告警与候选复验)。
 
 ## 冻结后统一执行的真人项
 

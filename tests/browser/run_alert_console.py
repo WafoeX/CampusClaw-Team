@@ -104,7 +104,12 @@ def run():
             capture_output=True,
         ).stdout
         pin = base64.b64encode(hashlib.sha256(der).digest()).decode()
-        executable = shutil.which("chromium") or shutil.which("google-chrome")
+        # Linux 始终使用仓库已有镜像，避免 CI 预装的浏览器启动包装差异。
+        executable = (
+            shutil.which("chromium") or shutil.which("google-chrome")
+            if sys.platform != "linux"
+            else None
+        )
         mac = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
         executable = executable or (str(mac) if mac.is_file() else None)
         browser = None
@@ -132,14 +137,17 @@ def run():
             ).resolve()
             artifacts.mkdir(parents=True, exist_ok=True)
             if executable:
-                browser = subprocess.Popen(
-                    [executable, *arguments],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
+                with (artifacts / "browser.log").open("w") as browser_log:
+                    browser = subprocess.Popen(
+                        [executable, *arguments],
+                        stdout=browser_log,
+                        stderr=browser_log,
+                    )
                 for _ in range(100):
                     if (profile / "DevToolsActivePort").exists():
                         break
+                    if browser.poll() is not None:
+                        raise RuntimeError("隔离浏览器提前退出，检查browser.log")
                     time.sleep(0.1)
                 command = [
                     "node",
@@ -149,7 +157,7 @@ def run():
                     str(artifacts),
                 ]
             else:
-                # Linux CI 无宿主 Chromium 时复用仓库已有浏览器镜像，host 网络只用于隔离测试。
+                # 复用仓库已有浏览器镜像，host 网络只用于隔离测试。
                 build = ["docker", "build", "-t", "campusclaw-teaching-browser:local"]
                 mirror = resolve_test_mirror(os.environ)
                 if mirror:
@@ -165,13 +173,15 @@ def run():
                     timeout=900,
                     stdout=subprocess.DEVNULL,
                 )
-                shell = 'chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=0 --user-data-dir="$1/profile" --ignore-certificate-errors-spki-list="$2" about:blank >/dev/null 2>&1 &\nnode /workspace/tests/browser/alert_console.mjs "$3" "$1" "$4"'
+                shell = 'chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=0 --user-data-dir="$1/profile" --ignore-certificate-errors-spki-list="$2" about:blank >"$4/browser.log" 2>&1 &\nnode /workspace/tests/browser/alert_console.mjs "$3" "$1" "$4"'
                 command = [
                     "docker",
                     "run",
                     "--rm",
                     "--name",
                     container,
+                    "--user",
+                    f"{os.getuid()}:{os.getgid()}",
                     "--network",
                     "host",
                     "-v",

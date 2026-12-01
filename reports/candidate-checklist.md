@@ -2,13 +2,13 @@
 
 ## 修复源码040f079（最新）
 
-拟冻结源码为 `040f079c824d2da65312fee4f8e7139c39e59588`，已推送[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)。修复为测试浏览器增加独立可写XDG配置/缓存目录；原远端Crashpad失败已有实际日志，页面、安全、TLS断言及全部门禁保留。[PR CI 46663457863](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663457863)和[分支CI 46663445395](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663445395)的完整双门禁及自动构建均成功。源码040f079的本机及远端制品、690.36秒连续告警、九服务冷启动与19请求烟测通过，详见[最新候选证据](delivery-runtime.md#040f079-浏览器修复后的交付候选)。配置、两班合成数据、模型别名及人员沿用下表；技术输入已齐备，交lezhonglezhong作出冻结决定，尚未冻结。
+拟冻结源码为 `040f079c824d2da65312fee4f8e7139c39e59588`，已推送[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)。修复为测试浏览器增加独立可写XDG配置/缓存目录；原远端Crashpad失败已有实际日志，页面、安全、TLS断言及全部门禁保留。[PR CI 46663457863](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663457863)和[分支CI 46663445395](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663445395)的完整双门禁及自动构建均成功。源码040f079的本机及远端制品、690.36秒连续告警、九服务冷启动与19请求烟测通过，详见[最新候选证据](delivery-runtime.md#040f079-浏览器修复后的交付候选)。配置、两班合成数据、模型别名及人员沿用下表；技术输入已齐备。**冻结决定已于 2026-12-01 由用户作出**：同意冻结 `040f079` 作为第 10 课及项目最终人工验收版本，制品、配置和数据以本清单及对应运行记录为准，验收设备与平台使用本机。
 
 ## 后继源码029a848（历史）
 
 此前源码 `029a8485bcfb6dd0ae41c90596c592816f2c997b` 的本机镜像、九服务冷启动、19请求烟测和690.37秒演练通过，触发/恢复回执0.979431/1.110227秒。但[CI 46656944690](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46656944690)两次attempt仍因Linux浏览器启动失败而阻断构建，不能冻结；本轮换候选502及冷启动恢复见[历史候选复测](delivery-runtime.md#029a848-后继候选与冷启动复验)。
 
-正式规则已由用户确认，4.1已完成。5.1的冻结决定由lezhonglezhong基于完整新候选输入作出，独立复验由用户本人担任。本清单没有代填冻结决定、人工观察或合并批准。
+正式规则已由用户确认，4.1已完成。5.1的冻结决定已于 2026-12-01 由用户基于完整新候选输入作出，独立复验由用户本人担任；真人业务/体验、独立机器、真实模型评测与课程口径确认仍交最终验收。本清单没有代填人工观察或合并批准。
 
 ## 2026-12-01 固定配置与评测人员
 
@@ -30,7 +30,7 @@
 
 运行配置26键：`APP_BUILD_REVISION`、`APP_HOST_PORT`、`APP_PUBLIC_ORIGIN`、`CAMPUSCLAW_SEED_PASSWORD`、`CHAT_API_KEY`、`CHAT_BASE_URL`、`CHAT_MODEL`、`DEMO_GID`、`DEMO_UID`、`EMBEDDING_API_KEY`、`EMBEDDING_BASE_URL`、`EMBEDDING_DIM`、`EMBEDDING_MODEL`、`MCP_SERVICE_NETWORK`、`MCP_SERVICE_TOKEN`、`MYSQL_DATABASE`、`MYSQL_HOST`、`MYSQL_PASSWORD`、`MYSQL_PORT`、`MYSQL_ROOT_PASSWORD`、`MYSQL_USER`、`QDRANT_API_KEY`、`QDRANT_URL`、`RETRIEVAL_MIN_SCORE`、`TEACHING_JOBS_ENABLED`、`TOOL_PRACTICE_SIGNING_KEY`。告警服务另有 `ALERT_OWNER`、`ALERT_PANEL_URL`、`ALERT_RECEIVER_URL`、`ALERT_RECEIVER_TOKEN`、`ALERT_PANEL_PASSWORD`、`ALERT_DATA_DIR`、`SSL_CERT_FILE` 七键；证书/私钥和配置均被Git忽略。
 
-正式规则确认已完成：用户于2026-12-01在本会话明确“确认沿用现有规则”，即五分钟窗口至少20次、错误率严格大于1%持续五分钟、15秒评估、120秒回执。此前[PR #50](https://github.com/WafoeX/CampusClaw-Team/pull/50)的代码批准明确保留正式阈值待评审，本次依据新确认收口4.1，不倒填历史批准。5.1仍由lezhonglezhong基于完整输入作出冻结决定；真人结果不作为冻结前置。
+正式规则确认已完成：用户于2026-12-01在本会话明确“确认沿用现有规则”，即五分钟窗口至少20次、错误率严格大于1%持续五分钟、15秒评估、120秒回执。此前[PR #50](https://github.com/WafoeX/CampusClaw-Team/pull/50)的代码批准明确保留正式阈值待评审，本次依据新确认收口4.1，不倒填历史批准。5.1的冻结决定已于 2026-12-01 由用户作出；真人结果不作为冻结前置。
 
 ## 2026-11-28 本轮候选状态
 
@@ -68,7 +68,7 @@
 
 ## 告警交付已收口与冻结决定
 
-4.1于2026-12-01完成：负责人、本机通道、正式规则确认及源码040f079的实际时间技术取证均齐备。5.1的源码、制品、配置、数据和人员已整理；冻结仍由lezhonglezhong作出实际决定，不能代填。具体证据见[连续演练](delivery-runtime.md#2026-12-01-连续告警与候选复验)。
+4.1于2026-12-01完成：负责人、本机通道、正式规则确认及源码040f079的实际时间技术取证均齐备。5.1的源码、制品、配置、数据和人员已整理；**冻结决定已于 2026-12-01 由用户作出**：同意冻结候选 `040f079` 作为第 10 课及项目最终人工验收版本，制品、配置和数据以本清单及对应运行记录为准，验收设备与平台使用本机；人工业务走查、独立复验及真实用户试用按[剩余事项表](final-acceptance-readiness.md)继续执行。具体证据见[连续演练](delivery-runtime.md#2026-12-01-连续告警与候选复验)。
 
 ## 冻结后统一执行的真人项
 
@@ -83,5 +83,5 @@
 
 ## 冻结判定
 
-- 评测人员指定与冻结决定由验收负责人作出；冻结只允许启动人工验收，不代表已批准合并或最终通过。
-- 5.1 保持未勾选，待验收负责人基于本清单作出决定后收口。
+- 评测人员指定与冻结决定由验收负责人作出；2026-12-01 用户已作出冻结决定：候选 `040f079`，验收设备与平台使用本机。冻结只允许启动人工验收，不代表已批准合并或最终通过。
+- 5.1 于 2026-12-01 收口并勾选；真人业务走查、独立复验及真实用户试用仍按[剩余事项表](final-acceptance-readiness.md)执行。

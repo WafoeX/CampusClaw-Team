@@ -547,3 +547,73 @@ Docker后续恢复可用，先前失败记录仍保留。新接收端短时回�
 `openspec-update-change`用于修订现有design，读取proposal/design/spec/tasks及根协作、评审规则，并核对其余规划仍一致；同步README、候选清单、矩阵、剩余事项、运行交接及两份评审准备记录。用户已明确要求更换人名，不重复索取同一编辑许可。PR #81已合并，本次从最新主干03cd879建立 `change/2026-12-01-update-acceptance-owner` 文档分支。
 
 验证：8份现行责任人文件均无旧任命残留；`openspec validate 2026-11-04-define-lesson-10-acceptance --strict`及`git diff --check`退出0。仅改文档，无业务、配置、测试或门禁行为变化，不重复应用回归；本次没有代填人工冻结决定、评审签署或合并批准。
+
+## 2026-12-01 5.1 冻结决定收口
+
+### 变更说明
+
+用户在本会话明确指示：「同意冻结上述候选，作为第10课及项目最终人工验收版本。制品、配置和数据以候选清单及对应运行记录为准。验收设备与平台使用本机即可。人工业务走查、独立复验及真实用户试用按现有清单继续执行。」据此记录 5.1 收口：唯一候选固定为 `040f079c824d2da65312fee4f8e7139c39e59588`，前四组任务 1.1–4.3 全部勾选，双门禁、自动构建、690.36 秒连续告警、九服务启动与 19 请求烟测证据齐备（见[候选清单](../../reports/candidate-checklist.md)）。冻结决定即验收负责人（用户 ricemin0216）实际作出，与上一节负责人更新一致。5.1 勾选，第 10 课进度 10/14 → 11/14。冻结只允许启动人工验收，不代表已批准合并或最终通过；真人业务走查、独立复验与真实用户试用仍按[剩余事项表](../../reports/final-acceptance-readiness.md)执行。
+
+### 验证记录
+
+| 手段与对象 | 判据与实际结果 |
+| --- | --- |
+| 逐项核对 5.1 固定输入 | 候选 `040f079` 提交、PR #81 双门禁 CI `46663457863`/`46663445395`、26+7 配置键、两班合成数据、模型别名与人员均已在候选清单登记 |
+| 任务勾选 | 5.1 由 `- [ ]` 改为 `- [x]`；未勾选仅剩 5.2–5.4 三项真人项，进度 11/14 |
+| `make check-static` | OpenSpec 31 项通过、Ruff 格式与 lint、分层、场景追溯、接口清单全部通过，退出码 0 |
+| `git diff --check` | 退出 0 |
+
+本轮仅记录用户的冻结决定与各文档进度指针，不涉及接口、业务逻辑、数据库、公共函数、错误处理、安全实现或性能路径；七类 Harness 的运行专项均不适用。冻结是启动人工验收的许可，不是合并批准或最终通过；助手不代填人工观察、真实试用或独立复验结果。
+
+## 2026-12-02 PR83 镜像漏洞修复
+
+### 变更说明
+
+用户要求解决 [PR #83](https://github.com/WafoeX/CampusClaw-Team/pull/83) 的问题。本轮基线为 `e8ace5a38f7ca6b3d918652b3fca776dd2a62ac0`，工作位于该 PR 原分支。只修补 Dockerfile 的共享系统库及同步证据，不改业务契约、测试断言、扫描阈值、CI 或主干保护。对应第 10 课 2.1 门禁缺陷返工，验证 L10-03、L10-04、L10-F01、SEC-16 和 OPS-01；不推进 5.2–5.4 真人任务。
+
+失败证据：[PR 运行 46765295942](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46765295942/attempts/2) 和[分支运行 46765287836](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46765287836/attempts/2) 的第二次尝试均在 `make check` 失败。两项 `libcrypto3`、`libssl3` 均为 `3.5.9-r0`，各命中 `CVE-2026-107494`、`CVE-2026-124709`，Trivy 汇总 High 4、Critical 0。镜像扫描非零导致 Compose 夹具建立失败，PR 结果为 5 passed / 14 errors，构建被阻断；独立安全命令扫描锁文件与秘密的通过不能替代系统库扫描。原始摘录保存在被忽略的 `reports/pr83-before.json`。
+
+[Alpine x86_64](https://pkgs.alpinelinux.org/package/v3.23/main/x86_64/libssl3) 和 [aarch64 包记录](https://pkgs.alpinelinux.org/package/v3.23/main/aarch64/libssl3) 均列出修复版本 `3.5.10-r0`；[OpenSSL 官方公告](https://openssl-library.org/news/vulnerabilities/index.html)列出 3.5.10 修复范围。官方与扫描数据库的严重度描述不同，仍按仓库现有 Trivy High/Critical 判据阻断，无漏洞忽略或例外。
+
+本轮核查上游标签的摘要 `084debe4fb88a83116f69e47cff3e6d1d9c73c69ce6f8a3ea50e2e4096ee0876` 后，实际 arm64 容器仍返回 OpenSSL 3.5.9，因此未采用这个无效升级。保留原基础摘要 `7b02bf9f2d812bf1b21b4d790901eb22250523943b82af93e8c543ea54b6b4d5`，增加 `patched-base` 阶段，以 `apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0` 仅替换两项库。依赖安装及运行文件清理阶段均继承此阶段，应用、MCP 共用补丁；运行层仍经 scratch 复制，保留非 root、字节码交付、构建工具清理及版本标签约束。临时 arm64 容器已确认两项升级与 OpenSSL 3.5.10，uv 仍为 0.13.7。
+
+### 验证记录
+
+环境：本机 macOS / Docker Desktop、linux/arm64。`make check` 从原 PR 基线加 Dockerfile 补丁开始，之后保存为修复提交 `37f519fbf50dfbc5ca7cdcf23db843b3fcd92900`，运行输入无变化；同修订构建和安全资产均使用该提交。集成检查使用临时 Compose 项目和合成数据。本机原验收项目及私有配置不变。主干 API 已确认 `protected=true`，要求 `make check` 和 `make check-security`；详细保护端点返回集成权限 403，此处只报告实际可读取的字段，未修改保护规则。
+
+| 手段与对象 | 判据与实际结果 |
+| --- | --- |
+| 修复前的 PR 与 push CI 日志 | 两次相同 OpenSSL 阻断；High 4，保留失败与构建 skipped |
+| `openspec validate 2026-11-04-define-lesson-10-acceptance --strict` | 退出 0 |
+| 同提交构建、层检查与新漏洞库镜像扫描 | 应用 5 层、MCP 4 层均通过 `scripts.build_candidate.build_image` 的源码/工具/修订检查；两镜像各 High 0、Critical 0，运行时均返回 OpenSSL 3.5.10；退出 0 |
+| `make check` | 退出 0；OpenSpec 31 项、621 单元/API、4 启动、19 集成/浏览器全部通过，集成耗时 512.71 秒；秘密与锁文件扫描通过，原始日志 `reports/pr83-make-check.log` |
+| 同修订资产采集及 `make check-security` | `CAMPUSCLAW_SECURITY_ASSETS=reports/pr83-security-assets` 配合新库执行 `uv run --locked python scripts/check_pytest.py -q --tb=short tests/integration/test_compose.py -k security_precheck`：1 passed / 13 deselected（24.81 秒）；随后 `make check-security SECURITY_ASSETS=reports/pr83-security-assets SECURITY_CANDIDATE=37f519fbf50dfbc5ca7cdcf23db843b3fcd92900 TRIVY_CACHE=reports/pr83-trivy-cache` 退出 0，426 个可达提交及工作树/前端/日志/两镜像秘密均 0，锁文件 High/Critical 均 0 |
+| PR 修复后的远端双门禁与自动构建 | 推送后执行；本记录形成时未完成 |
+| `git diff --check` 与补充证据后的 `make check-static` | 退出 0；无格式、链接载体、规约、分层或场景映射错误 |
+
+复用 `tests/integration/test_compose.py::scan_image` 的真实镜像扫描作为缺陷回归：未修补镜像已由远端扫描实际变红，修补后必须在相同 High/Critical 门槛取得零命中。正常启动、数据库故障撤流与恢复、MCP、真实 Kafka、H5 及 TLS 使用既有场景；没有添加只检查版本字符串的替身用例，也没有删改现有用例。
+
+独立镜像扫描使用新目录 `reports/pr83-trivy-cache` 下载 Trivy DB；`UpdatedAt=2026-12-02T01:05:16.495951898Z`，应用、MCP 分别执行 `trivy image --input <镜像.tar> --scanners vuln --severity HIGH,CRITICAL --exit-code 1`。本机常规 `make check` 的原缓存仍为 2026-12-01 数据，因此另外用上述新库扫描两份修补制品，不以旧缓存零命中代替本次修复结论。完整摘要、JSON 扫描和层检查保存在忽略目录 `reports/pr83-images/`。
+
+| `37f519f` 本机修补制品 | 不可变摘要 |
+| --- | --- |
+| 应用 `campusclaw-pr83-app:37f519fbf50dfbc5ca7cdcf23db843b3fcd92900` | `sha256:063d081db9702caed7b83aeca1b6f69a67153b05335f66a4e339078d55ac0a38` |
+| MCP `campusclaw-pr83-mcp:37f519fbf50dfbc5ca7cdcf23db843b3fcd92900` | `sha256:7391f56a310897e249bbd02b4dad583b945054ac18cc4227395683e5d11c56a6` |
+
+### 七类自审与评审结论
+
+| 类别 | 手段、对象、判据与当前结果 |
+| --- | --- |
+| 接口入口 | 对照 Dockerfile 差异，无路由/输入改动；621 项单元/API、4 项启动及 19 项真实集成/浏览器回归全部通过 |
+| 业务逻辑 | 无状态机、授权或评分代码变化；既有同班/跨班、失败与边界以及真实服务回归通过 |
+| 数据库 | 无结构、迁移、数据或配置变更；隔离库测试中现有迁移/恢复断言通过，原验收数据不变 |
+| 公共函数 | 不修改共享 Python 函数或锁文件；构建和运行共用单一修补阶段，避免只修构建层 |
+| 错误处理 | `apk add` 指定精确版本，下载或版本不可用时构建失败；扫描非零继续阻断，未增加容错放行 |
+| 安全 | 固定原基础摘要与补丁版本；新库扫描应用/MCP 镜像均 High/Critical 0，独立安全门禁七范围全部退出 0，层检查通过；没有增加扫描例外 |
+| 性能 | 不改查询、并发、容量或性能预算；本轮为系统库修复，不新增性能改善主张，对照压测不适用 |
+
+实际调用技能：`openspec-apply-change` 输入本变更和 PR83 门禁缺陷，读取 proposal/design/specs/tasks、检查 schema 与 11/14 任务状态及严格校验；`project-add-tests` 输入两条实际失败流水线与 Dockerfile，读取安全/测试规范、Makefile、CI 和集成扫描实现，复用真实红绿门禁；`project-review` 输入本轮差异与运行证据，读取 AGENTS、README、安全、测试、部署运维、评审规范并执行七类核查及候选适用性核对。技能入口分别位于 `.agents/skills/<技能名>/SKILL.md`。
+
+本机修复与双门禁已通过，源码修复为 `37f519f`；本节后继提交仅归档复测结果，远端准入仍以 PR 当前提交的实际检查为准。Dockerfile 修补及候选状态说明待合并前人工复核，未代填批准。
+
+2026-12-01 用户对 `040f079` 的冻结决定保留为真实历史。本次系统库修补会产生新制品，旧镜像摘要、连续告警与安全证据不能冒充新候选验证。正式人工验收保持待启动，待补丁候选完成技术复验后由验收负责人重新固定版本；本轮不代填冻结确认、人工观察、合并批准或发布结果。

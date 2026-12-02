@@ -2,7 +2,9 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-12-01，主干基线 `a33c2c9`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷七列审计及 H5 自动化四步回归随 PR #79 合入。本机 HTTPS 告警面板、连续失败与送达/恢复、九服务预验收已落实，代码进入[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)。修复源码 `040f079` 的分支与PR双门禁、自动镜像构建均通过；同版本690.36秒连续告警、九服务冷启动与19请求烟测也通过，见[最新运行证据](reports/delivery-runtime.md#040f079-浏览器修复后的交付候选)。第10课目前10/14，4.1技术取证及正式规则确认已完成；5.1冻结决定尚未作出，最终人工验收0/21。验收负责人ricemin0216，告警及独立复验由用户本人负责。主规格26项、归档变更17个、活动变更5个；新增告警变更技术5/5、代码待人工评审及合入。真实课程模型效果、课程差异、真人体验与独立机器复验仍按[剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选及外部历史证据不能代表本轮成果；完整配置、数据及人员见[候选清单](reports/candidate-checklist.md)。
+**当前阶段（2026-12-01，主干基线 `e0a5c0b`）**：核心教学闭环、检索与流式助手、受控 MCP、Kafka 候选题、任务审计、界面更新、API 安全审查、教师改分、独立错题讲解和正式交卷 `202` 三态均已合入 `main`。正式交卷七列审计及 H5 自动化四步回归随 PR #79 合入。本机 HTTPS 告警面板、连续失败与送达/恢复、九服务预验收已落实，代码已随[PR #81](https://github.com/WafoeX/CampusClaw-Team/pull/81)合入。修复源码 `040f079` 的分支与PR双门禁、自动镜像构建均通过；同版本690.36秒连续告警、九服务冷启动与19请求烟测也通过，见[最新运行证据](reports/delivery-runtime.md#040f079-浏览器修复后的交付候选)。第10课目前11/14，4.1技术取证及正式规则确认已完成；5.1冻结决定已于2026-12-01由用户作出：候选冻结为 `040f079`，作为第 10 课及项目最终人工验收版本，制品、配置和数据以[候选清单](reports/candidate-checklist.md)及对应运行记录为准，验收设备与平台使用本机；最终人工验收0/21。验收负责人ricemin0216，告警及独立复验由用户本人负责。主规格26项、归档变更17个、活动变更5个；新增告警变更技术5/5已随PR #81合入。真实课程模型效果、课程差异、真人体验与独立机器复验仍按[剩余事项表](reports/final-acceptance-readiness.md)执行。旧候选及外部历史证据不能代表本轮成果；完整配置、数据及人员见[候选清单](reports/candidate-checklist.md)。
+
+**2026-12-02 安全复验更新**：[PR #83](https://github.com/WafoeX/CampusClaw-Team/pull/83) 的镜像扫描发现原基础镜像 OpenSSL 3.5.9 有四条 High 命中；本 PR 将两项库固定升级到 3.5.10-r0。2026-12-01 的冻结决定和通过记录按历史保留，新镜像不能沿用 `040f079` 的摘要与安全结论；正式人工验收等待补丁候选验证及重新固定，详见[修复证据](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-12-02-pr83-镜像漏洞修复)。
 
 ## 开发者快速开始
 
@@ -258,7 +260,7 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 ## 第 10 课交付与最终人工评测
 
-先完成纳入交付范围的必做功能及自动化回归、安全预检与修复技术验证、双门禁、启动与制品追溯、观测通知和对照压测。齐备后冻结候选，项目最终验收集中执行四项技能、手机四步、跨功能场景、同伴独立复验及至少三名真实使用者试用。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步，真人观察集中在最终验收。查看[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md)和[项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md)。5.1 的[候选清单](reports/candidate-checklist.md)保留 `a0dd0a0` 的历史制品输入；本轮须按[剩余事项表](reports/final-acceptance-readiness.md)补齐技术缺口，重新固定包含后续改动的提交、CI 和镜像摘要，再由验收负责人决定冻结。
+先完成纳入交付范围的必做功能及自动化回归、安全预检与修复技术验证、双门禁、启动与制品追溯、观测通知和对照压测。齐备后冻结候选，项目最终验收集中执行四项技能、手机四步、跨功能场景、同伴独立复验及至少三名真实使用者试用。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步，真人观察集中在最终验收。查看[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md)和[项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md)。5.1 的[候选清单](reports/candidate-checklist.md)已固定本轮候选 `040f079`（提交、CI 运行与镜像摘要见清单）；冻结决定已于 2026-12-01 由用户作出，真人业务走查、独立复验与真实用户试用按[剩余事项表](reports/final-acceptance-readiness.md)继续执行。
 
 第 10 课开始执行技术交付。面向 `main` 的 PR 以及向 `main`、`change/**` 的推送，会在同一工作流内分别运行 `make check` 和 `make check-security`。安全检查先用隔离合成数据跑预检并采集对应提交的资产，然后扫描本地可达历史、候选资产和锁定依赖。两条命令已于 2026-11-19 在候选 `d7ac3d1` 按实际判据本地复核退出 0，证据见[第 10 课变更记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁实际判据复核21-部分l10-03)。两项均已为主干准入条件：仓库管理员于 2026-11-19 将 `make check-security` 加入 `main` 必需状态检查，与既有 `make check` 并列，PR 合并须两项全部通过（见[准入设置记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁准入设置完成21-收尾l10-03l10-f03)）。教师改分和作业提交 `202` 已按上游场景实现；同源 Cookie 与 Bearer Swagger、评分写入入口等剩余差异仍需课程方确认。实际验收将结论与证据指针写入根目录 `report.md`。查看[证据清单和任务](openspec/changes/2026-11-04-define-lesson-10-acceptance/design.md)。
 
@@ -284,7 +286,7 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 运行 `uv run --locked python scripts/check_pytest.py -q -s tests/drills/test_skill_alert_drill.py` 可在一次性 Compose 中执行约十三分钟的实际时间演练，使用固定模型故障替身、真实 MySQL 和临时 TLS 收件端。该命令独立于常规门禁，完整经过五分钟持续条件、拒收重试和恢复窗口，脱敏产物写入本机 `reports/observability/drill-*`。
 
-2026-12-01 用户已明确承担告警责任，并授权建立本机接收端与面板。新增服务的面板为 `https://localhost:9443`，收件入口为 `https://localhost:9443/api/v1/alerts`；接收令牌和独立面板口令已生成到 Git 忽略的私有配置。启动、证书信任、登录、采样和发送方法见[本机告警服务](docs/operations/alert-console.md)，实际进度见[告警交接](reports/delivery-runtime.md#2026-12-01-本机告警服务交接)。该地址仅本机可用，配置与接口测试不等于完整的 4.1 连续失败演练；4.1 完成后才进入候选冻结。
+2026-12-01 用户已明确承担告警责任，并授权建立本机接收端与面板。新增服务的面板为 `https://localhost:9443`，收件入口为 `https://localhost:9443/api/v1/alerts`；接收令牌和独立面板口令已生成到 Git 忽略的私有配置。启动、证书信任、登录、采样和发送方法见[本机告警服务](docs/operations/alert-console.md)，实际进度见[告警交接](reports/delivery-runtime.md#2026-12-01-本机告警服务交接)。该地址仅本机可用，配置与接口测试不等于完整的 4.1 连续失败演练；4.1 已完成，候选已于 2026-12-01 冻结为 `040f079`。
 
 教学压测复用隔离 Compose，可用环境配置控制并发、样本数和合成数据量。复跑参数、分页索引效果及回退验证见[压测报告](reports/bench.md)。
 

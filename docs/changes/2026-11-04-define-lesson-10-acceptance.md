@@ -579,31 +579,41 @@ Docker后续恢复可用，先前失败记录仍保留。新接收端短时回�
 
 ### 验证记录
 
-环境：本机 macOS / Docker Desktop，原 PR 分支及未提交 Dockerfile 补丁；集成检查使用临时 Compose 项目和合成数据。本机原验收项目及私有配置不变。主干 API 已确认 `protected=true`，要求 `make check` 和 `make check-security`；详细保护端点返回集成权限 403，此处只报告实际可读取的字段，未修改保护规则。
+环境：本机 macOS / Docker Desktop、linux/arm64。`make check` 从原 PR 基线加 Dockerfile 补丁开始，之后保存为修复提交 `37f519fbf50dfbc5ca7cdcf23db843b3fcd92900`，运行输入无变化；同修订构建和安全资产均使用该提交。集成检查使用临时 Compose 项目和合成数据。本机原验收项目及私有配置不变。主干 API 已确认 `protected=true`，要求 `make check` 和 `make check-security`；详细保护端点返回集成权限 403，此处只报告实际可读取的字段，未修改保护规则。
 
 | 手段与对象 | 判据与实际结果 |
 | --- | --- |
 | 修复前的 PR 与 push CI 日志 | 两次相同 OpenSSL 阻断；High 4，保留失败与构建 skipped |
 | `openspec validate 2026-11-04-define-lesson-10-acceptance --strict` | 退出 0 |
-| `make check` | 执行中；静态 31 项、621 单元/API、4 启动已通过，锁文件 High/Critical 0；完整退出码完成后回填 |
-| 同修订资产采集及 `make check-security` | 待执行，不能用旧候选资产替代 |
+| 同提交构建、层检查与新漏洞库镜像扫描 | 应用 5 层、MCP 4 层均通过 `scripts.build_candidate.build_image` 的源码/工具/修订检查；两镜像各 High 0、Critical 0，运行时均返回 OpenSSL 3.5.10；退出 0 |
+| `make check` | 退出 0；OpenSpec 31 项、621 单元/API、4 启动、19 集成/浏览器全部通过，集成耗时 512.71 秒；秘密与锁文件扫描通过，原始日志 `reports/pr83-make-check.log` |
+| 同修订资产采集及 `make check-security` | `CAMPUSCLAW_SECURITY_ASSETS=reports/pr83-security-assets` 配合新库执行 `uv run --locked python scripts/check_pytest.py -q --tb=short tests/integration/test_compose.py -k security_precheck`：1 passed / 13 deselected（24.81 秒）；随后 `make check-security SECURITY_ASSETS=reports/pr83-security-assets SECURITY_CANDIDATE=37f519fbf50dfbc5ca7cdcf23db843b3fcd92900 TRIVY_CACHE=reports/pr83-trivy-cache` 退出 0，426 个可达提交及工作树/前端/日志/两镜像秘密均 0，锁文件 High/Critical 均 0 |
 | PR 修复后的远端双门禁与自动构建 | 推送后执行；本记录形成时未完成 |
-| `git diff --check` | 初步退出 0；提交前复核 |
+| `git diff --check` 与补充证据后的 `make check-static` | 退出 0；无格式、链接载体、规约、分层或场景映射错误 |
 
 复用 `tests/integration/test_compose.py::scan_image` 的真实镜像扫描作为缺陷回归：未修补镜像已由远端扫描实际变红，修补后必须在相同 High/Critical 门槛取得零命中。正常启动、数据库故障撤流与恢复、MCP、真实 Kafka、H5 及 TLS 使用既有场景；没有添加只检查版本字符串的替身用例，也没有删改现有用例。
+
+独立镜像扫描使用新目录 `reports/pr83-trivy-cache` 下载 Trivy DB；`UpdatedAt=2026-12-02T01:05:16.495951898Z`，应用、MCP 分别执行 `trivy image --input <镜像.tar> --scanners vuln --severity HIGH,CRITICAL --exit-code 1`。本机常规 `make check` 的原缓存仍为 2026-12-01 数据，因此另外用上述新库扫描两份修补制品，不以旧缓存零命中代替本次修复结论。完整摘要、JSON 扫描和层检查保存在忽略目录 `reports/pr83-images/`。
+
+| `37f519f` 本机修补制品 | 不可变摘要 |
+| --- | --- |
+| 应用 `campusclaw-pr83-app:37f519fbf50dfbc5ca7cdcf23db843b3fcd92900` | `sha256:063d081db9702caed7b83aeca1b6f69a67153b05335f66a4e339078d55ac0a38` |
+| MCP `campusclaw-pr83-mcp:37f519fbf50dfbc5ca7cdcf23db843b3fcd92900` | `sha256:7391f56a310897e249bbd02b4dad583b945054ac18cc4227395683e5d11c56a6` |
 
 ### 七类自审与评审结论
 
 | 类别 | 手段、对象、判据与当前结果 |
 | --- | --- |
-| 接口入口 | 对照 Dockerfile 差异，无路由/输入改动；621 项单元/API 及 4 项启动通过，实际容器入口待完整集成结果 |
-| 业务逻辑 | 无状态机、授权或评分代码变化；既有同班/跨班、失败与边界回归保持，真实服务回归执行中 |
-| 数据库 | 无结构、迁移、数据或配置变更；隔离库测试复用现有迁移/恢复断言，原验收数据不变 |
+| 接口入口 | 对照 Dockerfile 差异，无路由/输入改动；621 项单元/API、4 项启动及 19 项真实集成/浏览器回归全部通过 |
+| 业务逻辑 | 无状态机、授权或评分代码变化；既有同班/跨班、失败与边界以及真实服务回归通过 |
+| 数据库 | 无结构、迁移、数据或配置变更；隔离库测试中现有迁移/恢复断言通过，原验收数据不变 |
 | 公共函数 | 不修改共享 Python 函数或锁文件；构建和运行共用单一修补阶段，避免只修构建层 |
 | 错误处理 | `apk add` 指定精确版本，下载或版本不可用时构建失败；扫描非零继续阻断，未增加容错放行 |
-| 安全 | 固定原基础摘要与补丁版本；保持 High/Critical 零容忍、秘密扫描和 scratch 层清理；全量制品扫描待结果 |
+| 安全 | 固定原基础摘要与补丁版本；新库扫描应用/MCP 镜像均 High/Critical 0，独立安全门禁七范围全部退出 0，层检查通过；没有增加扫描例外 |
 | 性能 | 不改查询、并发、容量或性能预算；本轮为系统库修复，不新增性能改善主张，对照压测不适用 |
 
 实际调用技能：`openspec-apply-change` 输入本变更和 PR83 门禁缺陷，读取 proposal/design/specs/tasks、检查 schema 与 11/14 任务状态及严格校验；`project-add-tests` 输入两条实际失败流水线与 Dockerfile，读取安全/测试规范、Makefile、CI 和集成扫描实现，复用真实红绿门禁；`project-review` 输入本轮差异与运行证据，读取 AGENTS、README、安全、测试、部署运维、评审规范并执行七类核查及候选适用性核对。技能入口分别位于 `.agents/skills/<技能名>/SKILL.md`。
+
+本机修复与双门禁已通过，源码修复为 `37f519f`；本节后继提交仅归档复测结果，远端准入仍以 PR 当前提交的实际检查为准。Dockerfile 修补及候选状态说明待合并前人工复核，未代填批准。
 
 2026-12-01 用户对 `040f079` 的冻结决定保留为真实历史。本次系统库修补会产生新制品，旧镜像摘要、连续告警与安全证据不能冒充新候选验证。正式人工验收保持待启动，待补丁候选完成技术复验后由验收负责人重新固定版本；本轮不代填冻结确认、人工观察、合并批准或发布结果。

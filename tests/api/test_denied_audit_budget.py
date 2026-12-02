@@ -2,8 +2,9 @@
 
 from dataclasses import replace
 from datetime import datetime
+from functools import partial
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 from flask import g
@@ -12,11 +13,14 @@ from app import create_app
 from app.adapters.database import DatabaseError
 from app.services.access import Identity
 from app.services.ai_contracts import AI_USE
+from app.services.denied_audit_budget import DeniedAuditBudget
 
 ORIGIN = "https://campusclaw.test"
 HEADERS = {"Origin": ORIGIN, "X-CampusClaw-Request": "same-origin"}
 
 
+# 这些 HTTP 断言针对同一预算窗口；DAB-B02 的单元用例单独验证窗口切换。
+@patch("app.DeniedAuditBudget", partial(DeniedAuditBudget, clock=lambda: 0.0))
 def make_client(settings, **overrides):
     repository = MagicMock()
     ai = Mock(repository=repository, database_error=DatabaseError)

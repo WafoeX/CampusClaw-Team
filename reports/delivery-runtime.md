@@ -361,3 +361,21 @@ L10-F05反例另由同次运行的一次性HTTPS接收器执行：首次503不�
 原始摘要与构建JSON保留于 `reports/alert-console-ci-46663445395-summary.log`、`reports/alert-console-ci-46663445395-build.json`。它们与上文本机arm64制品分别标识，不混用摘要。
 
 [PR #81运行46663457863](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46663457863)也全部成功：HTTPS/浏览器2项（32.38秒），完整make check为621单元/API、4启动、19集成（819.38秒），独立安全门禁与自动构建均通过。PR构建实际验证临时合并修订 `9694080178e51703856ef6b7a6fd8f4915e8b2b2`，双探针200；该修订不是分支040f079，也不表示PR已合并。当前技术候选固定为040f079，后续仅归档证据的文档提交不替换该运行候选。5.1仍待ricemin0216的冻结决定，人工验收与独立复验未执行。
+
+## 773be98 主干补丁候选复验
+
+2026-12-02 在本机 arm64、Docker 29.4.2 和干净源码 `773be98e25d51a18bb9ae1f83cbd63293536dfa3` 执行。主干 push CI 的 `make check`、`make check-security`、自动镜像构建均成功。构建输出中的源提交和运行修订均与上述 SHA 一致。Linux 应用摘要为 `sha256:8e08d4889da5d531145e07ee04169dda48498c463a6195d387414f65956532bb`，MCP 为 `sha256:91e223e8b2f3c41e5af58da8a76fd102da7ff165bd35053d0f47aab8b8db58f6`。[主干 CI 46814335851](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46814335851)
+
+本机先运行 `scripts.build_candidate`，退出 0，双探针均 200。按 README 保卷停止旧环境，再在新提交启动九服务，三身份 HTTPS 烟测完成 19 个请求，持久平均分 5。单独构建、预验收启动器和告警夹具会各自生成镜像。按容器 ID 核对时，首轮预验收应用已无可查询的本地镜像标签。随后保留告警夹具实际使用的应用镜像与预验收 MCP 镜像，导出本地 tar，以固定制品复验。
+
+| 本机 arm64 制品 | Docker 镜像 ID | 导出 tar 的 SHA-256 |
+| --- | --- | --- |
+| 应用及三个后台进程 | `sha256:a5a0e24fa63270ede88590df1b921d84d94eb34966214a2d685c017b63a59c17` | `9c8385c86ba28fcda39724b40a13aed463ece2f0cd84d2d01ae1f846699cf3c6` |
+| MCP 服务 | `sha256:aea4a2699cb794443d392d5aa0f51f3c03d3d0aafeaf2a7a3a02539aa18bf5c3` | `9eaa578e8ece9ff7d5e1d996bfe71765116e7f81026447b6c1b7dae3c57af56f` |
+
+- 逐份核对 OCI 修订、应用 5 层/MCP 4 层及运行入口。仓库固定版本 Trivy 对两份 tar 执行漏洞扫描，`HIGH,CRITICAL` 各 0 项，退出 0。数据库更新于 2026-12-02 01:05:16 UTC。两个实际运行容器的 Python ssl 均报告 OpenSSL 3.5.10。
+- 保留网络、数据卷及私有配置，停止本克隆九服务后执行 Compose `up --no-build --pull never --force-recreate --wait -d`。逐一读取 app、submission-worker、teaching-relay、teaching-worker 和 mcp-server 的实际镜像 ID，全部匹配上表。九服务运行，HTTPS 双探针通过，MySQL、Qdrant 就绪，版本匹配。再次执行 `scripts.start_acceptance smoke` 退出 0，18 请求，持久平均分 5。请求总数含等待正式交卷完成的轮询，随任务完成时间变化。
+- 镜像 tar 位于本机忽略目录 `reports/freeze-773be98/{app,mcp}.tar`，可用上表校验。固定副本的标签分别是 `campusclaw-skeleton:acceptance-773be98e25d51a18bb9ae1f83cbd63293536dfa3` 和同后缀的 `campusclaw-mcp`。恢复这两份制品时先核对 tar 校验和，加载后核对镜像 ID，沿用本克隆预验收配置以禁止构建的方式启动，再核对实际容器 ID 和烟测。常规源码启动会重新构建。
+- 原始构建与首轮停启烟测见本机 `reports/candidate-{build,stop,start,smoke}-773be98.log`。固定制品运行和扫描见 `reports/freeze-773be98/` 的 `pin.log`、`smoke.log` 和两份扫描 JSON。私有配置、证书、合成账号和数据卷继续留在原隔离环境。
+
+同一应用镜像的隔离技能演练通过，1 项，耗时 714.59 秒，实际采样 690.27 秒，53 次故障请求、33 次恢复成功请求。本机告警首次回执在北京时间 13:20:08.738203，距触发 0.504804 秒；恢复回执在 13:25:38.866684，距恢复 0.633285 秒。面板最终活动告警 0。一次性接收器故障路径出现 1 次投递失败，重试后 watcher 退出 0。固定副本在本机 `reports/observability/773be98/`，原始执行日志为 `reports/candidate-drill-773be98.log`。

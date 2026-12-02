@@ -65,7 +65,12 @@ def test_ci_uses_locked_test_mirror_without_changing_local_default():
     )
 
 
-def test_dependency_pull_retries_transient_registry_failure(monkeypatch):
+@pytest.mark.parametrize(
+    ("services", "teaching"), [(("mysql", "qdrant"), False), (("kafka",), True)]
+)
+def test_dependency_pull_retries_transient_registry_failure(
+    monkeypatch, services, teaching
+):
     calls = []
 
     def compose(*args, **kwargs):
@@ -74,12 +79,14 @@ def test_dependency_pull_retries_transient_registry_failure(monkeypatch):
             raise subprocess.CalledProcessError(1, args)
 
     monkeypatch.setattr("tests.integration.test_compose.time.sleep", lambda _: None)
-    pull_dependencies(compose, "mysql", "qdrant")
+    pull_dependencies(compose, *services, teaching=teaching)
 
     assert calls == [
-        (("pull", "--quiet", "mysql", "qdrant"), {"timeout": 120}),
-        (("pull", "--quiet", "mysql", "qdrant"), {"timeout": 120}),
-        (("pull", "--quiet", "mysql", "qdrant"), {"timeout": 120}),
+        (
+            ("pull", "--quiet", "--policy", "missing", *services),
+            {"timeout": 120, "teaching": teaching},
+        )
+        for _ in range(3)
     ]
 
 

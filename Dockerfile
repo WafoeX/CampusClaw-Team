@@ -1,6 +1,8 @@
 FROM ghcr.io/astral-sh/uv:python3.13-alpine@sha256:7b02bf9f2d812bf1b21b4d790901eb22250523943b82af93e8c543ea54b6b4d5 AS patched-base
-# 上游固定镜像仍含 OpenSSL 3.5.9；构建和运行共用固定版本的安全补丁。
-RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0
+# 构建和运行共用已修补的 BusyBox 与 OpenSSL 组件。
+RUN apk add --no-cache \
+    busybox=1.37.0-r31 busybox-binsh=1.37.0-r31 ssl_client=1.37.0-r31 \
+    libcrypto3=3.5.10-r0 libssl3=3.5.10-r0
 
 FROM patched-base AS dependencies
 WORKDIR /srv/campusclaw

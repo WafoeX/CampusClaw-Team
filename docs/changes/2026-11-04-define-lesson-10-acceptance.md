@@ -564,3 +564,46 @@ Docker后续恢复可用，先前失败记录仍保留。新接收端短时回�
 | `git diff --check` | 退出 0 |
 
 本轮仅记录用户的冻结决定与各文档进度指针，不涉及接口、业务逻辑、数据库、公共函数、错误处理、安全实现或性能路径；七类 Harness 的运行专项均不适用。冻结是启动人工验收的许可，不是合并批准或最终通过；助手不代填人工观察、真实试用或独立复验结果。
+
+## 2026-12-02 PR83 镜像漏洞修复
+
+### 变更说明
+
+用户要求解决 [PR #83](https://github.com/WafoeX/CampusClaw-Team/pull/83) 的问题。本轮基线为 `e8ace5a38f7ca6b3d918652b3fca776dd2a62ac0`，工作位于该 PR 原分支。只修补 Dockerfile 的共享系统库及同步证据，不改业务契约、测试断言、扫描阈值、CI 或主干保护。对应第 10 课 2.1 门禁缺陷返工，验证 L10-03、L10-04、L10-F01、SEC-16 和 OPS-01；不推进 5.2–5.4 真人任务。
+
+失败证据：[PR 运行 46765295942](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46765295942/attempts/2) 和[分支运行 46765287836](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46765287836/attempts/2) 的第二次尝试均在 `make check` 失败。两项 `libcrypto3`、`libssl3` 均为 `3.5.9-r0`，各命中 `CVE-2026-107494`、`CVE-2026-124709`，Trivy 汇总 High 4、Critical 0。镜像扫描非零导致 Compose 夹具建立失败，PR 结果为 5 passed / 14 errors，构建被阻断；独立安全命令扫描锁文件与秘密的通过不能替代系统库扫描。原始摘录保存在被忽略的 `reports/pr83-before.json`。
+
+[Alpine x86_64](https://pkgs.alpinelinux.org/package/v3.23/main/x86_64/libssl3) 和 [aarch64 包记录](https://pkgs.alpinelinux.org/package/v3.23/main/aarch64/libssl3) 均列出修复版本 `3.5.10-r0`；[OpenSSL 官方公告](https://openssl-library.org/news/vulnerabilities/index.html)列出 3.5.10 修复范围。官方与扫描数据库的严重度描述不同，仍按仓库现有 Trivy High/Critical 判据阻断，无漏洞忽略或例外。
+
+本轮核查上游标签的摘要 `084debe4fb88a83116f69e47cff3e6d1d9c73c69ce6f8a3ea50e2e4096ee0876` 后，实际 arm64 容器仍返回 OpenSSL 3.5.9，因此未采用这个无效升级。保留原基础摘要 `7b02bf9f2d812bf1b21b4d790901eb22250523943b82af93e8c543ea54b6b4d5`，增加 `patched-base` 阶段，以 `apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0` 仅替换两项库。依赖安装及运行文件清理阶段均继承此阶段，应用、MCP 共用补丁；运行层仍经 scratch 复制，保留非 root、字节码交付、构建工具清理及版本标签约束。临时 arm64 容器已确认两项升级与 OpenSSL 3.5.10，uv 仍为 0.13.7。
+
+### 验证记录
+
+环境：本机 macOS / Docker Desktop，原 PR 分支及未提交 Dockerfile 补丁；集成检查使用临时 Compose 项目和合成数据。本机原验收项目及私有配置不变。主干 API 已确认 `protected=true`，要求 `make check` 和 `make check-security`；详细保护端点返回集成权限 403，此处只报告实际可读取的字段，未修改保护规则。
+
+| 手段与对象 | 判据与实际结果 |
+| --- | --- |
+| 修复前的 PR 与 push CI 日志 | 两次相同 OpenSSL 阻断；High 4，保留失败与构建 skipped |
+| `openspec validate 2026-11-04-define-lesson-10-acceptance --strict` | 退出 0 |
+| `make check` | 执行中；静态 31 项、621 单元/API、4 启动已通过，锁文件 High/Critical 0；完整退出码完成后回填 |
+| 同修订资产采集及 `make check-security` | 待执行，不能用旧候选资产替代 |
+| PR 修复后的远端双门禁与自动构建 | 推送后执行；本记录形成时未完成 |
+| `git diff --check` | 初步退出 0；提交前复核 |
+
+复用 `tests/integration/test_compose.py::scan_image` 的真实镜像扫描作为缺陷回归：未修补镜像已由远端扫描实际变红，修补后必须在相同 High/Critical 门槛取得零命中。正常启动、数据库故障撤流与恢复、MCP、真实 Kafka、H5 及 TLS 使用既有场景；没有添加只检查版本字符串的替身用例，也没有删改现有用例。
+
+### 七类自审与评审结论
+
+| 类别 | 手段、对象、判据与当前结果 |
+| --- | --- |
+| 接口入口 | 对照 Dockerfile 差异，无路由/输入改动；621 项单元/API 及 4 项启动通过，实际容器入口待完整集成结果 |
+| 业务逻辑 | 无状态机、授权或评分代码变化；既有同班/跨班、失败与边界回归保持，真实服务回归执行中 |
+| 数据库 | 无结构、迁移、数据或配置变更；隔离库测试复用现有迁移/恢复断言，原验收数据不变 |
+| 公共函数 | 不修改共享 Python 函数或锁文件；构建和运行共用单一修补阶段，避免只修构建层 |
+| 错误处理 | `apk add` 指定精确版本，下载或版本不可用时构建失败；扫描非零继续阻断，未增加容错放行 |
+| 安全 | 固定原基础摘要与补丁版本；保持 High/Critical 零容忍、秘密扫描和 scratch 层清理；全量制品扫描待结果 |
+| 性能 | 不改查询、并发、容量或性能预算；本轮为系统库修复，不新增性能改善主张，对照压测不适用 |
+
+实际调用技能：`openspec-apply-change` 输入本变更和 PR83 门禁缺陷，读取 proposal/design/specs/tasks、检查 schema 与 11/14 任务状态及严格校验；`project-add-tests` 输入两条实际失败流水线与 Dockerfile，读取安全/测试规范、Makefile、CI 和集成扫描实现，复用真实红绿门禁；`project-review` 输入本轮差异与运行证据，读取 AGENTS、README、安全、测试、部署运维、评审规范并执行七类核查及候选适用性核对。技能入口分别位于 `.agents/skills/<技能名>/SKILL.md`。
+
+2026-12-01 用户对 `040f079` 的冻结决定保留为真实历史。本次系统库修补会产生新制品，旧镜像摘要、连续告警与安全证据不能冒充新候选验证。正式人工验收保持待启动，待补丁候选完成技术复验后由验收负责人重新固定版本；本轮不代填冻结确认、人工观察、合并批准或发布结果。

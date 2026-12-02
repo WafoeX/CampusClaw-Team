@@ -1,4 +1,8 @@
-FROM ghcr.io/astral-sh/uv:python3.13-alpine@sha256:7b02bf9f2d812bf1b21b4d790901eb22250523943b82af93e8c543ea54b6b4d5 AS dependencies
+FROM ghcr.io/astral-sh/uv:python3.13-alpine@sha256:7b02bf9f2d812bf1b21b4d790901eb22250523943b82af93e8c543ea54b6b4d5 AS patched-base
+# 上游固定镜像仍含 OpenSSL 3.5.9；构建和运行共用固定版本的安全补丁。
+RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0
+
+FROM patched-base AS dependencies
 WORKDIR /srv/campusclaw
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
@@ -9,7 +13,7 @@ COPY mcp-server mcp-server
 RUN python -m compileall -q -b app mcp-server \
     && find app mcp-server -type f -name '*.py' -delete
 
-FROM ghcr.io/astral-sh/uv:python3.13-alpine@sha256:7b02bf9f2d812bf1b21b4d790901eb22250523943b82af93e8c543ea54b6b4d5 AS runtime-files
+FROM patched-base AS runtime-files
 RUN python -m pip uninstall --yes pip \
     && rm -rf /usr/local/lib/python3.13/ensurepip \
     && rm -f /usr/local/bin/uv /usr/local/bin/uvx

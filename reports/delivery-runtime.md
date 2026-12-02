@@ -1,5 +1,7 @@
 # 第 10 课交付运行证据
 
+2026-12-02 更新：PR #83 修补共享镜像的 OpenSSL 高危命中。本文 `040f079` 及更早的摘要、扫描与运行结果仅对应各自历史制品；修复不会修改这些不可变镜像。新的镜像及候选适用性见[修复证据](../docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-12-02-pr83-镜像漏洞修复)，不得以旧摘要代表补丁已部署。
+
 ## 本地候选构建与启动
 
 2026-11-16，对源码 `a0c2a5afd5869ee19127392c294f32669d726e9c` 的 Dockerfile、应用、MCP 和锁文件运行 `uv run --locked python -m scripts.build_candidate "$(git rev-parse HEAD)"`，退出 0。使用本地 Docker Desktop 与 Buildx，Compose 从本次构建的标签加载，两个运行容器的镜像 ID 均和构建结果相同。

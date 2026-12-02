@@ -623,3 +623,5 @@ Docker后续恢复可用，先前失败记录仍保留。新接收端短时回�
 分支提交 `78edfc5` 的 [push 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46832589430) 在真实 Kafka 用例启动前拉取镜像收到 HTTP 500，集成结果 18 通过、1 失败。相同提交的 [PR 检查](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46832619614) 通过。测试夹具现在按锁定摘要预拉取教学镜像，沿用既有三次尝试上限，已有镜像可直接使用。最终拉取失败仍抛出异常。随后只用本地镜像启动 Kafka 和主题初始化，原业务断言继续执行。
 
 按 project-add-tests 和 project-review 核对测试规范、镜像来源、Compose 教学配置、原失败日志及夹具调用。依赖来源单测覆盖默认与教学配置、重试成功和最终失败，17 项通过；`git diff --check` 通过。改动限于测试与证据。
+
+原失败的 Kafka 用例在本机重跑通过（1 项，103.45 秒）。随后 [PR 检查 46837121390](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46837121390) 在集成环境准备阶段由 Trivy 阻断。BusyBox、busybox-binsh 与 ssl_client 均为 1.37.0-r30，命中 CVE-2026-140044（High）。按扫描报告的修复版本，在共用基础层将三个包固定为 1.37.0-r31。保持原基础摘要、OpenSSL 补丁及扫描判据。制品变化需复验并重新固定人工走查输入。

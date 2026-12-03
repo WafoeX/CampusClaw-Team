@@ -88,6 +88,10 @@ UNITS = {
 UNIT_PATTERN = "|".join(
     re.escape(unit) for unit in sorted(UNITS, key=len, reverse=True)
 )
+# 字母前缀和整数构成的编号按完整拼写核对，保留大小写与前导零。
+REFERENCE_CODE = re.compile(
+    r"(?<![A-Za-z0-9_])[A-Za-z]+(?P<digits>[0-9]+)(?![A-Za-z0-9_]|[.][0-9])"
+)
 TOKEN = re.compile(
     rf"(?P<value>{NUMBER}|{CHINESE}(?=\s*(?:{UNIT_PATTERN})))(?:\s*(?P<unit>{UNIT_PATTERN}))?"
 )
@@ -130,6 +134,9 @@ def chinese_number(value):
 
 def quantities(text, *, strict=True):
     text = re.sub(r"百分之(" + NUMBER + "|" + CHINESE + ")", r"\1%", text)
+    references = {
+        code.start("digits"): code[0] for code in REFERENCE_CODE.finditer(text)
+    }
     values = []
     for match in TOKEN.finditer(text):
         raw = match["value"]
@@ -139,6 +146,11 @@ def quantities(text, *, strict=True):
             value = Decimal(raw) if re.fullmatch(NUMBER, raw) else chinese_number(raw)
         except (InvalidOperation, KeyError, ValueError):
             raise invalid_answer() from None
+        code = references.get(match.start())
+        if code is not None:
+            values.append((value, "reference:" + code, None))
+            if not match["unit"]:
+                continue
         prefix = re.split(
             r"[。；;\n，,]", text[max(0, match.start() - 32) : match.start()]
         )[-1]

@@ -101,3 +101,5 @@
 11 组真实课程网关问答逐组校验通过。direct-01 在关键词与混合模式均给出物体间相互作用的定义并引用 T01。synonym-14、synonym-16 在三种模式下均返回对应数值、单位和题目指定的出处。unanswerable-94 在三种模式下均返回规定的资料不足提示及空引用。11 组均为 HTTP 200、业务码 0。逐题记录只存本机 `reports/keyword-recall/results.json`（SHA-256 `cf1b1975ec682c1261a183d2c7eaa3c4ca7d0fd42ffe2a5d99990857c481070d`），复验结束已清理独立容器和合成数据卷。
 
 2.5 已关联本轮七组已知问答失败的初测、责任实现、修复及后继复测。人工走查中出现的新失败继续按 2.5 登记。2.4 仍待逐题人工裁决。
+
+代码提交的 [PR 门禁与候选构建](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47036839898) 已全部通过。归档提交 `1c873e6` 的 [PR 检查](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47038254499) 通过安全门禁，常规门禁在拉取锁定摘要的 Gitleaks 镜像时访问 GHCR 超时，扫描尚未开始。GitHub 连接器请求重跑返回 403。本条补录使用同一分支触发完整复查。

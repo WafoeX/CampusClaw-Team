@@ -379,3 +379,20 @@ L10-F05反例另由同次运行的一次性HTTPS接收器执行：首次503不�
 - 原始构建与首轮停启烟测见本机 `reports/candidate-{build,stop,start,smoke}-773be98.log`。固定制品运行和扫描见 `reports/freeze-773be98/` 的 `pin.log`、`smoke.log` 和两份扫描 JSON。私有配置、证书、合成账号和数据卷继续留在原隔离环境。
 
 同一应用镜像的隔离技能演练通过，1 项，耗时 714.59 秒，实际采样 690.27 秒，53 次故障请求、33 次恢复成功请求。本机告警首次回执在北京时间 13:20:08.738203，距触发 0.504804 秒；恢复回执在 13:25:38.866684，距恢复 0.633285 秒。面板最终活动告警 0。一次性接收器故障路径出现 1 次投递失败，重试后 watcher 退出 0。固定副本在本机 `reports/observability/773be98/`，原始执行日志为 `reports/candidate-drill-773be98.log`。
+
+## 6503c13 主干候选复验
+
+2026-12-03 在本机 Apple Silicon、Docker 29.4.2 上验收 [PR #85](https://github.com/WafoeX/CampusClaw-Team/pull/85) 合入后的主干 `6503c138d4c28fb5bc522129bbc2fe189c0d89f0`。`scripts.build_candidate` 从干净源码构建应用和 MCP，核验镜像层并在独立 Compose 项目启动，源码与运行修订相符，两个探针均为 HTTP 200。独立构建输出在本机 `reports/freeze-6503c13/build.log`。
+
+经用户确认，原九服务环境保留数据卷并切换至候选，首次三身份 HTTPS 烟测为 19 个请求。随后将告警演练实际应用镜像与验收 MCP 镜像固定为下列制品，以 `--no-build --pull never` 重建运行容器。逐一核对应用、submission-worker、teaching-relay、teaching-worker 和 MCP 容器的镜像 ID。固定制品烟测为 18 个请求，两轮持久平均分均为 5。九个服务运行中，HTTPS 存活和就绪均正常，MySQL 和 Qdrant 就绪。
+
+| 固定 arm64 制品 | 实际 Docker 镜像 ID | 导出 tar 的 SHA-256 | 逐层检查 |
+| --- | --- | --- | --- |
+| 应用及三个后台进程 | `sha256:dc316eca14ad24360f81639f0d2a04a1c168143d21b5934129da9b0098379379` | `32b1c6f286ea3a545c86ab723194ffb56a447394c9478f6376a95ac2637ae4e4` | 5 层 |
+| MCP | `sha256:e89402902e8d194268a65d89f96476b037955401e58cd167e74df483eb2a9c25` | `a91e95a7ccda48d0a49d2ecfd5c587e704cae19012152b5b9b4edb3c41a50f65` | 4 层 |
+
+固定 Trivy 扫描两份实际 tar，数据库更新时间为 2026-12-02 19:16:36 UTC，两份 High/Critical 均为 0。归档、扫描 JSON、容器比对、首次及固定制品烟测均在本机忽略目录 `reports/freeze-6503c13/`。验收入口为 `https://localhost:8444`。
+
+[6503c13 主干 CI](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47013855552) 已完成，`make check`、`make check-security` 及候选镜像构建均成功。
+
+固定应用镜像的三技能告警演练退出 0，1 项通过，耗时 710.09 秒。实际采样 690.30 秒，故障请求 53 次，恢复后成功 33 次。三个技能调用量为 89、1、1。本机 HTTPS 面板接收触发与恢复，首次回执分别距事件 0.445889 秒、0.566615 秒，结束时活动告警为 0。一次性接收器出现 1 次预期投递失败并成功重试，watcher 退出 0。原始报告和日志已留存于本机 `reports/freeze-6503c13/`。

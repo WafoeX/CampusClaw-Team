@@ -46,35 +46,46 @@ def mirrored_image(service, original, mirror):
     return f"{mirror}/{path}{original.removeprefix(prefix)}"
 
 
-def resolve_ci_dependencies(configuration, mirror, env):
-    """自动选择 CI 来源时，优先复用任一仓库下已锁定的本机镜像。"""
-    override = mirrored_dependencies(configuration, mirror)
-    for service, settings in override["services"].items():
-        replica = settings["image"]
-        original = configuration["services"][service]["image"]
-        for source in (replica, original):
-            cached = subprocess.run(
-                ["docker", "image", "inspect", source],
-                env=env,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=30,
-            )
-            if cached.returncode == 0:
-                settings["image"] = source
-                break
-        else:
-            try:
-                subprocess.run(
-                    ["docker", "pull", replica], env=env, check=True, timeout=120
+def resolve_test_image(service, original, environment, *, env=None):
+    """CI 自动来源优先使用已缓存的固定摘要，显式来源由调用者决定。"""
+    mirror = resolve_test_mirror(environment)
+    if not mirror:
+        return original
+    replica = mirrored_image(service, original, mirror)
+    if environment.get("CAMPUSCLAW_TEST_DOCKER_MIRROR"):
+        return replica
+    for source in (replica, original):
+        cached = subprocess.run(
+            ["docker", "image", "inspect", source],
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+        )
+        if cached.returncode == 0:
+            return source
+    try:
+        subprocess.run(["docker", "pull", replica], env=env, check=True, timeout=120)
+        return replica
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        print(f"{service} 默认测试镜像站不可用，拉取原仓库同一摘要", file=sys.stderr)
+        subprocess.run(["docker", "pull", original], env=env, check=True, timeout=120)
+        return original
+
+
+def resolve_test_dependencies(
+    configuration, environment, services=("mysql", "qdrant"), *, env=None
+):
+    return {
+        "services": {
+            service: {
+                "image": resolve_test_image(
+                    service,
+                    configuration["services"][service]["image"],
+                    environment,
+                    env=env,
                 )
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                print(
-                    f"{service} 默认测试镜像站不可用，拉取原仓库同一摘要",
-                    file=sys.stderr,
-                )
-                subprocess.run(
-                    ["docker", "pull", original], env=env, check=True, timeout=120
-                )
-                settings["image"] = original
-    return override
+            }
+            for service in services
+        }
+    }

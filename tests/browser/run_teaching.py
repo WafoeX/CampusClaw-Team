@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from scripts.dependency_sources import (  # noqa: E402
-    mirrored_dependencies,
     mirrored_image,
+    resolve_test_dependencies,
     resolve_test_mirror,
 )
 
@@ -115,7 +115,9 @@ def main():
             )
             source_overlay = Path(folder) / "dependency-sources.json"
             source_overlay.write_text(
-                json.dumps(mirrored_dependencies(configuration, mirror, ("mysql",)))
+                json.dumps(
+                    resolve_test_dependencies(configuration, os.environ, ("mysql",))
+                )
             )
             base.extend(("--file", str(source_overlay)))
         try:

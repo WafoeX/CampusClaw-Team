@@ -202,7 +202,9 @@ def test_ci_dependencies_prefer_cache_then_fallback_per_digest(monkeypatch, cach
 
     config = configuration()
     calls = []
-    mirror = mirrored_dependencies(config, "mirror.example")["services"]
+    mirror = mirrored_dependencies(config, resolve_test_mirror({"CI": "true"}))[
+        "services"
+    ]
 
     def docker(args, **kwargs):
         verb, image = args[-2:]
@@ -219,7 +221,9 @@ def test_ci_dependencies_prefer_cache_then_fallback_per_digest(monkeypatch, cach
         return subprocess.CompletedProcess(args, 0)
 
     monkeypatch.setattr(subprocess, "run", docker)
-    selected = dependency_sources.resolve_ci_dependencies(config, "mirror.example", {})
+    selected = dependency_sources.resolve_test_dependencies(
+        config, {"CI": "true"}, env={}
+    )
     original = config["services"]["qdrant"]["image"]
     assert selected["services"]["mysql"] == mirror["mysql"]
     assert selected["services"]["qdrant"]["image"] == (
@@ -240,7 +244,32 @@ def test_ci_dependencies_stop_when_both_sources_fail(monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", unavailable)
     with pytest.raises(subprocess.CalledProcessError) as error:
-        dependency_sources.resolve_ci_dependencies(
-            configuration(), "mirror.example", {}
+        dependency_sources.resolve_test_dependencies(
+            configuration(), {"CI": "true"}, env={}
         )
     assert error.value.cmd[-1] == configuration()["services"]["mysql"]["image"]
+
+
+def test_gateway_uses_cached_original_and_explicit_mirror_stays_explicit(monkeypatch):
+    from scripts.dependency_sources import resolve_test_image
+    from tests.integration.streaming_proxy_check import NGINX
+
+    inspected = []
+
+    def inspect(args, **kwargs):
+        assert args[:3] == ["docker", "image", "inspect"]
+        inspected.append(args[-1])
+        return subprocess.CompletedProcess(args, int(args[-1] != NGINX))
+
+    monkeypatch.setattr(subprocess, "run", inspect)
+    assert resolve_test_image("gateway", NGINX, {"CI": "true"}) == NGINX
+    assert inspected == [
+        mirrored_image("gateway", NGINX, resolve_test_mirror({"CI": "true"})),
+        NGINX,
+    ]
+    inspected.clear()
+    environment = {"CI": "true", "CAMPUSCLAW_TEST_DOCKER_MIRROR": "mirror.example"}
+    assert resolve_test_image("gateway", NGINX, environment) == mirrored_image(
+        "gateway", NGINX, "mirror.example"
+    )
+    assert not inspected

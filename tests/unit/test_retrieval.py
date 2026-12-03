@@ -4,8 +4,10 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from sqlalchemy.dialects import mysql
 
 from app.adapters.index_clients import IndexDependencyError
+from app.adapters.retrieval_repository import _keyword_match
 from app.services.access import AccessDenied, Identity
 from app.services.index_scope import IndexScope
 from app.services.retrieval import RetrievalService, rrf
@@ -147,3 +149,22 @@ def test_RT_F06_database_or_embedding_failure_suppresses_partial_output(stage):
     with pytest.raises(AccessDenied) as error:
         service.search(IDENTITY, "synthetic", "原文", "hybrid", None)
     assert error.value.status == 503 and error.value.code == 1500
+
+
+@pytest.mark.parametrize(
+    ("query", "term", "mode"),
+    [
+        ("𠀀", "𠀀*", "BOOLEAN"),
+        ("什么是 鲸?", "鲸*", "BOOLEAN"),
+        ("鲸 是什么？", "鲸*", "BOOLEAN"),
+        ("鲸*", "鲸*", "NATURAL LANGUAGE"),
+        ("什么是蓝鲸？", "什么是蓝鲸？", "NATURAL LANGUAGE"),
+        ("U=IR", "U=IR", "NATURAL LANGUAGE"),
+        ("A", "A", "NATURAL LANGUAGE"),
+        ("？", "？", "NATURAL LANGUAGE"),
+    ],
+)
+def test_RT_N01_keyword_mode_and_bound_term(query, term, mode):
+    compiled = _keyword_match(query).compile(dialect=mysql.dialect())
+    assert f"AGAINST (%s IN {mode} MODE)" in str(compiled)
+    assert list(compiled.params.values()) == [term]

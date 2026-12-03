@@ -151,3 +151,5 @@ project-add-tests 与 project-review 以两次 CI 失败日志和原有来源约
 ### PR #89 场景追溯门禁复验
 
 [457cdda 的 PR 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47058603207)在 scenario_trace 失败。本机以同一提交复现，CK-F01、CK-F04、CK-F05、CK-F06、CK-B01 均绑定任务 1.4 的正式课程复核。上一提交将证据汇总误计为整项完成。现恢复该任务待完成状态，保留五条原始绑定和既有技术复核结果。重新执行 `scripts/scenario_trace.py`、`make check-static CHANGE=2026-11-04-project-final-acceptance` 及 `git diff --check` 全部退出 0，OpenSpec 计数为 13/21。
+
+`457cdda` 的单位比较对照三轮均完成。原题复验仍见一次第二段校验失败，独立冻结的斜率盲题也暴露了教学深度不足。按真实结果保留失败。后续 `bounded-skills-v4` 将每项固定提示与可直接返回的单槽 JSON 对齐，在本轮步骤之间明示已经发出的提示；追问时有足够新动作才优先展示新选项。原有多选结果按相同预算校验，超预算或重复继续关闭失败。盲测题未加入分支条件、模板或技术断言。

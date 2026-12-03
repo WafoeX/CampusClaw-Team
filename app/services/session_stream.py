@@ -65,6 +65,14 @@ class SessionStreamService:
         )
 
         used_hints = set()
+        previous_reply = next(
+            (
+                entry["content"]
+                for entry in reversed(ticket.get("history", []))
+                if entry["role"] == "assistant"
+            ),
+            "",
+        )
         skill = ticket["selected_skill"]
         expected_guidance_steps = len(skill["definition"]["steps"]) if skill else 1
 
@@ -106,6 +114,7 @@ class SessionStreamService:
                                         ticket["selected_skill"],
                                         used=used_hints,
                                         remaining_steps=len(steps) - ordinal - 1,
+                                        previous_reply=previous_reply,
                                     ),
                                 },
                                 {
@@ -121,6 +130,13 @@ class SessionStreamService:
                                                 "effective_prompt"
                                             ],
                                             "history_data": ticket["history"],
+                                            "previous_hints": [
+                                                hint
+                                                for key, hint in hint_catalog(
+                                                    skill
+                                                ).items()
+                                                if key in used_hints
+                                            ],
                                             "evidence_data": [
                                                 {"text": item["text"]}
                                                 for item in ticket["evidence"]

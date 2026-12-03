@@ -16,6 +16,7 @@ from app.services.skills import (
     execute_skill,
     render_selection,
     select_skill,
+    selection_system,
 )
 
 
@@ -229,3 +230,15 @@ def test_SK_N01_three_step_skill_reserves_slots_for_later_steps(too_many):
         assert result["steps"][2]["text"] == HINTS["check"]
         prompts = [call.args[0][0]["content"] for call in chat.complete.call_args_list]
         assert HINTS["identify"] not in prompts[1] and HINTS["plan"] not in prompts[2]
+
+
+def test_SK_N01_follow_up_offers_new_fixed_actions_when_enough_remain():
+    previous = HINTS["identify"] + "\n" + HINTS["relate"]
+    first = selection_system(previous_reply=previous, remaining_steps=1)
+    assert HINTS["identify"] not in first and HINTS["relate"] not in first
+    assert '{"hints":["plan"]}' in first and '{"hints":["check"]}' in first
+    second = selection_system(used={"plan"}, previous_reply=previous)
+    assert '{"hints":["check"]}' in second and HINTS["plan"] not in second
+    # 新动作不足以完成剩余步骤时保留当前可选集合。
+    three_steps = selection_system(previous_reply=previous, remaining_steps=2)
+    assert all(text in three_steps for text in HINTS.values())

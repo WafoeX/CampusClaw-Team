@@ -5,7 +5,7 @@
 | 验收项 | 已有结果及待办 |
 | --- | --- |
 | 制品和运行 | 主干双门禁及候选构建通过。固定应用和 MCP 镜像各扫描到 High/Critical 0 项。九服务两轮烟测共 37 个请求，持久平均分均为 5。三技能在真实时间内触发并恢复，面板活动告警归零。[运行证据](reports/delivery-runtime.md#6503c13-主干候选复验) |
-| 检索与问答 | 负责人确认冻结 34 题，含 10 道无答案题。102 组真实评测完成，三种模式均正确拒答 10/10；两道同义问法共 6 次返回 502，关键词依据充分率上限 87.5%。人工裁决待执行。[实测指标及差距](docs/eval/2026-12-03-retrieval-acceptance-v2.md) [题集及决定](docs/eval/retrieval-acceptance-v2/README.md) |
+| 检索与问答 | 负责人确认冻结 34 题，含 10 道无答案题。102 组真实评测完成，三种模式均正确拒答 10/10；两道同义问法共 6 次返回 502，关键词依据充分率上限 87.5%。后继修复 `0c2ad1a` 在独立环境复测六组均通过。原候选的人工裁决待执行。[实测指标及差距](docs/eval/2026-12-03-retrieval-acceptance-v2.md) [题集及决定](docs/eval/retrieval-acceptance-v2/README.md) |
 | 业务走查与课程差异 | 负责人已启动走查。小组尚未提交真人操作记录或课程方等价意见。[人工走查卡](reports/manual-acceptance.md) · [差异与责任](reports/final-acceptance-readiness.md#课程差异逐项判定) |
 | 独立机器及真实试用 | 尚无独立机器复验记录，真实使用反馈 0 名。[第 7 课记录](docs/lesson-07/acceptance.md) · [试用记录](reports/feedback.md) |
 | 评审与风险 | 已核对三份评审载体，两项自动化发现有失败与修复记录。人工复核与签署待执行。[独立复核交接](reports/review-01.md) · [队列采样修复](reports/review-02.md) · [登录错误处理修复](reports/review-03.md) · [并发](reports/risk-concurrency.md) · [事务](reports/risk-transaction.md) · [授权](reports/risk-authz.md) |

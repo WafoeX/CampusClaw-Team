@@ -194,3 +194,53 @@ def test_browser_build_respects_explicit_mirror(monkeypatch):
     source = mirrored_image("browser", run_teaching.NODE_IMAGE, "mirror.example")
     assert len(calls) == 1
     assert f"NODE_IMAGE={source}" in calls[0]
+
+
+@pytest.mark.parametrize("cached", ["mirror", "original", None])
+def test_ci_dependencies_prefer_cache_then_fallback_per_digest(monkeypatch, cached):
+    from scripts import dependency_sources
+
+    config = configuration()
+    calls = []
+    mirror = mirrored_dependencies(config, "mirror.example")["services"]
+
+    def docker(args, **kwargs):
+        verb, image = args[-2:]
+        calls.append((verb, image))
+        if verb == "inspect":
+            available = image == mirror["mysql"]["image"]
+            if cached == "original":
+                available |= image == config["services"]["qdrant"]["image"]
+            if cached == "mirror":
+                available |= image == mirror["qdrant"]["image"]
+            return subprocess.CompletedProcess(args, 0 if available else 1)
+        if image == mirror["qdrant"]["image"]:
+            raise subprocess.TimeoutExpired(args, 120)
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(subprocess, "run", docker)
+    selected = dependency_sources.resolve_ci_dependencies(config, "mirror.example", {})
+    original = config["services"]["qdrant"]["image"]
+    assert selected["services"]["mysql"] == mirror["mysql"]
+    assert selected["services"]["qdrant"]["image"] == (
+        mirror["qdrant"]["image"] if cached == "mirror" else original
+    )
+    assert [image for verb, image in calls if verb == "pull"] == (
+        [] if cached else [mirror["qdrant"]["image"], original]
+    )
+
+
+def test_ci_dependencies_stop_when_both_sources_fail(monkeypatch):
+    from scripts import dependency_sources
+
+    def unavailable(args, **kwargs):
+        if args[1] == "image":
+            return subprocess.CompletedProcess(args, 1)
+        raise subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(subprocess, "run", unavailable)
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        dependency_sources.resolve_ci_dependencies(
+            configuration(), "mirror.example", {}
+        )
+    assert error.value.cmd[-1] == configuration()["services"]["mysql"]["image"]

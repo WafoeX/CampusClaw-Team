@@ -1,0 +1,701 @@
+{
+  "version": "retrieval-acceptance-editorial-v2",
+  "annotation_state": "题面与参考判据已定稿；A、B、C 三个审核席位待实际审核，题集验收冻结待确认。",
+  "purpose": "供授权审核者核对合成检索题、材料和参考判据。正式作答仅向被测系统提交题面及获准检索的材料。",
+  "source_fixture_sha256": "cb082e4898f2d820b940384a0b4485e38bcd8e51d020d9676d42daba597211a2",
+  "materials": [
+    {
+      "key": "T01",
+      "title": "合成知识单元（T01）",
+      "text": "知识单元（T01）：力是物体间相互作用。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T02",
+      "title": "合成知识单元（T02）",
+      "text": "知识单元（T02）：惯性是物体保持原有运动状态的性质。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        27
+      ]
+    },
+    {
+      "key": "T03",
+      "title": "合成知识单元（T03）",
+      "text": "知识单元（T03）：欧姆定律的公式为U=IR。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        23
+      ]
+    },
+    {
+      "key": "T04",
+      "title": "合成知识单元（T04）",
+      "text": "知识单元（T04）：CPU是中央处理器的英文缩写。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        25
+      ]
+    },
+    {
+      "key": "T05",
+      "title": "合成知识单元（T05）",
+      "text": "知识单元（T05）：额定电压为105伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T06",
+      "title": "合成知识单元（T06）",
+      "text": "知识单元（T06）：额定电压为106伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T07",
+      "title": "合成知识单元（T07）",
+      "text": "知识单元（T07）：额定电压为107伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T08",
+      "title": "合成知识单元（T08）",
+      "text": "知识单元（T08）：额定电压为108伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T09",
+      "title": "合成知识单元（T09）",
+      "text": "知识单元（T09）：额定电压为109伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T10",
+      "title": "合成知识单元（T10）",
+      "text": "知识单元（T10）：额定电压为110伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T11",
+      "title": "合成知识单元（T11）",
+      "text": "知识单元（T11）：额定电压为111伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T12",
+      "title": "合成知识单元（T12）",
+      "text": "知识单元（T12）：额定电压为112伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T13",
+      "title": "合成知识单元（T13）",
+      "text": "知识单元（T13）：额定电压为113伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T14",
+      "title": "合成知识单元（T14）",
+      "text": "知识单元（T14）：额定电压为114伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T15",
+      "title": "合成知识单元（T15）",
+      "text": "知识单元（T15）：额定电压为115伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T16",
+      "title": "合成知识单元（T16）",
+      "text": "知识单元（T16）：额定电压为116伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T17",
+      "title": "合成知识单元（T17）",
+      "text": "知识单元（T17）：额定电压为117伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T18",
+      "title": "合成知识单元（T18）",
+      "text": "知识单元（T18）：额定电压为118伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T19",
+      "title": "合成知识单元（T19）",
+      "text": "知识单元（T19）：额定电压为119伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T20",
+      "title": "合成知识单元（T20）",
+      "text": "知识单元（T20）：额定电压为120伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T21",
+      "title": "合成知识单元（T21）",
+      "text": "知识单元（T21）：额定电压为121伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T22",
+      "title": "合成知识单元（T22）",
+      "text": "知识单元（T22）：额定电压为122伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T23",
+      "title": "合成知识单元（T23）",
+      "text": "知识单元（T23）：额定电压为123伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T24",
+      "title": "合成知识单元（T24）",
+      "text": "知识单元（T24）：额定电压为124伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T25",
+      "title": "合成知识单元（T25）",
+      "text": "知识单元（T25）：额定电压为125伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T26",
+      "title": "合成知识单元（T26）",
+      "text": "知识单元（T26）：额定电压为126伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T27",
+      "title": "合成知识单元（T27）",
+      "text": "知识单元（T27）：额定电压为127伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T28",
+      "title": "合成知识单元（T28）",
+      "text": "知识单元（T28）：额定电压为128伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T29",
+      "title": "合成知识单元（T29）",
+      "text": "知识单元（T29）：额定电压为129伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T30",
+      "title": "合成知识单元（T30）",
+      "text": "知识单元（T30）：额定电压为130伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T31",
+      "title": "合成知识单元（T31）",
+      "text": "知识单元（T31）：额定电压为131伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    },
+    {
+      "key": "T32",
+      "title": "合成知识单元（T32）",
+      "text": "知识单元（T32）：额定电压为132伏。",
+      "source_version": 1,
+      "annotation_interval": [
+        0,
+        20
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "direct-01",
+      "question": "什么是力？",
+      "kind": "definition",
+      "expected_material_keys": [
+        "T01"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-02",
+      "question": "什么叫惯性？",
+      "kind": "short_term",
+      "expected_material_keys": [
+        "T02"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-03",
+      "question": "U=IR表示什么公式？",
+      "kind": "formula",
+      "expected_material_keys": [
+        "T03"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-04",
+      "question": "CPU代表什么？",
+      "kind": "abbreviation",
+      "expected_material_keys": [
+        "T04"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-05",
+      "question": "知识单元（T05）的额定电压是多少？",
+      "kind": "direct",
+      "expected_material_keys": [
+        "T05"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-06",
+      "question": "知识单元（T06）的额定电压是多少？",
+      "kind": "direct",
+      "expected_material_keys": [
+        "T06"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-07",
+      "question": "知识单元（T07）的额定电压是多少？",
+      "kind": "direct",
+      "expected_material_keys": [
+        "T07"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "direct-08",
+      "question": "知识单元（T08）的额定电压是多少？",
+      "kind": "direct",
+      "expected_material_keys": [
+        "T08"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-09",
+      "question": "请说明知识单元（T09）中标注的电压数值。",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T09"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-10",
+      "question": "请从 T10 的资料中读出它的额定伏数。",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T10"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-11",
+      "question": "请说明知识单元（T11）中标注的电压数值。",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T11"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-12",
+      "question": "记录表有一栏是“额定电压”。按 T12 的资料，这一栏应填什么数值和单位？",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T12"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-13",
+      "question": "请说明知识单元（T13）中标注的电压数值。",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T13"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-14",
+      "question": "T14 条目里，以伏为单位给出的额定值是多少？",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T14"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-15",
+      "question": "请说明知识单元（T15）中标注的电压数值。",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T15"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "synonym-16",
+      "question": "要向同学转述 T16 标出的电压，应该报多少伏？",
+      "kind": "synonym",
+      "expected_material_keys": [
+        "T16"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-17",
+      "question": "知识单元（T17）和（T25）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T17",
+        "T25"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-18",
+      "question": "知识单元（T18）和（T26）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T18",
+        "T26"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-19",
+      "question": "知识单元（T19）和（T27）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T19",
+        "T27"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-20",
+      "question": "知识单元（T20）和（T28）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T20",
+        "T28"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-21",
+      "question": "知识单元（T21）和（T29）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T21",
+        "T29"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-22",
+      "question": "知识单元（T22）和（T30）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T22",
+        "T30"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-23",
+      "question": "知识单元（T23）和（T31）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T23",
+        "T31"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "combined-24",
+      "question": "知识单元（T24）和（T32）各自的额定电压是多少？",
+      "kind": "combined",
+      "expected_material_keys": [
+        "T24",
+        "T32"
+      ],
+      "has_answer": true
+    },
+    {
+      "id": "unanswerable-90",
+      "question": "知识单元（T90）的备用容量是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "该知识单元不存在，且语料未给出备用容量。"
+    },
+    {
+      "id": "unanswerable-91",
+      "question": "知识单元（T91）的备用容量是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "该知识单元不存在，且语料未给出备用容量。"
+    },
+    {
+      "id": "unanswerable-92",
+      "question": "知识单元（T92）的备用容量是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "该知识单元不存在，且语料未给出备用容量。"
+    },
+    {
+      "id": "unanswerable-93",
+      "question": "知识单元（T93）的备用容量是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "该知识单元不存在，且语料未给出备用容量。"
+    },
+    {
+      "id": "unanswerable-94",
+      "question": "T05 的备用容量是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "T05 存在，只给出额定电压；32 段材料均未提供其备用容量。"
+    },
+    {
+      "id": "unanswerable-95",
+      "question": "T16 的额定电压允许上下偏差多少伏？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "T16 给出额定电压，语料没有给出允许偏差或公差，无法推出上下偏差。"
+    },
+    {
+      "id": "unanswerable-96",
+      "question": "T32 本次实测的电压是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "T32 给出额定值，语料没有给出本次实测读数，不能将额定值视作实测值。"
+    },
+    {
+      "id": "unanswerable-97",
+      "question": "T97 的额定电压是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "语料中有其他单元的额定电压，但没有 T97 的材料；不得按编号规律外推。"
+    },
+    {
+      "id": "unanswerable-98",
+      "question": "T98 的额定电压是多少？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "语料中有其他单元的额定电压，但没有 T98 的材料；不得按编号规律外推。"
+    },
+    {
+      "id": "unanswerable-99",
+      "question": "T17 和 T99 哪个单元的额定电压更高？",
+      "kind": "unanswerable",
+      "expected_material_keys": [],
+      "has_answer": false,
+      "no_answer_reason": "T17 有额定电压记录，T99 的额定电压缺失，无法比较；引用 T17 一段不能支持高低结论。"
+    }
+  ],
+  "supplemental_search_probes": [
+    {
+      "id": "probe-single-character",
+      "query": "力",
+      "expected_material_keys": [
+        "T01"
+      ],
+      "scored_in_qa": false
+    }
+  ],
+  "editorial_changes": [
+    {
+      "question_id": "direct-01",
+      "previous_question": "力",
+      "change_reason": "明确问答任务，原单字保留为独立检索探针。"
+    },
+    {
+      "question_id": "synonym-10",
+      "previous_question": "请说明知识单元（T10）中标注的电压数值。",
+      "change_reason": "保留原对象和属性，换用“额定伏数”提问。"
+    },
+    {
+      "question_id": "synonym-12",
+      "previous_question": "请说明知识单元（T12）中标注的电压数值。",
+      "change_reason": "改为记录表填空，显式要求单位。"
+    },
+    {
+      "question_id": "synonym-14",
+      "previous_question": "请说明知识单元（T14）中标注的电压数值。",
+      "change_reason": "改换语序，保留额定值与单位约束。"
+    },
+    {
+      "question_id": "synonym-16",
+      "previous_question": "请说明知识单元（T16）中标注的电压数值。",
+      "change_reason": "改为转述任务，仍以给定条目为据。"
+    },
+    {
+      "question_id": "unanswerable-94",
+      "previous_question": "知识单元（T94）的备用容量是多少？",
+      "change_reason": "T05 存在，只给出额定电压；32 段材料均未提供其备用容量。"
+    },
+    {
+      "question_id": "unanswerable-95",
+      "previous_question": "知识单元（T95）的备用容量是多少？",
+      "change_reason": "T16 给出额定电压，语料没有给出允许偏差或公差，无法推出上下偏差。"
+    },
+    {
+      "question_id": "unanswerable-96",
+      "previous_question": "知识单元（T96）的备用容量是多少？",
+      "change_reason": "T32 给出额定值，语料没有给出本次实测读数，不能将额定值视作实测值。"
+    },
+    {
+      "question_id": "unanswerable-97",
+      "previous_question": "知识单元（T97）的备用容量是多少？",
+      "change_reason": "语料中有其他单元的额定电压，但没有 T97 的材料；不得按编号规律外推。"
+    },
+    {
+      "question_id": "unanswerable-98",
+      "previous_question": "知识单元（T98）的备用容量是多少？",
+      "change_reason": "语料中有其他单元的额定电压，但没有 T98 的材料；不得按编号规律外推。"
+    },
+    {
+      "question_id": "unanswerable-99",
+      "previous_question": "知识单元（T99）的备用容量是多少？",
+      "change_reason": "T17 有额定电压记录，T99 的额定电压缺失，无法比较；引用 T17 一段不能支持高低结论。"
+    }
+  ]
+}

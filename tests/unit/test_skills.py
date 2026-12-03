@@ -357,3 +357,80 @@ def test_SK_B02_next_grounded_turn_advances_after_all_generic_hints(selected):
     with pytest.raises(AccessDenied) as error:
         render_selection({"hints": ["抄写标准答案"]}, selected, catalog=next_actions)
     assert error.value.code == 1501
+
+
+@pytest.mark.parametrize(
+    ("question", "concept"),
+    [
+        ("求校准直线的斜率，要如何处理截距？", "起点"),
+        ("温室传感器在两个时刻各有记录，平均每小时升温多少？", "起点"),
+        ("画出水位随时间的折线，能从中看出排水的快慢吗？", "起点"),
+        ("仪表在末端的读数除以末端时刻，能代表整段过程吗？", "起点"),
+        ("质检员依次随机取出两件样品，求两次都合格的概率。", "放回"),
+        ("有放回抽样时怎样记录每次可选的对象？", "放回"),
+        ("离开队伍的人不再参加，下一次随机挑选时还可以沿用最初的人数吗？", "放回"),
+    ],
+)
+def test_SK_N01_ME_N02_recognize_relation_in_natural_questions(question, concept):
+    for selected in (None, {"builtin_key": "mistake_explanation"}):
+        catalog = hint_catalog(selected, question=question)
+        generic = MISTAKE_HINTS if selected else HINTS
+        assert catalog.keys() == generic.keys()
+        assert set(catalog.values()).isdisjoint(generic.values())
+        assert concept in " ".join(catalog.values())
+        assert question not in "\n".join(catalog.values())
+
+
+def test_SK_B01_ME_N02_follow_up_uses_only_relevant_previous_student_context():
+    first = "抽签后不放回，如何比较参与者两次中签的机会？"
+    chosen = {"builtin_key": "mistake_explanation"}
+    catalog = hint_catalog(chosen, question=first)
+    assert "放回" in " ".join(catalog.values())
+    assert (
+        hint_catalog(
+            chosen,
+            question="我还沿用之前的分母，这一步有什么问题？",
+            history=[
+                {"role": "user", "content": first},
+                {"role": "assistant", "content": "回顾条件"},
+            ],
+        )
+        == catalog
+    )
+    assert (
+        hint_catalog(
+            chosen,
+            question="我以为每次概率都应一样，这有条件吗？",
+            history=[{"role": "user", "content": first}],
+        )
+        == catalog
+    )
+    assert (
+        hint_catalog(
+            chosen,
+            question="在散文里分析作者的叙述层次",
+            history=[{"role": "user", "content": first}],
+        )
+        == MISTAKE_HINTS
+    )
+    assert (
+        hint_catalog(
+            chosen,
+            question="第二次考核的安排有哪些？",
+            history=[{"role": "user", "content": first}],
+        )
+        == MISTAKE_HINTS
+    )
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "依次抽取数据库的两列供排序。",
+        "随机挑选一本参考书，简述前言。",
+        "请分别讲解抽签不放回和直线斜率两项知识。",
+        "学习单位换算与变化率时如何分配时间？",
+    ],
+)
+def test_SK_B01_distinguish_unrelated_and_mixed_sampling_or_rates(question):
+    assert hint_catalog(question=question) == HINTS

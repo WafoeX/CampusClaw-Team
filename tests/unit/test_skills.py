@@ -14,9 +14,10 @@ from app.services.skills import (
     NO_EVIDENCE,
     definition,
     execute_skill,
+    hint_catalog,
     render_selection,
     select_skill,
-    selection_system,
+    selection_messages,
 )
 
 
@@ -227,18 +228,104 @@ def test_SK_N01_three_step_skill_reserves_slots_for_later_steps(too_many):
     else:
         result = run()
         assert len(result["steps"]) == 3
-        assert result["steps"][2]["text"] == HINTS["check"]
+        catalog = hint_catalog(chosen, question="怎样比较单位不同的读数？")
+        assert result["steps"][2]["text"] == catalog["check"]
         prompts = [call.args[0][0]["content"] for call in chat.complete.call_args_list]
-        assert HINTS["identify"] not in prompts[1] and HINTS["plan"] not in prompts[2]
+        assert (
+            catalog["identify"] not in prompts[1] and catalog["plan"] not in prompts[2]
+        )
 
 
 def test_SK_N01_follow_up_offers_new_fixed_actions_when_enough_remain():
     previous = HINTS["identify"] + "\n" + HINTS["relate"]
-    first = selection_system(previous_reply=previous, remaining_steps=1)
+    data = {
+        "step_ordinal": 2,
+        "instruction_data": "合成步骤",
+        "history_data": ["旧选项不再参与选择"],
+    }
+
+    def messages(used=(), remaining_steps=0):
+        return selection_messages(
+            data,
+            catalog=HINTS,
+            used=used,
+            previous_reply=previous,
+            remaining_steps=remaining_steps,
+        )
+
+    first = messages(remaining_steps=1)[0]["content"]
     assert HINTS["identify"] not in first and HINTS["relate"] not in first
     assert '{"hints":["plan"]}' in first and '{"hints":["check"]}' in first
-    second = selection_system(used={"plan"}, previous_reply=previous)
+    sole = messages(used={"plan"})
+    second = sole[0]["content"]
+    assert json.loads(sole[1]["content"]) == {
+        "step_ordinal": 2,
+        "instruction_data": "确认当前唯一选项。",
+    }
     assert '{"hints":["check"]}' in second and HINTS["plan"] not in second
     # 新动作不足以完成剩余步骤时保留当前可选集合。
-    three_steps = selection_system(previous_reply=previous, remaining_steps=2)
+    three_steps = messages(remaining_steps=2)[0]["content"]
     assert all(text in three_steps for text in HINTS.values())
+
+
+@pytest.mark.parametrize(
+    ("question", "marker"),
+    [
+        ("花架每层放同样多的苗，总共放了几盆？", "每组"),
+        ("两次观测的变化量为什么不等于最后的读数？", "起点"),
+        ("把几厘米和几毫米的标记放到同一刻度上。", "单位"),
+    ],
+)
+def test_SK_N01_quantitative_relations_keep_four_reviewed_actions(question, marker):
+    for selected, generic in (
+        (None, HINTS),
+        ({"builtin_key": "mistake_explanation"}, MISTAKE_HINTS),
+    ):
+        catalog = hint_catalog(selected, question=question)
+        assert catalog.keys() == generic.keys()
+        assert marker in " ".join(catalog.values())
+        assert set(catalog.values()).isdisjoint(generic.values())
+        output = render_selection({"hints": list(catalog)}, selected, catalog=catalog)
+        assert output == "\n".join(catalog.values()) and question not in output
+        with pytest.raises(AccessDenied) as error:
+            render_selection({"hints": [question]}, selected, catalog=catalog)
+        assert error.value.code == 1501
+
+
+def test_SK_N01_ambiguous_or_unrelated_relations_use_generic_hints():
+    assert hint_catalog(question="说说作品结尾的作用") == HINTS
+    assert hint_catalog(question="记录组数和总量的变化量") == HINTS
+    topic = hint_catalog(question="以米和秒为轴，求这个区间的变化量")
+    assert "起点" in topic["identify"]
+    assert (
+        hint_catalog(question="时刻有分钟和小时两种标法，求这段时间的平均速度") == topic
+    )
+    assert (
+        hint_catalog(
+            question="下一步怎么做？",
+            history=[{"role": "user", "content": "如何比较区间的变化量？"}],
+        )
+        == topic
+    )
+    assert (
+        hint_catalog(
+            question="为什么", history=[{"role": "assistant", "content": "区间变化量"}]
+        )
+        == HINTS
+    )
+
+
+def test_SK_B02_no_evidence_uses_generic_actions_even_for_recognizable_question():
+    chat = Mock()
+    result = execute_skill(
+        None,
+        "求每组件数",
+        mode="problem_guidance",
+        evidence=[],
+        chat=chat,
+        deadline=0,
+        before_call=Mock(),
+        recheck=Mock(),
+    )
+    assert result["text"] == NO_EVIDENCE + "\n" + "\n".join(HINTS.values())
+    assert not chat.mock_calls

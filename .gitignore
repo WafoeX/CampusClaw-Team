@@ -58,6 +58,7 @@ htmlcov/
 !/reports/review-01.md
 !/reports/review-02.md
 !/reports/review-03.md
+!/reports/review-04.md
 /dist/
 /build/
 *.log

@@ -454,6 +454,8 @@ make check-security SECURITY_ASSETS=reports/security-assets SECURITY_CANDIDATE="
 
 在干净提交上运行 `uv run --locked python -m scripts.start_acceptance start`，可用本克隆独立的 Compose 项目、合成数据库和回环端口启动 app、HTTPS 网关、MySQL、Qdrant、MCP、Kafka、relay 与 worker。依赖仓库不可达时可追加 `--mirror-host=<镜像仓库主机名>`；工具只转换已知依赖并保留完整 SHA-256。`status` 核对九项服务、双探针和实际提交版本，`smoke` 通过真实 HTTPS 和数据库验证三种合成身份、跨班隐藏、答案开放边界、草稿、交卷幂等及教师汇总，`stop` 只停止本克隆服务并保留数据卷和私有配置。
 
+需要走查私人会话、教学反馈等持久 AI 功能时，验收负责人先按学期登记 UTC 截止时间，在克隆的私有 `.env` 或启动进程环境填写 `AI_DATA_EXPIRES_AT`。首次设置时进程环境优先。启动脚本将已登记的值保存在本克隆的私有配置；后续启动没有新值时沿用已保存期限。负责人显式换学期后，新写入使用新期限，已有记录保留创建时的期限。缺失或过期的环境仍可验证其他业务，创建私人会话返回 503。
+
 切换源码候选时，先运行 `uv run --locked python -m scripts.start_acceptance stop`，检出目标完整提交后再执行 `start`、`smoke`。该入口按冷启动取证；仅替换运行中的应用容器可能使旧网关继续使用先前上游地址并返回502。保留首次失败日志后，用上述停启流程复验，不删除数据卷。2026-12-01从29f7ff7切至029a848的实际失败及恢复见[候选复测](reports/delivery-runtime.md#029a848-后继候选与冷启动复验)。
 
 私有状态位于忽略目录 `runtime/acceptance/`。合成账号为 `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`，口令只从 `runtime/acceptance/config.json` 的 `CAMPUSCLAW_SEED_PASSWORD` 在本机读取，不输出到终端或提交。HTTPS 地址为 `https://localhost:8444`，证书只用于该隔离环境。根目录私有 `.env` 可提供 `CHAT_*`、`EMBEDDING_*` 和 `RETRIEVAL_MIN_SCORE`；缺少时状态明确为未配置，确定性烟测不能替代真实模型或真人最终验收。真实运行证据见[完整隔离预验收环境](docs/changes/2026-11-25-acceptance-environment.md)。

@@ -11,6 +11,7 @@ import ssl
 import subprocess
 import urllib.request
 from copy import deepcopy
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
@@ -28,6 +29,7 @@ MODEL_KEYS = (
     "EMBEDDING_API_KEY",
     "RETRIEVAL_MIN_SCORE",
 )
+RETENTION_KEY = "AI_DATA_EXPIRES_AT"
 ORIGIN = "https://localhost:8444"
 REQUIRED = {
     "app",
@@ -49,25 +51,41 @@ def private_json(path, value):
     path.chmod(0o600)
 
 
-def model_values(path):
+def model_values(path, keys=MODEL_KEYS):
     result = {}
     if path.is_file():
         for line in path.read_text().splitlines():
             key, separator, raw = line.partition("=")
             key = key.strip()
-            if not separator or key not in MODEL_KEYS:
+            if not separator or key not in keys:
                 continue
             value = raw.strip()
             if value.startswith(("'", '"')):
                 try:
                     value = ast.literal_eval(value)
                 except (ValueError, SyntaxError):
-                    raise ValueError(f"模型配置格式无效：{key}") from None
+                    raise ValueError(f"配置格式无效：{key}") from None
             if not isinstance(value, str) or any(char in value for char in "\r\n\x00"):
-                raise ValueError(f"模型配置格式无效：{key}")
+                raise ValueError(f"配置格式无效：{key}")
             if value:
                 result[key] = value
     return result
+
+
+def startup_values(path, environment):
+    values = model_values(path, (*MODEL_KEYS, RETENTION_KEY))
+    if RETENTION_KEY in environment:
+        values[RETENTION_KEY] = environment[RETENTION_KEY]
+    return values
+
+
+def validate_retention(value):
+    try:
+        instant = datetime.fromisoformat(value)
+        if instant.utcoffset() != UTC.utcoffset(instant):
+            raise ValueError
+    except (ValueError, TypeError):
+        raise ValueError(f"{RETENTION_KEY} 必须为带 UTC 时区的 ISO 8601 时间") from None
 
 
 def configuration(root, previous, models, revision):
@@ -102,7 +120,10 @@ def configuration(root, previous, models, revision):
         raise ValueError("预验收配置必须使用本克隆的专用合成库和内部服务")
     for key in MODEL_KEYS:
         values.pop(key, None)
-    values.update(models)
+    values.update({key: models[key] for key in MODEL_KEYS if key in models})
+    if requested := models.get(RETENTION_KEY):
+        validate_retention(requested)
+        values[RETENTION_KEY] = requested
     values.update(
         APP_PUBLIC_ORIGIN=ORIGIN,
         APP_HOST_PORT="18000",
@@ -185,7 +206,7 @@ def main():
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
     models = (
-        model_values(ROOT / ".env")
+        startup_values(ROOT / ".env", os.environ)
         if args.action == "start"
         else {key: previous[key] for key in MODEL_KEYS if key in previous}
     )
@@ -208,6 +229,7 @@ def main():
             "COMPOSE_ENV_FILES",
             "DOCKER_HOST",
             "DOCKER_CONTEXT",
+            RETENTION_KEY,
         }
     } | values
     compose = [

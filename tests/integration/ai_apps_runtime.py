@@ -1046,7 +1046,7 @@ class SessionChat:
         if self.failure == "second_step" and data.get("step_ordinal") == 2:
             raise IndexDependencyError("synthetic-step-timeout")
         if "instruction_data" in data:
-            if "diagnose" in messages[0]["content"]:
+            if '"verify"' in messages[0]["content"]:
                 return {
                     "hints": ["diagnose", "locate"]
                     if data.get("step_ordinal") == 1
@@ -1054,7 +1054,10 @@ class SessionChat:
                 }
             if self.guidance is not None:
                 return {"hints": [next(self.guidance)]}
-            return {"hints": ["identify"]}
+            for slot in ("identify", "relate", "plan", "check"):
+                if f'"{slot}"' in messages[0]["content"]:
+                    return {"hints": [slot]}
+            raise AssertionError("模型替身未获得允许的引导槽位")
         return {
             "insufficient": False,
             "claims": [{"text": "合成原文", "evidence": [1]}],
@@ -1398,8 +1401,8 @@ changes = [
 assert changes == [
     "先找出题目要求与已知条件，用自己的话重述问题。",
     "\n回顾相关概念，说明已知条件之间可能存在的联系。",
-    "把任务拆成小步骤，先尝试其中一步并记录思路。",
-    "\n检查每一步是否符合条件，并说明仍有疑问的地方。",
+    "画图或列表表示已知条件之间的关系，再写下由这层关系能推出的一步。",
+    "\n用一个容易判断的小例子检验刚才的做法，说明结果是否符合题目的条件。",
 ]
 guide_history = request("session", "GET", guide_path.removesuffix("/messages"))
 assert guide_history.status_code == 200

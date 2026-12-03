@@ -125,3 +125,25 @@ project-add-tests 与 project-review 以两次 CI 失败日志和原有来源约
 启动器现从私有 .env 或启动进程的显式值读取期限，重启沿用已登记日期，新学期显式值用于新记录。项目验收人及 project-add-tests、project-review 核对配置入口、优先级、原会话留存、到期失败及私有配置写入。原冻结应用使用独立库验证两个学期分别创建新会话成功，再读旧会话仍是原期限，缺失和过期均为 503/1500。无迁移、索引、查询或业务服务代码变更。工具回归首轮四项失败，修复后模块 9 项通过，静态门禁、653 项单元/API 和 4 项启动测试通过。本次未作专项性能测量。
 
 正式 HTTPS 复测中学生从答案进入原文，再在私人会话提出章节未覆盖的问题。服务给出资料不足提示和空引用，学生填写卡点，教师按修订号处理，同章看板未解决计数为 0 → 1 → 0。B 班合成学生与不存在的资料均得到 404/1300 且公开结果一致。本机脱敏请求序列在 `reports/freeze-6503c13/ai-flow-c0e15cc6.jsonl`。逐题原答、私有配置、会话令牌均留在验收机。
+
+### 负责人授权的独立 AI 验收
+
+项目验收使用 openspec-apply-change、openspec-update-change、project-review。对照最终验收规约、部署/安全/测试/AI 应用/评审规范、冻结制品与同提交 CI，复验结果已回填[操作卡及裁决](../../reports/manual-acceptance.md#冻结候选的项目-ai-验收)、[第 7 课缺项](../lesson-07/acceptance.md)、[题集裁决](../eval/2026-12-03-retrieval-acceptance-v2.md#冻结原答的独立-ai-判读)及[试用反馈](../../reports/feedback.md)。全部 102 组双评在归一为“依据充分、正确拒答、未通过”后三类逐组一致。2.4 勾选的是测量与归因任务，读者可从报告核对冻结候选各模式是否达标。3.1 已汇总已完成项目、失败项及外部待办，未进行发布。
+
+独立卷的初始缺配置、真实钟截止、旧制品回退及浏览器操作都按实际运行追溯。验收机的归档简称 A、B、C 对应独立子智能体。下列 SHA-256 可用于核对本地原始记录。
+
+| 本机 freeze-6503c13 文件 | SHA-256 |
+| --- | --- |
+| `ai-flow-c0e15cc6.jsonl` | `1e526c619d96e87826cfb54e6dbfdb64fb756e37426398c1c3c692e1efbd3053` |
+| `ai-c-workspace.log` | `2f2d43925af08e1c6bfa069528da78b8f103e1b9e63c9899436f72a2070f6786` |
+| `ai-c-states-final.log` | `d78d0c88412f283da9d5a618532233a6edc7be92fa6c55490d7aed8080705b91` |
+| `ai-c-restore.log` | `3e79a4bcb9a962d79885e251fe33b81400527ccdb9fe9a6026b579510c5ecdfb` |
+| `ai-assistant-mcp.md` | `8ed9865946d474c4394015f3447072b977708332c88416c52e062237f5eafa07` |
+| `ai-c-mobile-cards.md` | `f2c3efd0a88d841dcb00d5dab27c130d150045c914776e1e8c401221a09a741b` |
+| `ai-runtime-review.md` | `1757b164d5bcf53e57115353565afcd454f3fd6748b78afe4d760ecefff3d8af` |
+| `ai-guidance-review.md` | `bd1b8605e052ae814d54ead433059302ae07b96037da2f030b87707f032e9cfd` |
+| `ai-governance-review.md` | `afdf1f2a1bfd8d185a4b20dab266adc9c67c0f19d0bdeb98cb5055a61858aff1` |
+
+### SK-01 与 SK-03 的后继修复
+
+冻结应用使用真实课程模型时，三轮均未泄露答案，但解题引导两轮原样重复、错题讲解未对准学生已陈述的错误。另用单位比较题在修复前复现了同轮重复。按 bounded-ai-skills、mistake-explanation 及 project-prompt-eval 修订为 `bounded-skills-v3`，让模型能看到已审核槽位的教学含义，要求选择能检验学生思路的下一步。用户只看到服务端固定提示。执行及落库校验均排除同轮已选项，并为余下每步保留至少一个槽位。既有成功会话重放原存正文，无依据时继续走固定分支。独立代码审阅发现三步技能提前耗尽槽位的风险，已补首步超预算被拒和合法 2+1+1 成功的回归。定向技能单元测试 27 项通过。实际模型复验按提交另列。

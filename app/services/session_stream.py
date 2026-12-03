@@ -64,6 +64,10 @@ class SessionStreamService:
             else None
         )
 
+        used_hints = set()
+        skill = ticket["selected_skill"]
+        expected_guidance_steps = len(skill["definition"]["steps"]) if skill else 1
+
         def recheck():
             try:
                 self.sessions.recheck(identity, cookie, ticket)
@@ -99,7 +103,9 @@ class SessionStreamService:
                                 {
                                     "role": "system",
                                     "content": selection_system(
-                                        ticket["selected_skill"]
+                                        ticket["selected_skill"],
+                                        used=used_hints,
+                                        remaining_steps=len(steps) - ordinal - 1,
                                     ),
                                 },
                                 {
@@ -229,7 +235,12 @@ class SessionStreamService:
                         + "\n".join(hint_catalog(ticket["selected_skill"]).values())
                     )
                 if mode == "problem_guidance":
-                    text = render_selection(value, ticket["selected_skill"])
+                    text = render_selection(
+                        value,
+                        ticket["selected_skill"],
+                        used=used_hints,
+                        remaining_steps=expected_guidance_steps - len(raw) - 1,
+                    )
                 else:
                     if (
                         not isinstance(value, dict)

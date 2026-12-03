@@ -16,6 +16,7 @@ from app.services.skills import (
     execute_skill,
     render_selection,
     select_skill,
+    selection_system,
 )
 
 
@@ -171,3 +172,73 @@ def test_mistake_explanation_only_renders_safe_fixed_slots():
     assert "identify" not in chat.complete.call_args_list[0].args[0][0]["content"]
     with pytest.raises(AccessDenied):
         render_selection({"hints": ["identify"]}, chosen)
+
+
+def test_ME_F06_cannot_emit_same_hint_in_two_steps():
+    chosen = row("practice", ["错题"])
+    chosen["builtin_key"] = "mistake_explanation"
+    chat = Mock()
+    chat.complete.side_effect = [{"hints": ["locate"]}, {"hints": ["locate"]}]
+    with pytest.raises(AccessDenied) as error:
+        execute_skill(
+            chosen,
+            "我只比较了两个读数，怎样检查单位？",
+            mode="problem_guidance",
+            evidence=["先统一计量单位"],
+            chat=chat,
+            deadline=time.monotonic() + 30,
+            before_call=Mock(),
+            recheck=Mock(),
+        )
+    assert error.value.code == 1501
+
+
+@pytest.mark.parametrize("too_many", [True, False])
+def test_SK_N01_three_step_skill_reserves_slots_for_later_steps(too_many):
+    chosen = row("practice", ["解题"])
+    chosen["definition"]["steps"].append({"type": "model", "instruction": "再检查一遍"})
+    chat = Mock()
+    chat.complete.side_effect = [
+        {
+            "hints": ["identify", "relate", "plan"]
+            if too_many
+            else ["identify", "relate"]
+        },
+        {"hints": ["plan"]},
+        {"hints": ["check"]},
+    ]
+
+    def run():
+        return execute_skill(
+            chosen,
+            "怎样比较单位不同的读数？",
+            mode="problem_guidance",
+            evidence=["合成方法卡"],
+            chat=chat,
+            deadline=time.monotonic() + 30,
+            before_call=Mock(),
+            recheck=Mock(),
+        )
+
+    if too_many:
+        with pytest.raises(AccessDenied) as error:
+            run()
+        assert error.value.code == 1501 and chat.complete.call_count == 1
+    else:
+        result = run()
+        assert len(result["steps"]) == 3
+        assert result["steps"][2]["text"] == HINTS["check"]
+        prompts = [call.args[0][0]["content"] for call in chat.complete.call_args_list]
+        assert HINTS["identify"] not in prompts[1] and HINTS["plan"] not in prompts[2]
+
+
+def test_SK_N01_follow_up_offers_new_fixed_actions_when_enough_remain():
+    previous = HINTS["identify"] + "\n" + HINTS["relate"]
+    first = selection_system(previous_reply=previous, remaining_steps=1)
+    assert HINTS["identify"] not in first and HINTS["relate"] not in first
+    assert '{"hints":["plan"]}' in first and '{"hints":["check"]}' in first
+    second = selection_system(used={"plan"}, previous_reply=previous)
+    assert '{"hints":["check"]}' in second and HINTS["plan"] not in second
+    # 新动作不足以完成剩余步骤时保留当前可选集合。
+    three_steps = selection_system(previous_reply=previous, remaining_steps=2)
+    assert all(text in three_steps for text in HINTS.values())

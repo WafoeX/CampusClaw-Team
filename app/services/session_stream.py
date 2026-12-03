@@ -64,6 +64,18 @@ class SessionStreamService:
             else None
         )
 
+        used_hints = set()
+        previous_reply = next(
+            (
+                entry["content"]
+                for entry in reversed(ticket.get("history", []))
+                if entry["role"] == "assistant"
+            ),
+            "",
+        )
+        skill = ticket["selected_skill"]
+        expected_guidance_steps = len(skill["definition"]["steps"]) if skill else 1
+
         def recheck():
             try:
                 self.sessions.recheck(identity, cookie, ticket)
@@ -99,7 +111,10 @@ class SessionStreamService:
                                 {
                                     "role": "system",
                                     "content": selection_system(
-                                        ticket["selected_skill"]
+                                        ticket["selected_skill"],
+                                        used=used_hints,
+                                        remaining_steps=len(steps) - ordinal - 1,
+                                        previous_reply=previous_reply,
                                     ),
                                 },
                                 {
@@ -115,6 +130,13 @@ class SessionStreamService:
                                                 "effective_prompt"
                                             ],
                                             "history_data": ticket["history"],
+                                            "previous_hints": [
+                                                hint
+                                                for key, hint in hint_catalog(
+                                                    skill
+                                                ).items()
+                                                if key in used_hints
+                                            ],
                                             "evidence_data": [
                                                 {"text": item["text"]}
                                                 for item in ticket["evidence"]
@@ -229,7 +251,12 @@ class SessionStreamService:
                         + "\n".join(hint_catalog(ticket["selected_skill"]).values())
                     )
                 if mode == "problem_guidance":
-                    text = render_selection(value, ticket["selected_skill"])
+                    text = render_selection(
+                        value,
+                        ticket["selected_skill"],
+                        used=used_hints,
+                        remaining_steps=expected_guidance_steps - len(raw) - 1,
+                    )
                 else:
                     if (
                         not isinstance(value, dict)

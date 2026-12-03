@@ -685,13 +685,15 @@ class SessionService:
                 )
                 if not isinstance(payload, list) or len(payload) != expected:
                     raise bad()
-                steps = [
-                    {
-                        "ordinal": index,
-                        "text": render_selection(value, ticket["selected_skill"]),
-                    }
-                    for index, value in enumerate(payload, 1)
-                ]
+                used_hints = set()
+                for index, value in enumerate(payload, 1):
+                    step_text = render_selection(
+                        value,
+                        ticket["selected_skill"],
+                        used=used_hints,
+                        remaining_steps=expected - index,
+                    )
+                    steps.append({"ordinal": index, "text": step_text})
                 text, cited = "\n".join(step["text"] for step in steps), []
         elif ticket["evidence"]:
             text, cited = validate_claims(payload, ticket["evidence"])

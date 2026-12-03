@@ -104,3 +104,40 @@ def test_gateway_and_queue_sources_keep_all_pinned_digests():
             override["services"][service]["image"].split("@", 1)[1]
             == config["services"][service]["image"].split("@", 1)[1]
         )
+
+
+def test_acceptance_persists_explicit_retention_without_extending_on_restart(
+    tmp_path, monkeypatch
+):
+    from scripts.start_acceptance import startup_values
+
+    monkeypatch.setattr("os.getuid", lambda: 1000)
+    source = tmp_path / ".env"
+    source.write_text("AI_DATA_EXPIRES_AT='2027-01-01T00:00:00Z'\n")
+    first = startup_values(source, {})
+    _, saved = configuration(tmp_path, {}, first, "a" * 40)
+    assert saved["AI_DATA_EXPIRES_AT"] == "2027-01-01T00:00:00Z"
+    shell = {"AI_DATA_EXPIRES_AT": "2028-01-01T00:00:00Z"}
+    override = startup_values(source, shell)
+    assert override["AI_DATA_EXPIRES_AT"] == shell["AI_DATA_EXPIRES_AT"]
+    _, restarted = configuration(tmp_path, saved, override, "b" * 40)
+    assert restarted["AI_DATA_EXPIRES_AT"] == override["AI_DATA_EXPIRES_AT"]
+    _, retained = configuration(tmp_path, saved, {}, "c" * 40)
+    assert retained["AI_DATA_EXPIRES_AT"] == saved["AI_DATA_EXPIRES_AT"]
+    assert startup_values(tmp_path / "missing", {}) == {}
+    earlier = {"AI_DATA_EXPIRES_AT": "2000-01-01T00:00:00Z"}
+    _, expired = configuration(tmp_path, saved, earlier, "d" * 40)
+    assert expired["AI_DATA_EXPIRES_AT"] == earlier["AI_DATA_EXPIRES_AT"]
+    _, unextended = configuration(tmp_path, expired, {}, "e" * 40)
+    assert unextended["AI_DATA_EXPIRES_AT"] == earlier["AI_DATA_EXPIRES_AT"]
+
+
+@pytest.mark.parametrize(
+    "invalid", ["bad", "2027-01-01T00:00:00", "2027-01-01T00:00:00+01:00"]
+)
+def test_invalid_new_retention_is_rejected_before_persisting(
+    tmp_path, monkeypatch, invalid
+):
+    monkeypatch.setattr("os.getuid", lambda: 1000)
+    with pytest.raises(ValueError, match="AI_DATA_EXPIRES_AT"):
+        configuration(tmp_path, {}, {"AI_DATA_EXPIRES_AT": invalid}, "a" * 40)

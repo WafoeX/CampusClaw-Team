@@ -13,7 +13,7 @@ from app.services.materials import missing, unavailable
 from app.services.operation_audit import append_audit
 from app.services.tool_connectors import references
 
-VERSION = "bounded-skills-v7"
+VERSION = "bounded-skills-v8"
 FIELDS = {"name", "conditions", "enabled", "tools", "steps"}
 # 模型只能选择审核过的提示，不能插入数字、答案或自由文本。
 HINTS = {

@@ -434,3 +434,55 @@ def test_SK_B01_ME_N02_follow_up_uses_only_relevant_previous_student_context():
 )
 def test_SK_B01_distinguish_unrelated_and_mixed_sampling_or_rates(question):
     assert hint_catalog(question=question) == HINTS
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "从名册中任取一人，把这一项移开，再取一人。第二次的可选范围该怎么记？",
+        "从返修件中任选一件登记并移出，接着选一件。两件均需更换的机会有多大？",
+        "随手拿一张号码凭条，留在手中，随后再拿一张。如何比较两次拿到偶数的机会？",
+        "任取一枚印章放到一旁，再从余下的印章中取一枚，第二枚的类别取决于什么？",
+        "先拿一个编号交给记录员，再拿一个，我想分析它们先后被选中的机会，该列什么？",
+        "随机摸出两枚棋子不放回，该如何推理？",
+    ],
+)
+def test_SK_N01_ME_N02_natural_draw_state_and_chance(question):
+    for selected, generic in (
+        (None, HINTS),
+        ({"builtin_key": "mistake_explanation"}, MISTAKE_HINTS),
+    ):
+        catalog = hint_catalog(selected, question=question)
+        assert catalog.keys() == generic.keys()
+        assert "可选" in " ".join(catalog.values()) and "放回" in " ".join(
+            catalog.values()
+        )
+        assert set(generic.values()).isdisjoint(catalog.values())
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "任选列表中的一项移到右侧，然后保存。",
+        "取出使用说明，不要放回，阅读注意事项。",
+        "从演出单任选一项。你有机会介绍这首曲子。",
+        "先取出报告，再取出附录，争取机会给同事演示。",
+        "先拿一份简报，再拿一份附录，找一个向大家展示材料的机会。",
+        "随机取出一个号码。抽到偶数的机会有多大？",
+    ],
+)
+def test_SK_B01_single_or_nonprobabilistic_actions_keep_general_guidance(question):
+    assert hint_catalog(question=question) == HINTS
+
+
+def test_SK_N01_follow_up_about_remaining_totals_recalls_prior_selection():
+    prior = "先挑一人去场外等候，再选一人，最后两名均达标的机会怎么分析？"
+    first = hint_catalog(question=prior)
+    assert "放回" in " ".join(first.values())
+    assert (
+        hint_catalog(
+            question="已知第一人属于目标类别，我把第二步合格人数和总数都减一，应该怎么核对？",
+            history=[{"role": "user", "content": prior}],
+        )
+        == first
+    )

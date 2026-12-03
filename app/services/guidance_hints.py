@@ -77,21 +77,43 @@ RATE_QUESTION = re.compile(r"速度|速率|快慢|每(?:秒|分|小时|天)")
 ENDPOINT = re.compile(r"端点|末端|末点|终点|末值|末时刻|最后的?(?:点|坐标|读数|时刻)")
 RATIO = re.compile(r"相比|相除|除以|除法|比值|作商")
 # 单独出现“概率”“随机”“抽取”都不足以说明连续取样。
+CHOICE_VERB = r"(?:取|选|挑|拿|摸|抽)"
+ARBITRARY_PICK = re.compile(r"(?:任意?|随手)" + CHOICE_VERB)
+COUNTED_PICK = CHOICE_VERB + r"(?:出|走|来|到|中)?(?:了)?"
+MULTIPLE_PICK = re.compile(COUNTED_PICK + r"(?:[两二三四五六七八九十]|[2-9]\d*)")
 DRAW = re.compile(
-    r"抽(?:样|签|奖|取|出)|摸(?:取|出)|取(?:样|出)|选取|挑选|中签|抽.{0,6}次|摸.{0,6}次"
+    r"抽(?:样|签|奖|取|出)|摸(?:取|出)|取(?:样|出)|选取|挑选|中签|抽.{0,6}次|摸.{0,6}次|"
+    + ARBITRARY_PICK.pattern
+    + "|"
+    + COUNTED_PICK
+    + r"(?:一|两|二|几|[1-9])"
 )
-REPLACEMENT = re.compile(
-    r"(?:有|无|不|没|未|是否|再|又|重新)放回|不再(?:参与|参加)|重新加入"
+NEXT_PICK = re.compile(
+    r"(?:再|又|接着|随后|然后)(?:从[^，。；？]{1,20}[中里])?(?:再|随机|任意|随手)?"
+    + CHOICE_VERB
+    + r"(?!得|消|舍|证|名|景|款|悦|代)"
 )
-RANDOM = re.compile(r"随机|概率|机会|可能性|抽签|抽样|取样|中签")
+SELECTION_STATE = re.compile(
+    r"放回|移[开出]|拿走|取走|放(?:在|到)(?:一边|一旁|旁边)|留在手中|剩[下余]|余下|不再(?:参与|参加)|重新加入"
+)
+SAMPLING_METHOD = re.compile(
+    r"(?:有|无|不)放回(?:的)?(?:抽样|取样|抽签)|(?:抽样|取样|抽签)(?:时|后)?(?:有|无|不)放回"
+)
+RANDOM = re.compile(r"随机|概率|几率|可能性|抽签|抽样|取样|中签")
+CHANCE_QUESTION = re.compile(
+    r"(?:出现|先后|都|均|属于|选中|入选|拿到|取到|抽到|摸到|被选|中签)[^，。！？?]{0,16}的机会|"
+    r"机会(?:有多大|是|会|是否|也|都|一样|相同|不同|多大|多少|变|增|减)|"
+    r"(?:比较|计算|估计|求|多大|多少)[^。！？?]{0,25}机会"
+)
 REPEATED = re.compile(
-    r"依次|连续|接连|先后|先.{0,30}再|[两多]次|前一次|下一次|每次|第[二三两2-9]次"
+    r"依次|连续|接连|先后|[两多]次|前一次|下一次|每次|第[二三两2-9](?:次|回|个|件|位|名|枚|项|张|只)"
 )
 RATE_REFERENCE = re.compile(
     r"(?:起点|原点|端点|起始|末端|末点|读数|截距|时间差|间隔|斜率)"
 )
 SAMPLE_REFERENCE = re.compile(
-    r"分子|分母|放回|剩[下余]|原来的?(?:数量|比例)|前一次(?:结果|选)|这次(?:还|能|可)选"
+    r"分子|分母|放回|剩[下余]|原来的?(?:数量|比例)|前一次(?:结果|选)|这次(?:还|能|可)选|"
+    r"(?:目标|类别|总数|总量).{0,24}(?:总数|总量|剩余|减少|变化|都减)|(?:第[一二12]|上一次|前一次).{0,22}(?:总数|总量|数量|机会|减少|减|扣)"
 )
 GROUP_MARKERS = re.compile(
     r"组数(?!据)|每组(?:数量|件数|多少)|等组|等份|(?:每|各)(?:一)?(?:组|盒|排|袋|筐|箱|盘|套|份|包|行|层|桌|束).{0,50}(?:共|合计|总)|组各"
@@ -105,6 +127,24 @@ UNIT_FAMILIES = (
     re.compile(r"毫克|千克|公斤|克"),
     re.compile(r"秒钟?|分钟|小时"),
 )
+
+
+def sequential_sampling(question):
+    draw = DRAW.search(question)
+    if not draw:
+        return False
+    if SAMPLING_METHOD.search(question):
+        return True
+    repeats = REPEATED.search(question) or NEXT_PICK.search(question, draw.end())
+    if not repeats and not (
+        MULTIPLE_PICK.search(question) and SELECTION_STATE.search(question)
+    ):
+        return False
+    return bool(
+        RANDOM.search(question)
+        or CHANCE_QUESTION.search(question)
+        or (ARBITRARY_PICK.search(question) and SELECTION_STATE.search(question))
+    )
 
 
 def matching_topics(question):
@@ -122,10 +162,7 @@ def matching_topics(question):
         topics.append(CHANGE)
     if GROUP_MARKERS.search(question):
         topics.append(GROUPS)
-    if DRAW.search(question) and (
-        REPLACEMENT.search(question)
-        or (RANDOM.search(question) and REPEATED.search(question))
-    ):
+    if sequential_sampling(question):
         topics.append(SAMPLING)
     if UNIT_MARKERS.search(question):
         topics.append(UNITS)
@@ -160,7 +197,10 @@ def topic_hints(question, *, mistake, history):
                 prior_topics[0] is SAMPLING
                 and (
                     SAMPLE_REFERENCE.search(question)
-                    or (RANDOM.search(question) and REPEATED.search(question))
+                    or (
+                        (RANDOM.search(question) or CHANCE_QUESTION.search(question))
+                        and REPEATED.search(question)
+                    )
                 )
             )
         ):

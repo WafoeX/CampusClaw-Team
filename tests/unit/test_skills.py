@@ -461,6 +461,24 @@ def test_SK_N01_ME_N02_natural_draw_state_and_chance(question):
 
 
 @pytest.mark.parametrize(
+    ("selected", "action"),
+    [(None, action) for action in HINTS]
+    + [({"builtin_key": "mistake_explanation"}, action) for action in MISTAKE_HINTS],
+)
+def test_SK_N01_ME_N02_each_sampling_action_checks_conditional_counts(selected, action):
+    for question in (
+        "检验员随机取样两次，放回后再取，两次都是甲等的机会怎样判断？",
+        "检验员随机取样两次，取后不放回，先甲等后乙等的机会怎样判断？",
+    ):
+        catalog = hint_catalog(selected, question=question)
+        hint = render_selection({"hints": [action]}, selected, catalog=catalog)
+        assert "第一次" in hint and "放回" in hint
+        assert "同类" in hint and "目标类" in hint
+        assert "可选总数" in hint
+        assert "甲等" not in hint and "乙等" not in hint
+
+
+@pytest.mark.parametrize(
     "question",
     [
         "任选列表中的一项移到右侧，然后保存。",

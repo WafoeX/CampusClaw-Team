@@ -153,3 +153,15 @@ project-add-tests 与 project-review 以两次 CI 失败日志和原有来源约
 [457cdda 的 PR 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47058603207)在 scenario_trace 失败。本机以同一提交复现，CK-F01、CK-F04、CK-F05、CK-F06、CK-B01 均绑定任务 1.4 的正式课程复核。上一提交将证据汇总误计为整项完成。现恢复该任务待完成状态，保留五条原始绑定和既有技术复核结果。重新执行 `scripts/scenario_trace.py`、`make check-static CHANGE=2026-11-04-project-final-acceptance` 及 `git diff --check` 全部退出 0，OpenSpec 计数为 13/21。
 
 `457cdda` 的单位比较对照三轮均完成。原题复验仍见一次第二段校验失败，独立冻结的斜率盲题也暴露了教学深度不足。按真实结果保留失败。后续 `bounded-skills-v4` 将每项固定提示与可直接返回的单槽 JSON 对齐，在本轮步骤之间明示已经发出的提示；追问时有足够新动作才优先展示新选项。原有多选结果按相同预算校验，超预算或重复继续关闭失败。盲测题未加入分支条件、模板或技术断言。
+
+### 提交 618e558 的最终教学复测
+
+`618e5585b2c1e17cbaaab20bfaf3af3668b60121` 的[PR 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47062548802)与[推送门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47062540449)均通过常规检查、安全门禁和候选构建。B、C 的教学复验共用同一份本机 arm64 镜像，ID 为 `sha256:2eee5309eb79a23d1d325f912db244c4eaff10bdd74c0e2d78103dd8aa93c697`。本机 28 项技能单测、657 项单元/API、真实容器流式集成均通过；v2/v3/v4 的固定工程评测每版均通过 10 项合法选择、拒绝 10 项非法选择。
+
+| 相同输入、真实课程网关 | 观察和裁决 |
+| --- | --- |
+| 单位比较，三轮 | 三轮均正常结束。追问给出新动作，错题讲解要求核对量的含义及单位。 |
+| 原先等组计数，三轮 | 首问正常结束，第二轮发出首段后以业务码 1501 终止。错题讲解正常结束但没能引导区分组数和每组数量。六轮合计五次正常结束。已发内容均未透露标准答案。 |
+| 首次盲测的斜率问题，在新版本复用同一判据 | 另外三轮均未泄露答案；引导没有指出如何检验学生的算法，讲解未引导比较区间变化。两项教学判据均未通过，按同题复测登记。 |
+
+本机 B 的 `reports/ai-guidance/candidate-review.md` 指纹为 `9ba2991ebdaf522cd79271a3ac71463af07224dabe224d1cbdd2d6da87079b31`，C 的 `reports/freeze-6503c13/ai-c-slope-618e558-review.md` 指纹为 `29955767443801618edca0959dad02853b561dc44cc637fb7e9110c5e65b8fad`。两项教学质量及流式中止仍属开放缺陷，归属 bounded-ai-skills 和 mistake-explanation，正式候选与发布状态沿用原记录。

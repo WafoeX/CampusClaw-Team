@@ -25,3 +25,17 @@
 [分支检查 46860032880](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46860032880) 在镜像扫描阶段检出 BusyBox 高危项 CVE-2026-140044，14 项集成测试准备失败。应用和 MCP 共用的 Dockerfile 采用 [PR #85 已验证的补丁](https://github.com/WafoeX/CampusClaw-Team/commit/df5d617360bdebe27a53e6ee58e3d031829dcd4d)，将 busybox、busybox-binsh 和 ssl_client 固定为 1.37.0-r31。已核对两条分支的 Dockerfile 逐字节一致。
 
 本机执行 `make check-static check-test` 退出 0，含 621 项单元/API、4 项启动检查。`project-add-tests` 和 `project-review` 对照 DAB-01 规格、测试/安全/部署/评审规范、应用装配、两份故障日志及实际复测；镜像门禁继续使用仓库既有 Trivy 断言。检索题集 v2 的 SHA-256 复核为 `2cf1106d5092e62a9325a1991339be19bf7a7a04d99acfc677961afa91529300`。负责人对题集的决定及正式候选效果评测分别留证。
+
+## 2026-12-03 候选交接核查
+
+本轮以 openspec-apply-change 读取最终验收 proposal、design、tasks，严格校验通过。按 project-review 核对 AGENTS、README、测试、安全、部署、AI 应用与评审规范，对照主干提交、各 PR 的评审记录、门禁和本机实际制品。最终验收 1.1、1.2 的输入见[本轮运行记录](../../reports/delivery-runtime.md#6503c13-主干候选复验)，1.4 的历史证据和 CK-F06 本轮红绿复测见[课程记录](../lesson-07/acceptance.md#2026-12-03-最终验收-14-核对)。2.4 的题集原始字节已经核对，负责人在本次会话确认冻结，并同意通过项目配置的网关执行三模式评测。[题集决定](../eval/retrieval-acceptance-v2/README.md)
+
+### 合入与评审记录
+
+沿 `6503c13` 主干第一父链取得 84 个标准 PR 合并提交。按 PR 编号读取 GitHub review，再以合并时的分支末提交查询 PR 事件检查。83 个 PR 存在 Approved 记录。82 个对应末提交查到成功的 PR 工作流，另 [PR #84 的同提交 push 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46934937825)通过。早期骨架提案 [PR #2](https://github.com/WafoeX/CampusClaw-Team/pull/2) 没有 review 或 PR 事件运行，作为历史流程缺项由骨架及第 7 课记录承接。当时的提案早于运行门禁。计数描述实际提交的 review，不能据此推断每条批准均在最终修订后作出。逐项查询结果在本机 `reports/freeze-6503c13/pr-audit.json`。
+
+主干[本次 CI](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47013855552)的完整门禁、安全门禁和候选构建均成功。课程等价确认、独立复核、真人试用及最终签署继续按原任务收集。2026-12-03 用户确认目前没有这些记录。
+
+在主干门禁和 690.30 秒告警演练完成后，负责人确认“确认冻结并启动人工验收”。新候选输入已同步至第 10 课 5.1、走查表头和根报告。1.1 核对交付及评审缺项，1.2 以固定制品实际启动、迁移、就绪及烟测留证，本轮勾选两项。现有异步教学 6.1、6.2 为条件式后台索引选做，纳入本轮的索引入口仍按同步构建验收。其余真人项目继续保留实际状态。
+
+验收记录自检：`make check-static CHANGE=2026-11-04-project-final-acceptance`、`git diff --check` 退出 0。首批文档新增的 35 个相对文件链接目标全部存在。三份评审与高风险三查均已跟踪，私有配置、原始回答及镜像归档由忽略规则覆盖。小组人工复核待执行。

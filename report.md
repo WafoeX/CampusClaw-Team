@@ -1,0 +1,11 @@
+# CampusClaw 项目验收报告
+
+2026-12-03，负责人确认以主干 `6503c13` 和本机两份 arm64 镜像启动最终人工验收。第 10 课完成 11/14 项，最终验收完成 2/21 项。发布和最终签署仍待小组决定。[冻结清单](reports/candidate-checklist.md#6503c13-已冻结) · [最终验收任务](openspec/changes/2026-11-04-project-final-acceptance/tasks.md)
+
+| 验收项 | 已有结果及待办 |
+| --- | --- |
+| 制品和运行 | 主干双门禁及候选构建通过。固定应用和 MCP 镜像各扫描到 High/Critical 0 项。九服务两轮烟测共 37 个请求，持久平均分均为 5。三技能在真实时间内触发并恢复，面板活动告警归零。[运行证据](reports/delivery-runtime.md#6503c13-主干候选复验) |
+| 检索与问答 | 负责人确认冻结 34 题，含 10 道无答案题。人工依据充分率与争议裁决待实际评审人登记。[题集及决定](docs/eval/retrieval-acceptance-v2/README.md) |
+| 业务走查与课程差异 | 负责人已启动走查。小组尚未提交真人操作记录或课程方等价意见。[人工走查卡](reports/manual-acceptance.md) · [差异与责任](reports/final-acceptance-readiness.md#课程差异逐项判定) |
+| 独立机器及真实试用 | 尚无独立机器复验记录，真实使用反馈 0 名。[第 7 课记录](docs/lesson-07/acceptance.md) · [试用记录](reports/feedback.md) |
+| 评审与风险 | 已核对三份评审载体，两项自动化发现有失败与修复记录。人工复核与签署待执行。[独立复核交接](reports/review-01.md) · [队列采样修复](reports/review-02.md) · [登录错误处理修复](reports/review-03.md) · [并发](reports/risk-concurrency.md) · [事务](reports/risk-transaction.md) · [授权](reports/risk-authz.md) |

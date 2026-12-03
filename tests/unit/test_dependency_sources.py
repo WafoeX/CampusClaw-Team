@@ -154,3 +154,43 @@ def test_mirror_cannot_substitute_unpinned_or_unexpected_image(image):
     original["services"]["qdrant"]["image"] = image
     with pytest.raises(ValueError):
         mirrored_dependencies(original, "mirror.example")
+
+
+@pytest.mark.parametrize("pull_fails", [False, True])
+def test_browser_build_ci_falls_back_only_on_pull_failure(monkeypatch, pull_fails):
+    from tests.browser import run_teaching
+
+    calls = []
+
+    def run(*args, **kwargs):
+        calls.append(args)
+        if args[1] == "pull" and pull_fails:
+            raise subprocess.CalledProcessError(1, args)
+        if args[1] == "build":
+            raise subprocess.CalledProcessError(2, args)
+
+    monkeypatch.setattr(run_teaching, "run", run)
+    with pytest.raises(subprocess.CalledProcessError) as failure:
+        run_teaching.build_browser_image("browser:test", {"CI": "true"})
+    mirror = mirrored_image(
+        "browser", run_teaching.NODE_IMAGE, resolve_test_mirror({"CI": "true"})
+    )
+    source = run_teaching.NODE_IMAGE if pull_fails else mirror
+    assert calls[0] == ("docker", "pull", mirror)
+    assert len(calls) == 2
+    assert f"NODE_IMAGE={source}" in calls[1]
+    assert failure.value.returncode == 2
+
+
+def test_browser_build_respects_explicit_mirror(monkeypatch):
+    from tests.browser import run_teaching
+
+    calls = []
+    monkeypatch.setattr(run_teaching, "run", lambda *args, **kwargs: calls.append(args))
+    run_teaching.build_browser_image(
+        "browser:test",
+        {"CI": "true", "CAMPUSCLAW_TEST_DOCKER_MIRROR": "mirror.example"},
+    )
+    source = mirrored_image("browser", run_teaching.NODE_IMAGE, "mirror.example")
+    assert len(calls) == 1
+    assert f"NODE_IMAGE={source}" in calls[0]

@@ -296,6 +296,20 @@ if phase == "setup":
         hidden_a = search("蓝鲸", mode=mode, client=outsider)
         assert hidden_a.status_code == 200 and hidden_a.json["code"] == 0
         assert hidden_a.json["data"] == {"mode": mode, "items": []}
+    # RT-N01/B01：单字术语及其定义问句共用已发布片段和章节边界。
+    for query in ("鲸", "什么是鲸？", "鲸是什么？"):
+        found = search(query, scope=chapter_ids[0])
+        assert found.status_code == 200
+        assert [row["material_id"] for row in found.json["data"]["items"]] == [
+            own[0]
+        ], query
+    for response in (
+        search("鲸", scope=chapter_ids[1]),
+        search("鲸", client=outsider),
+        search("锆"),
+    ):
+        assert response.status_code == 200
+        assert response.json["data"]["items"] == []
     sql_queries = []
 
     def capture_keyword(_connection, _cursor, statement, _parameters, context, _many):

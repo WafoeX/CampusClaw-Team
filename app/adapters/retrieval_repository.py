@@ -1,3 +1,5 @@
+import unicodedata
+
 from sqlalchemy import func, select
 from sqlalchemy.dialects.mysql import match
 
@@ -5,6 +7,20 @@ from app.adapters.chapter_schema_v4 import chapters
 from app.adapters.index_schema_v5 import chunks, materials
 from app.adapters.index_schema_v7 import tombstones
 from app.adapters.material_repository import MaterialRepository
+
+
+def _keyword_match(query):
+    term = query.strip().rstrip("？?").strip()
+    if term.startswith("什么是"):
+        term = term.removeprefix("什么是").strip()
+    else:
+        term = term.removesuffix("是什么").strip()
+    if len(term) == 1 and unicodedata.name(term, "").startswith(
+        "CJK UNIFIED IDEOGRAPH-"
+    ):
+        # 二元 ngram 支持短前缀；布尔操作符由服务端追加。
+        return match(chunks.c.content, against=term + "*", in_boolean_mode=True)
+    return match(chunks.c.content, against=query, in_natural_language_mode=True)
 
 
 class RetrievalRepository(MaterialRepository):
@@ -91,7 +107,7 @@ class RetrievalRepository(MaterialRepository):
             )
 
     def keyword(self, class_id, chapter_scope, query):
-        score = match(chunks.c.content, against=query, in_natural_language_mode=True)
+        score = _keyword_match(query)
         statement = (
             select(chunks, materials.c.title)
             .select_from(chunks.join(materials, chunks.c.material_id == materials.c.id))

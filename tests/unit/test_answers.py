@@ -67,3 +67,44 @@ def test_QA_B01_model_insufficient_has_empty_claims_only():
             {"insufficient": True, "claims": [{"text": "资料", "evidence": [1]}]},
             [{"text": "资料"}],
         )
+
+
+@pytest.mark.parametrize(
+    ("source", "claim"),
+    [
+        ("实验台（K47）：校准电压为18伏。", "K47条目给出的校准值是18伏"),
+        ("端子（P53）：额定电压为24伏。", "P53标注的额定电压为24伏"),
+    ],
+)
+def test_QA_N01_alphanumeric_reference_keeps_its_identity(source, claim):
+    payload = {"insufficient": False, "claims": [{"text": claim, "evidence": [1]}]}
+    assert validate_claims(payload, [{"text": source}]) == (claim, [1])
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "X47的校准电压为18伏",
+        "K047的校准电压为18伏",
+        "K48的校准电压为18伏",
+        "K47条目给出的校准值是19伏",
+        "K47条目给出的校准值是18安",
+        "校准值是47伏",
+        "校准值是K47伏",
+        "K47条目给出18miles",
+    ],
+)
+def test_QA_F05_reference_does_not_authorize_other_codes_or_quantities(claim):
+    payload = {"insufficient": False, "claims": [{"text": claim, "evidence": [1]}]}
+    with pytest.raises(AccessDenied) as error:
+        validate_claims(payload, [{"text": "实验台（K47）：校准电压为18伏。"}])
+    assert error.value.status == 502
+
+
+def test_QA_F05_cited_measurement_cannot_supply_an_unseen_reference():
+    claim = {"text": "K47伏", "evidence": [1]}
+    with pytest.raises(AccessDenied):
+        validate_claims(
+            {"insufficient": False, "claims": [claim]},
+            [{"text": "校准电压为47伏。"}],
+        )

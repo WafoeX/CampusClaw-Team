@@ -12,7 +12,11 @@ import pytest
 
 from app.config import ChatSettings, ConfigError
 from app.teaching_job_contract import CLASS_CAPACITY
-from scripts.dependency_sources import mirrored_dependencies, resolve_test_mirror
+from scripts.dependency_sources import (
+    mirrored_dependencies,
+    resolve_test_dependencies,
+    resolve_test_mirror,
+)
 from scripts.observability_dashboard import render, summarize, utc
 from scripts.verify_runtime import inspect_probes
 from tests.integration.streaming_proxy_check import verify_streaming_proxy
@@ -221,6 +225,7 @@ def stack(tmp_path_factory):
         *overlay,
     ]
     mirror = resolve_test_mirror(os.environ)
+    auto_mirror = mirror and not os.environ.get("CAMPUSCLAW_TEST_DOCKER_MIRROR")
     teaching_source_overlay = None
     if mirror:
         configuration = json.loads(
@@ -229,9 +234,8 @@ def stack(tmp_path_factory):
             )
         )
         source_overlay = folder / "dependency-sources.json"
-        source_overlay.write_text(
-            json.dumps(mirrored_dependencies(configuration, mirror))
-        )
+        sources = resolve_test_dependencies(configuration, os.environ, env=env)
+        source_overlay.write_text(json.dumps(sources))
         command.extend(("--file", str(source_overlay)))
         teaching_configuration = json.loads(
             subprocess.check_output(
@@ -280,7 +284,8 @@ def stack(tmp_path_factory):
         ).stdout.strip()
 
     try:
-        pull_dependencies(compose, "mysql", "qdrant")
+        if not auto_mirror:
+            pull_dependencies(compose, "mysql", "qdrant")
         start_stack(compose)
         scanner = os.environ.get("CAMPUSCLAW_IMAGE_SCANNER")
         if scanner:

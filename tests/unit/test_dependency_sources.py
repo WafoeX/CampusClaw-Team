@@ -194,3 +194,82 @@ def test_browser_build_respects_explicit_mirror(monkeypatch):
     source = mirrored_image("browser", run_teaching.NODE_IMAGE, "mirror.example")
     assert len(calls) == 1
     assert f"NODE_IMAGE={source}" in calls[0]
+
+
+@pytest.mark.parametrize("cached", ["mirror", "original", None])
+def test_ci_dependencies_prefer_cache_then_fallback_per_digest(monkeypatch, cached):
+    from scripts import dependency_sources
+
+    config = configuration()
+    calls = []
+    mirror = mirrored_dependencies(config, resolve_test_mirror({"CI": "true"}))[
+        "services"
+    ]
+
+    def docker(args, **kwargs):
+        verb, image = args[-2:]
+        calls.append((verb, image))
+        if verb == "inspect":
+            available = image == mirror["mysql"]["image"]
+            if cached == "original":
+                available |= image == config["services"]["qdrant"]["image"]
+            if cached == "mirror":
+                available |= image == mirror["qdrant"]["image"]
+            return subprocess.CompletedProcess(args, 0 if available else 1)
+        if image == mirror["qdrant"]["image"]:
+            raise subprocess.TimeoutExpired(args, 120)
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(subprocess, "run", docker)
+    selected = dependency_sources.resolve_test_dependencies(
+        config, {"CI": "true"}, env={}
+    )
+    original = config["services"]["qdrant"]["image"]
+    assert selected["services"]["mysql"] == mirror["mysql"]
+    assert selected["services"]["qdrant"]["image"] == (
+        mirror["qdrant"]["image"] if cached == "mirror" else original
+    )
+    assert [image for verb, image in calls if verb == "pull"] == (
+        [] if cached else [mirror["qdrant"]["image"], original]
+    )
+
+
+def test_ci_dependencies_stop_when_both_sources_fail(monkeypatch):
+    from scripts import dependency_sources
+
+    def unavailable(args, **kwargs):
+        if args[1] == "image":
+            return subprocess.CompletedProcess(args, 1)
+        raise subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(subprocess, "run", unavailable)
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        dependency_sources.resolve_test_dependencies(
+            configuration(), {"CI": "true"}, env={}
+        )
+    assert error.value.cmd[-1] == configuration()["services"]["mysql"]["image"]
+
+
+def test_gateway_uses_cached_original_and_explicit_mirror_stays_explicit(monkeypatch):
+    from scripts.dependency_sources import resolve_test_image
+    from tests.integration.streaming_proxy_check import NGINX
+
+    inspected = []
+
+    def inspect(args, **kwargs):
+        assert args[:3] == ["docker", "image", "inspect"]
+        inspected.append(args[-1])
+        return subprocess.CompletedProcess(args, int(args[-1] != NGINX))
+
+    monkeypatch.setattr(subprocess, "run", inspect)
+    assert resolve_test_image("gateway", NGINX, {"CI": "true"}) == NGINX
+    assert inspected == [
+        mirrored_image("gateway", NGINX, resolve_test_mirror({"CI": "true"})),
+        NGINX,
+    ]
+    inspected.clear()
+    environment = {"CI": "true", "CAMPUSCLAW_TEST_DOCKER_MIRROR": "mirror.example"}
+    assert resolve_test_image("gateway", NGINX, environment) == mirrored_image(
+        "gateway", NGINX, "mirror.example"
+    )
+    assert not inspected

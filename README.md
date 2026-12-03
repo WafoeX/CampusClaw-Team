@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-12-03）**　核心教学功能已合入主干，验收负责人已冻结 PR #85 合入后的 `6503c13` 和本机两份 arm64 制品。主干双门禁、镜像构建、固定制品扫描、九服务 HTTPS 烟测及告警触发和恢复均通过。第 10 课 11/14，项目最终验收 13/21。独立 AI 已完成十项功能验收的执行与裁决，关键词依据充分率为 87.50%，低于 90% 目标。验收负责人 ricemin0216 已启动人工验收，真实使用反馈、独立复验及课程方判定等待实际记录。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#6503c13-已冻结) · [人工走查](reports/manual-acceptance.md)
+**当前阶段（2026-12-03）**　核心教学功能已合入主干，验收负责人已冻结 PR #85 合入后的 `6503c13` 和本机两份 arm64 制品。主干双门禁、镜像构建、固定制品扫描、九服务 HTTPS 烟测及告警触发和恢复均通过。第 10 课 11/14，项目最终验收 14/21。独立 AI 已完成十项功能验收的执行与裁决，关键词依据充分率为 87.50%，低于 90% 目标。验收负责人 ricemin0216 已启动人工验收，真实使用反馈、独立复验及课程方判定等待实际记录。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#6503c13-已冻结) · [人工走查](reports/manual-acceptance.md)
 
 ## 开发者快速开始
 
@@ -43,7 +43,7 @@ docker compose logs --tail=50 app
 
 以下命令适用于包含认证与资料候选代码的开发分支。认证候选使用同源 HTTPS。将 `APP_PUBLIC_ORIGIN` 设置为浏览器实际访问的 HTTPS 源，省略路径、尾随斜杠及默认端口。Compose 应用仍绑定本机回环，由本地 HTTPS 入口代理到应用端口。留空时可继续运行骨架探针。MySQL 就绪后使用应用镜像执行 `docker compose exec app python -m app.auth_admin upgrade`，再访问 HTTPS 入口的 `/login`。
 
-只有专用 `campusclaw_test_` 前缀的合成库可种入测试账号。通过私有环境设置 `CAMPUSCLAW_SEED_PASSWORD`，运行 `docker compose exec -e CAMPUSCLAW_ISOLATED_DATABASE=1 -e CAMPUSCLAW_SEED_PASSWORD app python -m app.auth_admin seed`。账号为 `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`，重跑保留既有角色和口令哈希。登录后进入本班资料列表，可浏览、预览和下载。教师可从工作台上传文字或 UTF-8 文件、修改标题和排序、删除资料。见[数据字典](docs/data-dictionary.md)及[真实验证记录](docs/changes/2026-11-04-add-class-auth-material-ingest.md)。
+只有专用 `campusclaw_test_` 前缀的合成库可种入测试账号。通过私有环境设置 `CAMPUSCLAW_SEED_PASSWORD`，运行 `docker compose exec -e CAMPUSCLAW_ISOLATED_DATABASE=1 -e CAMPUSCLAW_SEED_PASSWORD app python -m app.auth_admin seed`。账号为 `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`，重跑保留既有角色和口令哈希。登录后进入本班资料列表，可浏览、预览和下载。键盘用户可在页面起点按 Tab、Enter 跳至资料列表，再按 Tab 选中首份资料。教师可从工作台上传文字或 UTF-8 文件、修改标题和排序、删除资料。见[数据字典](docs/data-dictionary.md)及[真实验证记录](docs/changes/2026-11-04-add-class-auth-material-ingest.md)。
 
 使用 `make check CHANGE=2026-11-04-add-class-auth-material-ingest` 运行认证与资料的自动化门禁。命令启动并清理独立的 Compose 测试项目，使用合成 A/B 班数据。场景与断言的对应关系见[任务 4.3 复核记录](docs/changes/2026-11-04-add-class-auth-material-ingest.md#任务-43-自动化回归与评审交接)。
 

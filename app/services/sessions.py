@@ -669,7 +669,11 @@ class SessionService:
         """持久成功必须由本服务重验模型结构，不能相信调用方传入自由正文。"""
         steps = []
         if ticket["configuration"]["app_key"] == "problem_guidance":
-            catalog = hint_catalog(ticket["selected_skill"])
+            catalog = hint_catalog(
+                ticket["selected_skill"],
+                question=ticket["normalized"]["question"] if ticket["evidence"] else "",
+                history=ticket.get("history", ()),
+            )
             if not ticket["evidence"]:
                 if payload is not None:
                     raise bad()
@@ -692,6 +696,7 @@ class SessionService:
                         ticket["selected_skill"],
                         used=used_hints,
                         remaining_steps=expected - index,
+                        catalog=catalog,
                     )
                     steps.append({"ordinal": index, "text": step_text})
                 text, cited = "\n".join(step["text"] for step in steps), []

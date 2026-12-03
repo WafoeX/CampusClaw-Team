@@ -9,7 +9,7 @@ from app.services.answer_validation import NO_EVIDENCE, invalid_answer, validate
 from app.services.answers import SYSTEM_PROMPT
 from app.services.materials import unavailable
 from app.services.skills import NO_EVIDENCE as NO_GUIDANCE_EVIDENCE
-from app.services.skills import hint_catalog, render_selection, selection_system
+from app.services.skills import hint_catalog, render_selection, selection_messages
 from app.services.streaming import ValidatedStream
 from app.services.tool_runner import ToolRunner
 
@@ -74,6 +74,13 @@ class SessionStreamService:
             "",
         )
         skill = ticket["selected_skill"]
+        catalog = hint_catalog(
+            skill,
+            question=ticket["normalized"]["question"]
+            if mode == "problem_guidance" and ticket["evidence"]
+            else "",
+            history=ticket.get("history", ()),
+        )
         expected_guidance_steps = len(skill["definition"]["steps"]) if skill else 1
 
         def recheck():
@@ -107,45 +114,27 @@ class SessionStreamService:
                         context.check()
                         recheck()
                         if mode == "problem_guidance":
-                            messages = [
+                            messages = selection_messages(
                                 {
-                                    "role": "system",
-                                    "content": selection_system(
-                                        ticket["selected_skill"],
-                                        used=used_hints,
-                                        remaining_steps=len(steps) - ordinal - 1,
-                                        previous_reply=previous_reply,
-                                    ),
+                                    "question": ticket["normalized"]["question"],
+                                    "instruction_data": step["instruction"],
+                                    "step_ordinal": ordinal + 1,
+                                    "class_role_data": ticket["effective_prompt"],
+                                    "history_data": [
+                                        entry
+                                        for entry in ticket["history"]
+                                        if entry["role"] == "user"
+                                    ],
+                                    "evidence_data": [
+                                        {"text": item["text"]}
+                                        for item in ticket["evidence"]
+                                    ],
                                 },
-                                {
-                                    "role": "user",
-                                    "content": json.dumps(
-                                        {
-                                            "question": ticket["normalized"][
-                                                "question"
-                                            ],
-                                            "instruction_data": step["instruction"],
-                                            "step_ordinal": ordinal + 1,
-                                            "class_role_data": ticket[
-                                                "effective_prompt"
-                                            ],
-                                            "history_data": ticket["history"],
-                                            "previous_hints": [
-                                                hint
-                                                for key, hint in hint_catalog(
-                                                    skill
-                                                ).items()
-                                                if key in used_hints
-                                            ],
-                                            "evidence_data": [
-                                                {"text": item["text"]}
-                                                for item in ticket["evidence"]
-                                            ],
-                                        },
-                                        ensure_ascii=False,
-                                    ),
-                                },
-                            ]
+                                catalog=catalog,
+                                used=used_hints,
+                                remaining_steps=len(steps) - ordinal - 1,
+                                previous_reply=previous_reply,
+                            )
                         else:
                             messages = [
                                 {
@@ -246,9 +235,7 @@ class SessionStreamService:
                     return (
                         NO_EVIDENCE
                         if mode == "material_qa"
-                        else NO_GUIDANCE_EVIDENCE
-                        + "\n"
-                        + "\n".join(hint_catalog(ticket["selected_skill"]).values())
+                        else NO_GUIDANCE_EVIDENCE + "\n" + "\n".join(catalog.values())
                     )
                 if mode == "problem_guidance":
                     text = render_selection(
@@ -256,6 +243,7 @@ class SessionStreamService:
                         ticket["selected_skill"],
                         used=used_hints,
                         remaining_steps=expected_guidance_steps - len(raw) - 1,
+                        catalog=catalog,
                     )
                 else:
                     if (

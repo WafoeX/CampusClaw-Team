@@ -8,16 +8,17 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from app.services.access import AccessDenied
 from app.services.ai_contracts import bad, clean_text, conflict, revision
+from app.services.guidance_hints import topic_hints
 from app.services.materials import missing, unavailable
 from app.services.operation_audit import append_audit
 from app.services.tool_connectors import references
 
-VERSION = "bounded-skills-v4"
+VERSION = "bounded-skills-v8"
 FIELDS = {"name", "conditions", "enabled", "tools", "steps"}
 # 模型只能选择审核过的提示，不能插入数字、答案或自由文本。
 HINTS = {
-    "identify": "先找出题目要求与已知条件，用自己的话重述问题。",
-    "relate": "回顾相关概念，说明已知条件之间可能存在的联系。",
+    "identify": "把所求和已知条件分别写下，给能直接用上的条件作标记，并指出还需要建立哪一层联系。",
+    "relate": "选两个相关条件，用一句“因为……所以……”连起来，再检查这一步是否用了题目没有给出的前提。",
     "plan": "画图或列表表示已知条件之间的关系，再写下由这层关系能推出的一步。",
     "check": "用一个容易判断的小例子检验刚才的做法，说明结果是否符合题目的条件。",
 }
@@ -26,6 +27,18 @@ MISTAKE_HINTS = {
     "locate": "在你写的第一步旁标出每个量的含义和单位，检查这一步比较或组合的量是否相容。",
     "retry": "把关系画成简图或列成表，借它重做最先出现偏差的一步，并说明选择这一做法的理由。",
     "verify": "把修正后的做法用在一个简单例子上，找出它与原做法得出不同结果的原因。",
+}
+FOLLOW_UP_HINTS = {
+    "identify": "把你已经做的第一步分成动作前、动作后两栏。分别写下什么改变了、什么仍然成立，再圈出下一步要用的条件。",
+    "relate": "只改变一个已知条件，先预测哪一步推理会随它改变。把预测与原推理对照，找出两步之间依赖的条件。",
+    "plan": "在相邻两步之间补写一行：完成上一步后现在有哪些条件？只用这一行接着做，并与原来的下一步比较。",
+    "check": "暂时把你用的关系当成一般规律。试找一个仍满足题设、却让这条规律失效的反例，再说明原方法需要什么条件。",
+}
+MISTAKE_FOLLOW_UP_HINTS = {
+    "diagnose": "先保留你的判断，只改变一个条件。预测结果会怎样改变，指出原推理中哪一步应该跟着改变。",
+    "locate": "从第一步起写出每一步前后的条件。找到最先沿用了已经变化的条件的地方，说明它怎样影响下一步。",
+    "retry": "从第一次有分歧的步骤前停下，重新列出当时仍成立的条件。用这些条件重做一步，再和原步骤逐项对照。",
+    "verify": "构造一个满足题设的小例子，让原做法和修改后的做法分别作出预测。找出能区分这两个预测的观察。",
 }
 NO_EVIDENCE = "以下为一般解题提示，暂无课内资料依据"
 BUILTINS = {
@@ -138,22 +151,55 @@ def select_skill(question, rows):
     )
 
 
-def hint_catalog(selected=None):
-    return (
-        MISTAKE_HINTS
-        if selected is not None and selected.get("builtin_key") == "mistake_explanation"
-        else HINTS
+def hint_catalog(selected=None, *, question="", history=()):
+    mistake = (
+        selected is not None and selected.get("builtin_key") == "mistake_explanation"
     )
+    generic = MISTAKE_HINTS if mistake else HINTS
+    if not question:
+        return generic
+    hints = topic_hints(question, mistake=mistake, history=history)
+    if hints:
+        return dict(zip(generic, hints, strict=True))
+    # 标题由服务端固定渲染。沿用标题识别旧版本留下的无资料提示，不依赖旧措辞。
+    previous = next(
+        (
+            entry["content"]
+            for entry in reversed(history)
+            if entry["role"] == "assistant"
+        ),
+        "",
+    )
+    lines = previous.splitlines()
+    if len(lines) == len(generic) + 1 and lines[0] == NO_EVIDENCE:
+        return MISTAKE_FOLLOW_UP_HINTS if mistake else FOLLOW_UP_HINTS
+    return generic
 
 
-def selection_system(selected=None, *, used=(), remaining_steps=0, previous_reply=""):
-    choices = {
-        key: hint for key, hint in hint_catalog(selected).items() if key not in used
-    }
+def selection_messages(data, *, catalog, used, remaining_steps, previous_reply=""):
+    choices = {key: hint for key, hint in catalog.items() if key not in used}
     previous_lines = set(previous_reply.splitlines())
     fresh = {key: hint for key, hint in choices.items() if hint not in previous_lines}
     if len(fresh) >= remaining_steps + 1:
         choices = fresh
+    if len(choices) == 1:
+        # 此处仍经模型执行和同一输出校验。唯一可选时无需再传题干、历史和原步骤指令。
+        key, hint = next(iter(choices.items()))
+        answer = json.dumps({"hints": [key]}, separators=(",", ":"))
+        system = f"唯一允许的动作是「{hint}」。原样返回这个 JSON：\n{answer}"
+        data = {
+            "step_ordinal": data["step_ordinal"],
+            "instruction_data": "确认当前唯一选项。",
+        }
+    else:
+        system = selection_system(choices)
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+    ]
+
+
+def selection_system(choices):
     options = [
         hint + " → " + json.dumps({"hints": [key]}, separators=(",", ":"))
         for key, hint in choices.items()
@@ -167,9 +213,11 @@ def selection_system(selected=None, *, used=(), remaining_steps=0, previous_repl
     )
 
 
-def render_selection(payload, selected=None, *, used=None, remaining_steps=0):
+def render_selection(
+    payload, selected=None, *, used=None, remaining_steps=0, catalog=None
+):
     """校验并登记本轮提示槽位，为每个后续步骤保留至少一个。"""
-    catalog = hint_catalog(selected)
+    catalog = catalog or hint_catalog(selected)
     if (
         not isinstance(payload, dict)
         or payload.keys() != {"hints"}
@@ -213,35 +261,32 @@ def execute_skill(
         if selected
         else [{"type": "model", "instruction": "选择合适的学习引导步骤。"}]
     )
+    catalog = hint_catalog(selected, question=question)
     results = []
     used = set()
     for ordinal, step in enumerate(steps, 1):
         recheck()
         if time.monotonic() >= deadline:
             raise unavailable()
-        messages = [
+        messages = selection_messages(
             {
-                "role": "system",
-                "content": selection_system(
-                    selected, used=used, remaining_steps=len(steps) - ordinal
-                ),
+                "question": question,
+                "instruction_data": step["instruction"],
+                "step_ordinal": ordinal,
+                "evidence_data": evidence,
+                "previous_hints": [item["text"] for item in results],
             },
-            {
-                "role": "user",
-                "content": json.dumps(
-                    {
-                        "question": question,
-                        "instruction_data": step["instruction"],
-                        "evidence_data": evidence,
-                        "previous_hints": [item["text"] for item in results],
-                    },
-                    ensure_ascii=False,
-                ),
-            },
-        ]
+            catalog=catalog,
+            used=used,
+            remaining_steps=len(steps) - ordinal,
+        )
         payload = chat.complete(messages, deadline, before_call=before_call)
         text = render_selection(
-            payload, selected, used=used, remaining_steps=len(steps) - ordinal
+            payload,
+            selected,
+            used=used,
+            remaining_steps=len(steps) - ordinal,
+            catalog=catalog,
         )
         recheck()
         results.append({"ordinal": ordinal, "text": text})

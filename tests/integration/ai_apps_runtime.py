@@ -51,7 +51,7 @@ from app.services.ai_contracts import AI_USE, DEFAULT_ROLE
 from app.services.auth import utc_now
 from app.services.model_gate import ModelGate
 from app.services.rate_limits import RequestLimiter
-from app.services.skills import BUILTINS
+from app.services.skills import BUILTINS, FOLLOW_UP_HINTS, HINTS
 from app.services.streaming import LongRequestCapacity
 
 engine = mysql_engine(
@@ -100,6 +100,7 @@ with engine.begin() as connection:
         ("failure", "a", "student"),
         ("quota", "a", "student"),
         ("session", "a", "student"),
+        ("guidance_recovery", "a", "student"),
         ("session_b_student", "b", "student"),
     ]:
         identifier = str(uuid4())
@@ -1399,10 +1400,10 @@ changes = [
     if event_type == "delta"
 ]
 assert changes == [
-    "先找出题目要求与已知条件，用自己的话重述问题。",
-    "\n回顾相关概念，说明已知条件之间可能存在的联系。",
-    "画图或列表表示已知条件之间的关系，再写下由这层关系能推出的一步。",
-    "\n用一个容易判断的小例子检验刚才的做法，说明结果是否符合题目的条件。",
+    "把已知量分成三栏：有多少组、每组有多少、全部有多少。圈出题目要求的那一栏。",
+    "\n画出几个同样大小的组，给组和组内的物品用不同标记。说说哪一种标记参与累计。",
+    "逐组画一行，在行尾记累计量。看相邻两行之间增加了什么，再据此写出自己的做法。",
+    "\n让组数保持不变，给每组各添一件。用图数一遍总量的变化，再检验你的做法是否一致。",
 ]
 guide_history = request("session", "GET", guide_path.removesuffix("/messages"))
 assert guide_history.status_code == 200
@@ -1539,6 +1540,54 @@ assert (
     "以下为一般解题提示，暂无课内资料依据" in general[1][1]["data"]["text"]
     and len(session_chat.calls) == calls_before
 )
+# SK-B02：显示过全部通用动作后取得依据，模型仍选同一个 ID 时也应推进。
+assert general[1][1]["data"]["text"].splitlines()[1:] == list(HINTS.values())
+# 反馈等其他场景另用 session 账号，避免相互消耗每分钟写配额。
+recovery_session = request(
+    "guidance_recovery",
+    "POST",
+    "/api/v1/sessions",
+    {"assistant_id": assistant_id, "mode": "problem_guidance"},
+    "recovery-session",
+)
+assert recovery_session.status_code == 201
+recovery_path = "/api/v1/sessions/" + recovery_session.json["data"]["id"]
+first_recovery_turn = frames(
+    request(
+        "guidance_recovery",
+        "POST",
+        recovery_path + "/messages",
+        {"question": "不存在的课内证据"},
+        "no-source",
+    )
+)
+assert first_recovery_turn[1][1]["data"]["text"] == general[1][1]["data"]["text"]
+session_chat.guidance = iter(("check",))
+try:
+    recovered = frames(
+        request(
+            "guidance_recovery",
+            "POST",
+            recovery_path + "/messages",
+            {"question": "合成原文：检查我的推理"},
+            "guide-evidence-recovered",
+        )
+    )
+finally:
+    session_chat.guidance = None
+assert [kind for kind, _ in recovered] == ["meta", "delta", "done"]
+recovered_text = recovered[1][1]["data"]["text"]
+assert (
+    recovered_text == FOLLOW_UP_HINTS["check"] and recovered_text not in HINTS.values()
+)
+stored = request("guidance_recovery", "GET", recovery_path).json["data"]["messages"]
+assert [item["content"] for item in stored if item["role"] == "assistant"][
+    -1
+] == recovered_text
+recovered_record = request(
+    "guidance_recovery", "GET", "/api/v1/runs/" + recovered[-1][1]["data"]["run_id"]
+).json["data"]
+assert recovered_record["result"]["text"] == recovered_text
 # ST-F07：配置在受理后变化时，不允许提交成功。
 changed_ticket = ss.prepare(
     owner, owner_cookie, session_id, b"changed-config", {"question": "合成原文"}

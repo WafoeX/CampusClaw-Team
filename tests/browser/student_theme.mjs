@@ -60,8 +60,20 @@ export async function checkStudentTheme({origin, send, js, wait, navigate, socke
     for (const width of [1440, 390]) {
       await viewport(send, width);
       await checkViewport(js, width);
+      if (path === "/materials") {
+        await navigate("/materials");
+        await wait(() => js('!!document.querySelector("#materials a") && document.activeElement === document.body'));
+        await tabFromPage(send, js, ".skip-link");
+        await send("Input.dispatchKeyEvent", {type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13});
+        await send("Input.dispatchKeyEvent", {type: "keyUp", key: "Enter", code: "Enter"});
+        await wait(() => js('document.activeElement.id === "materials-heading"'));
+        await wait(() => js('!!document.querySelector("#materials a")'));
+        await tabFromPage(send, js, "#materials li:first-child a");
+      }
     }
-    await tabFromPage(send, js, "nav a:first-child");
+    if (path !== "/materials") {
+      await tabFromPage(send, js, "nav a:first-child");
+    }
   }
   assert.equal(await js('fetch("/console", {redirect:"manual"}).then(r => r.status)'), 403);
 

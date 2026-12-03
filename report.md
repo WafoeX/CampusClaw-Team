@@ -1,6 +1,6 @@
 # CampusClaw 项目验收报告
 
-2026-12-03，负责人确认以主干 `6503c13` 和本机两份 arm64 镜像启动最终人工验收。第 10 课完成 11/14 项，最终验收完成 14/21 项。发布和最终签署仍待小组决定。[冻结清单](reports/candidate-checklist.md#6503c13-已冻结) · [最终验收任务](openspec/changes/2026-11-04-project-final-acceptance/tasks.md)
+2026-12-03，负责人确认以主干 `6503c13` 和本机两份 arm64 镜像启动最终人工验收。第 10 课完成 11/14 项，最终验收完成 13/21 项。发布和最终签署仍待小组决定。[冻结清单](reports/candidate-checklist.md#6503c13-已冻结) · [最终验收任务](openspec/changes/2026-11-04-project-final-acceptance/tasks.md)
 
 | 验收项 | 已有结果及待办 |
 | --- | --- |

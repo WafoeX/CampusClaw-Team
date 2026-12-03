@@ -147,3 +147,7 @@ project-add-tests 与 project-review 以两次 CI 失败日志和原有来源约
 ### SK-01 与 SK-03 的后继修复
 
 冻结应用使用真实课程模型时，三轮均未泄露答案，但解题引导两轮原样重复、错题讲解未对准学生已陈述的错误。另用单位比较题在修复前复现了同轮重复。按 bounded-ai-skills、mistake-explanation 及 project-prompt-eval 修订为 `bounded-skills-v3`，让模型能看到已审核槽位的教学含义，要求选择能检验学生思路的下一步。用户只看到服务端固定提示。执行及落库校验均排除同轮已选项，并为余下每步保留至少一个槽位。既有成功会话重放原存正文，无依据时继续走固定分支。独立代码审阅发现三步技能提前耗尽槽位的风险，已补首步超预算被拒和合法 2+1+1 成功的回归。定向技能单元测试 27 项通过。实际模型复验按提交另列。
+
+### PR #89 场景追溯门禁复验
+
+[457cdda 的 PR 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47058603207)在 scenario_trace 失败。本机以同一提交复现，CK-F01、CK-F04、CK-F05、CK-F06、CK-B01 均绑定任务 1.4 的正式课程复核。上一提交将证据汇总误计为整项完成。现恢复该任务待完成状态，保留五条原始绑定和既有技术复核结果。重新执行 `scripts/scenario_trace.py`、`make check-static CHANGE=2026-11-04-project-final-acceptance` 及 `git diff --check` 全部退出 0，OpenSpec 计数为 13/21。

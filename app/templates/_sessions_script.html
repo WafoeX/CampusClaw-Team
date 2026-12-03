@@ -29,7 +29,7 @@ $('session-practice').onclick=async()=>{
 };
 function clearFeedbackPreview(){feedbackPayload=null;$('feedback-preview').hidden=true;$('feedback-confirm').hidden=true;}
 const tell=text=>{$('session-status').textContent=text;};
-const fail=error=>tell((error.name==='AbortError'?'生成已取消或超时，未完成预览已清除。':error.message)+' 可重新读取确认持久结果。');
+const fail=error=>tell(error.message+' 请点“重新读取”查看已保存的消息。');
 async function api(path,method='GET',payload,key){const response=await fetch('/api/v1/'+path,{method,credentials:'same-origin',signal:AbortSignal.timeout(10000),headers:method==='GET'?{}:{'Content-Type':'application/json','X-CampusClaw-Request':'same-origin',...(key?{'Idempotency-Key':key}:{})},body:payload===undefined?undefined:JSON.stringify(payload)});const data=await response.json();if(!response.ok||data.code!==0)throw new Error(data.message||'请求失败');return data.data;}
 function action(label,fn){const node=document.createElement('button');node.type='button';node.textContent=label;node.onclick=()=>Promise.resolve(fn()).catch(fail);return node;}
 async function read(){if(!selected)return;const data=await api('sessions/'+selected+'?page='+messagePage+'&page_size=20');$('session-detail').hidden=false;showTools(data.tool_options);$('session-messages').replaceChildren();for(const item of data.messages){const li=document.createElement('li');const title=document.createElement('strong');title.textContent=item.role==='user'?'我的问题':'助手回复';const text=document.createElement('pre');text.textContent=item.content_state==='available'?item.content:'正文不可用，来源可能已失效。';li.append(title,text);
@@ -49,7 +49,7 @@ $('session-send').onsubmit=async event=>{event.preventDefault();if(!selected||co
 const tools=options.map(item=>item.ref).filter(ref=>chosen.has(ref));if(tools.length)payload.selected_tools=tools;
 if(practice&&payload.question===practice.question)payload.practice_context=practice.practice_context;
 $('session-tool-status').hidden=true;$('session-tool-status').textContent='';
-const fingerprint=JSON.stringify([selected,payload]);if(turnInput!==fingerprint){turnKey=payload.practice_context?practice.key:crypto.randomUUID();turnInput=fingerprint;}controller=new AbortController();const timer=setTimeout(()=>controller?.abort(),45000);const button=event.submitter;button.disabled=true;$('session-cancel').disabled=false;$('session-preview').hidden=true;$('session-preview').textContent='';let reader;
+const fingerprint=JSON.stringify([selected,payload]);if(turnInput!==fingerprint){turnKey=payload.practice_context?practice.key:crypto.randomUUID();turnInput=fingerprint;}controller=new AbortController();const timer=setTimeout(()=>controller.abort('generation-timeout'),45000);const button=event.submitter;button.disabled=true;$('session-cancel').disabled=false;$('session-preview').hidden=true;$('session-preview').textContent='';let reader;
 try{tell('正在生成，当前内容尚未完成…');const response=await fetch('/api/v1/sessions/'+selected+'/messages',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json','X-CampusClaw-Request':'same-origin','Idempotency-Key':turnKey},body:JSON.stringify(payload)});if(!response.ok){const data=await response.json();throw new Error(data.message||'请求失败');}if(!response.headers.get('Content-Type')?.startsWith('text/event-stream'))throw new Error('流响应格式错误');reader=response.body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});let buffer='',state='initial',text='',deltas=0;
 function frame(value){if(!value.trim()||value.startsWith(':'))return;const lines=value.split('\n');const events=lines.filter(line=>line.startsWith('event:'));const datas=lines.filter(line=>line.startsWith('data:'));if(events.length!==1||datas.length!==1||state==='done')throw new Error('收到异常流帧');const eventName=events[0].slice(6).trim(),data=JSON.parse(datas[0].slice(5).trim());if(typeof data.request_id!=='string')throw new Error('流请求标识缺失');if(eventName==='error')throw new Error(data.message||'生成未完成');if(data.code!==0)throw new Error('流业务结果错误');if(eventName==='meta'&&state==='initial'){
   state='stream';
@@ -60,7 +60,14 @@ function frame(value){if(!value.trim()||value.startsWith(':'))return;const lines
   }
   return;
 }if(eventName==='delta'&&state==='stream'&&typeof data.data?.text==='string'&&data.data.text&&++deltas<=8){text+=data.data.text;if([...text].length>12000)throw new Error('流正文超限');$('session-preview').textContent=text;$('session-preview').hidden=false;return;}if(eventName==='done'&&state==='stream'&&deltas&&typeof data.data?.message_id==='string'){state='done';return;}throw new Error('流帧顺序错误');}
-while(true){const {done,value}=await reader.read();buffer+=done?decoder.decode():decoder.decode(value,{stream:true});buffer=buffer.replace(/\r\n/g,'\n');if(buffer.length>131072)throw new Error('流缓冲超限');let end;while((end=buffer.indexOf('\n\n'))>=0){const part=buffer.slice(0,end);buffer=buffer.slice(end+2);frame(part);}if(done)break;}if(buffer.trim()||state!=='done')throw new Error('连接已断开，生成未完成');$('session-preview').textContent='';$('session-preview').hidden=true;clearPractice();await read();turnInput=null;turnKey=null;tell('生成已完成并保存，可在本人执行记录中回看。');
-}catch(error){$('session-preview').textContent='';$('session-preview').hidden=true;fail(error);if(reader)await reader.cancel().catch(()=>{});}finally{clearTimeout(timer);controller=null;button.disabled=false;$('session-cancel').disabled=true;}};
+while(true){const {done,value}=await reader.read();buffer+=done?decoder.decode():decoder.decode(value,{stream:true});buffer=buffer.replace(/\r\n/g,'\n');if(buffer.length>131072)throw new Error('流缓冲超限');let end;while((end=buffer.indexOf('\n\n'))>=0){const part=buffer.slice(0,end);buffer=buffer.slice(end+2);frame(part);}if(done)break;}if(buffer.trim()||state!=='done')throw new Error('连接已断开，生成未完成');clearTimeout(timer);$('session-cancel').disabled=true;$('session-preview').textContent='';$('session-preview').hidden=true;clearPractice();await read();turnInput=null;turnKey=null;tell('生成已完成并保存，可在本人执行记录中回看。');
+}catch(error){
+  $('session-preview').textContent='';$('session-preview').hidden=true;
+  if(controller.signal.aborted){
+    const reason=controller.signal.reason==='generation-timeout'?'生成等待超时。':'已取消生成。';
+    tell(reason+'未完成的预览已清除。请先点“重新读取”，若没有完整回复，可稍后原样重发。');
+  }else{fail(error);}
+  if(reader)await reader.cancel().catch(()=>{});
+}finally{clearTimeout(timer);controller=null;button.disabled=false;$('session-cancel').disabled=true;}};
 $('session-cancel').onclick=()=>controller?.abort();$('session-reload').onclick=()=>{if(!controller)load();};$('session-prev').onclick=()=>{page--;load();};$('session-next').onclick=()=>{page++;load();};$('message-prev').onclick=()=>{messagePage--;read().catch(fail);};$('message-next').onclick=()=>{messagePage++;read().catch(fail);};$('logout').onclick=async()=>{controller?.abort();try{await api('auth/sessions/current','DELETE');location.assign('/login');}catch(error){fail(error);}};initialize();
 })();

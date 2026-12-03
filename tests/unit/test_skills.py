@@ -329,3 +329,31 @@ def test_SK_B02_no_evidence_uses_generic_actions_even_for_recognizable_question(
     )
     assert result["text"] == NO_EVIDENCE + "\n" + "\n".join(HINTS.values())
     assert not chat.mock_calls
+
+
+@pytest.mark.parametrize("selected", [None, {"builtin_key": "mistake_explanation"}])
+def test_SK_B02_next_grounded_turn_advances_after_all_generic_hints(selected):
+    generic = hint_catalog(selected)
+    fallback = NO_EVIDENCE + "\n" + "\n".join(generic.values())
+    history = [{"role": "assistant", "content": fallback}]
+    next_actions = hint_catalog(
+        selected, question="请检查我的第一步推理", history=history
+    )
+    assert next_actions.keys() == generic.keys()
+    assert set(next_actions.values()).isdisjoint(generic.values())
+    # 无依据继续沿用四条初始提示，学生也不能通过引用相同文字伪造助手状态。
+    assert hint_catalog(selected, history=history) == generic
+    assert (
+        hint_catalog(
+            selected,
+            question="请检查我的第一步推理",
+            history=[{"role": "user", "content": fallback}],
+        )
+        == generic
+    )
+    assert hint_catalog(
+        selected, question="给不同单位的读数作比较", history=history
+    ) == hint_catalog(selected, question="给不同单位的读数作比较")
+    with pytest.raises(AccessDenied) as error:
+        render_selection({"hints": ["抄写标准答案"]}, selected, catalog=next_actions)
+    assert error.value.code == 1501

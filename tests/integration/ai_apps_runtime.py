@@ -51,7 +51,7 @@ from app.services.ai_contracts import AI_USE, DEFAULT_ROLE
 from app.services.auth import utc_now
 from app.services.model_gate import ModelGate
 from app.services.rate_limits import RequestLimiter
-from app.services.skills import BUILTINS
+from app.services.skills import BUILTINS, FOLLOW_UP_HINTS, HINTS
 from app.services.streaming import LongRequestCapacity
 
 engine = mysql_engine(
@@ -1539,6 +1539,36 @@ assert (
     "以下为一般解题提示，暂无课内资料依据" in general[1][1]["data"]["text"]
     and len(session_chat.calls) == calls_before
 )
+# SK-B02：显示过全部通用动作后取得依据，模型仍选同一个 ID 时也应推进。
+assert general[1][1]["data"]["text"].splitlines()[1:] == list(HINTS.values())
+session_chat.guidance = iter(("check",))
+try:
+    recovered = frames(
+        request(
+            "session",
+            "POST",
+            guide_path,
+            {"question": "合成原文：检查我的推理"},
+            "guide-evidence-recovered",
+        )
+    )
+finally:
+    session_chat.guidance = None
+assert [kind for kind, _ in recovered] == ["meta", "delta", "done"]
+recovered_text = recovered[1][1]["data"]["text"]
+assert (
+    recovered_text == FOLLOW_UP_HINTS["check"] and recovered_text not in HINTS.values()
+)
+stored = request("session", "GET", guide_path.removesuffix("/messages")).json["data"][
+    "messages"
+]
+assert [item["content"] for item in stored if item["role"] == "assistant"][
+    -1
+] == recovered_text
+recovered_record = request(
+    "session", "GET", "/api/v1/runs/" + recovered[-1][1]["data"]["run_id"]
+).json["data"]
+assert recovered_record["result"]["text"] == recovered_text
 # ST-F07：配置在受理后变化时，不允许提交成功。
 changed_ticket = ss.prepare(
     owner, owner_cookie, session_id, b"changed-config", {"question": "合成原文"}

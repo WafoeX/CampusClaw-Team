@@ -13,7 +13,7 @@ from app.services.materials import missing, unavailable
 from app.services.operation_audit import append_audit
 from app.services.tool_connectors import references
 
-VERSION = "bounded-skills-v5"
+VERSION = "bounded-skills-v6"
 FIELDS = {"name", "conditions", "enabled", "tools", "steps"}
 # 模型只能选择审核过的提示，不能插入数字、答案或自由文本。
 HINTS = {
@@ -27,6 +27,18 @@ MISTAKE_HINTS = {
     "locate": "在你写的第一步旁标出每个量的含义和单位，检查这一步比较或组合的量是否相容。",
     "retry": "把关系画成简图或列成表，借它重做最先出现偏差的一步，并说明选择这一做法的理由。",
     "verify": "把修正后的做法用在一个简单例子上，找出它与原做法得出不同结果的原因。",
+}
+FOLLOW_UP_HINTS = {
+    "identify": "把你已经做的第一步分成动作前、动作后两栏。分别写下什么改变了、什么仍然成立，再圈出下一步要用的条件。",
+    "relate": "只改变一个已知条件，先预测哪一步推理会随它改变。把预测与原推理对照，找出两步之间依赖的条件。",
+    "plan": "在相邻两步之间补写一行：完成上一步后现在有哪些条件？只用这一行接着做，并与原来的下一步比较。",
+    "check": "暂时把你用的关系当成一般规律。试找一个仍满足题设、却让这条规律失效的反例，再说明原方法需要什么条件。",
+}
+MISTAKE_FOLLOW_UP_HINTS = {
+    "diagnose": "先保留你的判断，只改变一个条件。预测结果会怎样改变，指出原推理中哪一步应该跟着改变。",
+    "locate": "从第一步起写出每一步前后的条件。找到最先沿用了已经变化的条件的地方，说明它怎样影响下一步。",
+    "retry": "从第一次有分歧的步骤前停下，重新列出当时仍成立的条件。用这些条件重做一步，再和原步骤逐项对照。",
+    "verify": "构造一个满足题设的小例子，让原做法和修改后的做法分别作出预测。找出能区分这两个预测的观察。",
 }
 NO_EVIDENCE = "以下为一般解题提示，暂无课内资料依据"
 BUILTINS = {
@@ -144,8 +156,24 @@ def hint_catalog(selected=None, *, question="", history=()):
         selected is not None and selected.get("builtin_key") == "mistake_explanation"
     )
     generic = MISTAKE_HINTS if mistake else HINTS
+    if not question:
+        return generic
     hints = topic_hints(question, mistake=mistake, history=history)
-    return dict(zip(generic, hints, strict=True)) if hints else generic
+    if hints:
+        return dict(zip(generic, hints, strict=True))
+    # 标题由服务端固定渲染。沿用标题识别旧版本留下的无资料提示，不依赖旧措辞。
+    previous = next(
+        (
+            entry["content"]
+            for entry in reversed(history)
+            if entry["role"] == "assistant"
+        ),
+        "",
+    )
+    lines = previous.splitlines()
+    if len(lines) == len(generic) + 1 and lines[0] == NO_EVIDENCE:
+        return MISTAKE_FOLLOW_UP_HINTS if mistake else FOLLOW_UP_HINTS
+    return generic
 
 
 def selection_messages(data, *, catalog, used, remaining_steps, previous_reply=""):

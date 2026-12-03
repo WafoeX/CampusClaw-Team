@@ -230,7 +230,7 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 
 ### 变更说明
 
-按 `openspec-apply-change` 读取最终验收的 proposal、design、tasks 与 apply 输出，核对第 10 课规划和规格。按 `project-review` 读取 AGENTS、README、安全和评审规范，安排三名子智能体独立复核第 7 课、4.1–4.3、1.5/4.4/4.5 及第 10 课 5.3 的现有证据。记录实际执行主体，补齐 CK-F06 的技术验证、冻结版本复跑步骤、签署状态及后继反馈去向。[第 7 课补证](../lesson-07/acceptance.md#2026-12-04-ck-f06-业务增量红绿复验) · [同伴复跑入口](../../reports/manual-acceptance.md#同伴复跑入口冻结源码-6503c13) · [待取证项](../../reports/final-acceptance-readiness.md#剩余七项的取证入口)
+按 `openspec-apply-change` 读取最终验收的 proposal、design、tasks 与 apply 输出，核对第 10 课规划和规格。按 `project-review` 读取 AGENTS、README、安全和评审规范，安排三名子智能体独立复核第 7 课、4.1–4.3、1.5/4.4/4.5 及第 10 课 5.3 的现有证据。记录实际执行主体，补齐 CK-F06 的技术验证、冻结版本复跑步骤、签署状态及后继反馈去向。[第 7 课补证](../lesson-07/acceptance.md#2026-12-04-ck-f06-业务增量红绿复验) · [同伴复跑入口](../../reports/manual-acceptance.md#同伴复跑入口冻结源码-6503c13) · [待取证项](../../reports/final-acceptance-readiness.md#剩余事项的取证入口)
 
 ### 验证记录
 
@@ -256,3 +256,5 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 ### 真实试用汇总及归档状态
 
 2026-12-04，负责人在本次会话确认真实使用者已在同一冻结候选上完成试用，汇总无新增问题。用 `openspec-apply-change` 核对 4.5 的逐人要求，用 `project-review` 核对 L10-F08、验收规划、反馈表和汇总报告。汇总结论和来源已登记，逐人的操作入口、可见结果与处置待归档。`make check-static CHANGE=2026-11-04-project-final-acceptance` 及 `git diff --check` 均退出 0。4.5 保持待核对，当前提交仅修改验收文档，OpenSpec 状态说明待同伴复核。[本次确认](../../reports/feedback.md#2026-12-04-真实试用汇总确认)
+
+负责人随后明确三名实际使用者分别完成了相同流程，涵盖登录持续性、资料检索问答、文档查看与上传下载、MCP 工具调用与技能回答。以负责人确认的共同观察逐人分配脱敏代号归档，三位均无新增问题，无新增缺陷回归。4.5 及 L10-F08 的试用反馈证据已补齐，项目最终验收进度为 15/21。设备、浏览器及逐请求记录未随反馈提供，4.4 的独立同伴设备实测继续取证。冻结候选的问答量化结果及整体签署结论沿用原报告。[三人试用记录](../../reports/feedback.md#试用记录)

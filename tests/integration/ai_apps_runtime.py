@@ -100,6 +100,7 @@ with engine.begin() as connection:
         ("failure", "a", "student"),
         ("quota", "a", "student"),
         ("session", "a", "student"),
+        ("guidance_recovery", "a", "student"),
         ("session_b_student", "b", "student"),
     ]:
         identifier = str(uuid4())
@@ -1541,13 +1542,33 @@ assert (
 )
 # SK-B02：显示过全部通用动作后取得依据，模型仍选同一个 ID 时也应推进。
 assert general[1][1]["data"]["text"].splitlines()[1:] == list(HINTS.values())
+# 反馈等其他场景另用 session 账号，避免相互消耗每分钟写配额。
+recovery_session = request(
+    "guidance_recovery",
+    "POST",
+    "/api/v1/sessions",
+    {"assistant_id": assistant_id, "mode": "problem_guidance"},
+    "recovery-session",
+)
+assert recovery_session.status_code == 201
+recovery_path = "/api/v1/sessions/" + recovery_session.json["data"]["id"]
+first_recovery_turn = frames(
+    request(
+        "guidance_recovery",
+        "POST",
+        recovery_path + "/messages",
+        {"question": "不存在的课内证据"},
+        "no-source",
+    )
+)
+assert first_recovery_turn[1][1]["data"]["text"] == general[1][1]["data"]["text"]
 session_chat.guidance = iter(("check",))
 try:
     recovered = frames(
         request(
-            "session",
+            "guidance_recovery",
             "POST",
-            guide_path,
+            recovery_path + "/messages",
             {"question": "合成原文：检查我的推理"},
             "guide-evidence-recovered",
         )
@@ -1559,14 +1580,12 @@ recovered_text = recovered[1][1]["data"]["text"]
 assert (
     recovered_text == FOLLOW_UP_HINTS["check"] and recovered_text not in HINTS.values()
 )
-stored = request("session", "GET", guide_path.removesuffix("/messages")).json["data"][
-    "messages"
-]
+stored = request("guidance_recovery", "GET", recovery_path).json["data"]["messages"]
 assert [item["content"] for item in stored if item["role"] == "assistant"][
     -1
 ] == recovered_text
 recovered_record = request(
-    "session", "GET", "/api/v1/runs/" + recovered[-1][1]["data"]["run_id"]
+    "guidance_recovery", "GET", "/api/v1/runs/" + recovered[-1][1]["data"]["run_id"]
 ).json["data"]
 assert recovered_record["result"]["text"] == recovered_text
 # ST-F07：配置在受理后变化时，不允许提交成功。

@@ -487,11 +487,12 @@ def verify_feedback(
         request("session", "GET", "/api/v1/runs/" + fb_run).json["data"]["result"]
         is None
     )
-    assert (
-        request(
-            "session", "POST", fb_path + "/messages", fb_question, fb_key
-        ).status_code
-        == 409
+    replay_after_delete = request(
+        "session", "POST", fb_path + "/messages", fb_question, fb_key
+    )
+    assert replay_after_delete.status_code == 409, (
+        replay_after_delete.status_code,
+        replay_after_delete.json["code"],
     )
     assert (
         request("a_teacher", "GET", "/api/v1/teaching-feedback?status=handled").json[

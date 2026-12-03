@@ -19,8 +19,7 @@ from scripts.alert_console.__main__ import initialize, load, start, stop  # noqa
 from scripts.alert_console.service import Samples  # noqa: E402
 from scripts.alert_console.storage import Store  # noqa: E402
 from scripts.deliver_skill_alerts import notifications  # noqa: E402
-from scripts.dependency_sources import mirrored_image, resolve_test_mirror  # noqa: E402
-from tests.browser.run_teaching import NODE_IMAGE  # noqa: E402
+from tests.browser.run_teaching import build_browser_image  # noqa: E402
 from tests.integration.test_alert_console import free_port  # noqa: E402
 
 
@@ -169,21 +168,7 @@ def run():
                 ]
             else:
                 # 复用仓库已有浏览器镜像，host 网络只用于隔离测试。
-                build = ["docker", "build", "-t", "campusclaw-teaching-browser:local"]
-                mirror = resolve_test_mirror(os.environ)
-                if mirror:
-                    build.extend(
-                        [
-                            "--build-arg",
-                            f"NODE_IMAGE={mirrored_image('browser', NODE_IMAGE, mirror)}",
-                        ]
-                    )
-                subprocess.run(
-                    [*build, str(ROOT / "tests/browser")],
-                    check=True,
-                    timeout=900,
-                    stdout=subprocess.DEVNULL,
-                )
+                build_browser_image("campusclaw-teaching-browser:local", os.environ)
                 shell = 'chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=0 --user-data-dir="$1/profile" --ignore-certificate-errors-spki-list="$2" about:blank >"$4/browser.log" 2>&1 &\nnode /workspace/tests/browser/alert_console.mjs "$3" "$1" "$4"'
                 command = [
                     "docker",

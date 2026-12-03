@@ -40,6 +40,33 @@ def run(*args, capture=False, timeout=420, **options):
     return result.stdout.strip() if capture else ""
 
 
+def build_browser_image(tag, environment):
+    source = NODE_IMAGE
+    mirror = resolve_test_mirror(environment)
+    if mirror:
+        source = mirrored_image("browser", NODE_IMAGE, mirror)
+        if not environment.get("CAMPUSCLAW_TEST_DOCKER_MIRROR"):
+            # CI 默认代理偶尔不能解析清单；只在拉取阶段回到同摘要的原始仓库。
+            try:
+                run("docker", "pull", source, timeout=120)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                print(
+                    "默认测试镜像站拉取失败，使用已锁定的原始 Node 镜像",
+                    file=sys.stderr,
+                )
+                source = NODE_IMAGE
+    run(
+        "docker",
+        "build",
+        "-t",
+        tag,
+        "--build-arg",
+        f"NODE_IMAGE={source}",
+        str(ROOT / "tests/browser"),
+        timeout=900,
+    )
+
+
 def main():
     token = secrets.token_hex(8)
     project = f"campusclaw-teaching-browser-{token}"
@@ -51,16 +78,8 @@ def main():
     origin = f"https://{app_name}:8443"
     password = "Synthetic" + secrets.token_hex(12)
     # BuildKit caches Chromium between runs. Finish downloads before starting MySQL.
-    browser_build = ["docker", "build", "-t", browser_image]
+    build_browser_image(browser_image, os.environ)
     mirror = resolve_test_mirror(os.environ)
-    if mirror:
-        browser_build.extend(
-            (
-                "--build-arg",
-                f"NODE_IMAGE={mirrored_image('browser', NODE_IMAGE, mirror)}",
-            )
-        )
-    run(*browser_build, str(ROOT / "tests/browser"), timeout=900)
     with tempfile.TemporaryDirectory(prefix=project + "-") as folder:
         control = Path(folder) / "control"
         control.mkdir(mode=0o777)

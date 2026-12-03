@@ -83,11 +83,19 @@ def eventually(action, timeout=90):
     pytest.fail("隔离服务在时限内未达到预期状态")
 
 
-def pull_dependencies(compose, *services, attempts=3):
+def pull_dependencies(compose, *services, attempts=3, teaching=False):
     """在外部仓库短暂不可用时重试锁定摘要，不改变镜像身份。"""
     for attempt in range(1, attempts + 1):
         try:
-            compose("pull", "--quiet", *services, timeout=120)
+            compose(
+                "pull",
+                "--quiet",
+                "--policy",
+                "missing",
+                *services,
+                timeout=120,
+                teaching=teaching,
+            )
             return
         except subprocess.CalledProcessError:
             if attempt == attempts:
@@ -814,7 +822,8 @@ def verify_teaching_core(compose):
 
 def test_JB_QB_real_kafka_and_candidate_recovery(stack):
     compose, _, status, version = stack
-    compose("up", "-d", "kafka-topics", teaching=True)
+    pull_dependencies(compose, "kafka", teaching=True)
+    compose("up", "-d", "--pull", "never", "kafka-topics", teaching=True)
     eventually(
         lambda: (
             compose("logs", "--no-log-prefix", "kafka-topics", teaching=True).count(

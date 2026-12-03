@@ -640,3 +640,19 @@ PR #83 合入后的主干为 `773be98`。本轮只更新复验证据。主干两
 | `make check-static`、`git diff --check` | 以本次提交实际运行结果为准 |
 
 如实说明：原始镜像 tar 与演练日志位于生成证据的另一台本机，本会话核实的是仓库登记证据与 CI 记录，未在另一台机器重放制品。助手记录负责人的实际决定，不代填人工观察、真实试用或独立复验。
+
+### PR #85 教学镜像拉取复验
+
+分支提交 `78edfc5` 的 [push 门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46832589430) 在真实 Kafka 用例启动前拉取镜像收到 HTTP 500，集成结果 18 通过、1 失败。相同提交的 [PR 检查](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46832619614) 通过。测试夹具现在按锁定摘要预拉取教学镜像，沿用既有三次尝试上限，已有镜像可直接使用。最终拉取失败仍抛出异常。随后只用本地镜像启动 Kafka 和主题初始化，原业务断言继续执行。
+
+按 project-add-tests 和 project-review 核对测试规范、镜像来源、Compose 教学配置、原失败日志及夹具调用。依赖来源单测覆盖默认与教学配置、重试成功和最终失败，17 项通过；`git diff --check` 通过。改动限于测试与证据。
+
+原失败的 Kafka 用例在本机重跑通过（1 项，103.45 秒）。随后 [PR 检查 46837121390](https://github.com/WafoeX/CampusClaw-Team/actions/runs/46837121390) 在集成环境准备阶段由 Trivy 阻断。BusyBox、busybox-binsh 与 ssl_client 均为 1.37.0-r30，命中 CVE-2026-140044（High）。按扫描报告的修复版本，在共用基础层将三个包固定为 1.37.0-r31。保持原基础摘要、OpenSSL 补丁及扫描判据。制品变化需复验并重新固定人工走查输入。
+
+2026-12-03 按 project-review 核对本变更规划、任务状态及验收记录。合入主干 `be5137f` 时，唯一冲突为本文件末尾两方追加的证据。已逐字核对主干冻结记录与 PR #85 复验记录，按发生顺序保留。`make check-static`、`git diff --cached --check` 和依赖来源单测（17 项）均通过。人工走查状态见[走查记录](../../reports/manual-acceptance.md)。
+
+### 2026-12-03 PR #85 浏览器基础镜像获取修复
+
+提交 `7e06986` 的 [push 检查](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47010397206/job/143926443744) 在 AC-N02/AC-B01 构建 Chromium 镜像时退出 1。默认测试镜像站返回 application/octet-stream，BuildKit 无法解析锁定的 Node 清单。同一提交的 PR 检查通过该步骤。告警与教学浏览器现共用构建函数，自动选择的 CI 镜像站拉取失败时使用同一 SHA-256 的原始 ECR 来源。显式镜像配置继续生效，构建失败继续向调用方传播。
+
+按 project-add-tests 与 project-review 核对告警面板规约、测试和部署规范、失败日志及两个浏览器入口。本地依赖来源单测覆盖默认镜像成功、拉取失败后回退、最终构建失败和显式来源，20 项通过。`make check-static`、`git diff --check` 退出 0。远端完整门禁以修复提交的工作流为准。

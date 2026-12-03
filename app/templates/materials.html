@@ -7,6 +7,7 @@
   {% include '_page_styles.html' %}
 </head>
 <body>
+{% if view == 'list' %}<a class="skip-link" href="#materials-heading">跳至资料列表</a>{% endif %}
 <div class="shell">
   <aside>
     <div class="brand"><span class="mark" aria-hidden="true">🎓</span><strong>CampusClaw</strong></div>
@@ -126,7 +127,7 @@
         <h2 id="detail-title"></h2>
         <pre id="body" hidden></pre>
         {% else %}
-        <h2>{{ '管理本班资料' if view == 'console' else '资料列表' }}</h2>
+        <h2{% if view == 'list' %} id="materials-heading" tabindex="-1"{% endif %}>{{ '管理本班资料' if view == 'console' else '资料列表' }}</h2>
         <ul id="materials"></ul>
         <div id="pagination" class="pagination" hidden>
           <button id="previous" type="button">上一页</button>

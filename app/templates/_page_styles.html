@@ -1,4 +1,13 @@
   <style nonce="{{ nonce }}">
+    .skip-link {
+      position: fixed;
+      inset: var(--space-2) auto auto var(--space-2);
+      z-index: 2;
+      padding: var(--space-2);
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
     :root {
       color-scheme: light;
       --canvas: #f2f5fc;

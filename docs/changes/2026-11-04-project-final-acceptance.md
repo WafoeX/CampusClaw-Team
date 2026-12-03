@@ -165,3 +165,9 @@ project-add-tests 与 project-review 以两次 CI 失败日志和原有来源约
 | 首次盲测的斜率问题，在新版本复用同一判据 | 另外三轮均未泄露答案；引导没有指出如何检验学生的算法，讲解未引导比较区间变化。两项教学判据均未通过，按同题复测登记。 |
 
 本机 B 的 `reports/ai-guidance/candidate-review.md` 指纹为 `9ba2991ebdaf522cd79271a3ac71463af07224dabe224d1cbdd2d6da87079b31`，C 的 `reports/freeze-6503c13/ai-c-slope-618e558-review.md` 指纹为 `29955767443801618edca0959dad02853b561dc44cc637fb7e9110c5e65b8fad`。两项教学质量及流式中止仍属开放缺陷，归属 bounded-ai-skills 和 mistake-explanation，正式候选与发布状态沿用原记录。
+
+## PR #89 合并后的项目试用与键盘复测
+
+三席独立 AI 在冻结候选上实际使用会话、错题讲解和资料下载，项目替代试用 3/3 完成。脱敏会话代号、观察和处理去向见[试用反馈](../../reports/feedback.md)。课程真人记录 0/3。
+
+资料页修复前，C 在 390px 和 1280px 从页首抵达首份资料均需 12 次 Tab。后继版本增加可见焦点的“跳至资料列表”链接。原生锚点定位列表标题，对空列表也有效。独立 Compose、HTTPS 与 Chromium 运行 `uv run --locked pytest -q --tb=short tests/browser/test_teaching.py` 退出 0（1 项，26.41 秒）。390px 与 1440px 均实测 Tab、Enter、Tab 后焦点落在首份资料。测试仍检查全局导航、可见焦点和视口无横向溢出。

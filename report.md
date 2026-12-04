@@ -2,7 +2,7 @@
 
 2026-12-03，负责人确认以主干 `6503c13` 和本机两份 arm64 镜像启动最终人工验收。第 10 课完成 13/14 项，项目最终验收完成 18/21 项。四项技能与 H5 四步的业务走查已完成交接。2026-12-04，验收负责人 ricemin0216 已签署冻结候选“暂不通过、暂不发布”。[5.2 交接矩阵](reports/acceptance-matrix.md#第-10-课-52-业务走查交接) · [冻结清单](reports/candidate-checklist.md#6503c13-已冻结) · [最终验收任务](openspec/changes/2026-11-04-project-final-acceptance/tasks.md)
 
-2026-12-04，用户确认本轮实操已完成、无问题，4.1–4.4 按项目集中确认方式入档。第 7 课专项、课程方差异判定和第 10 课冻结候选的独立走查仍按对应课程要求核对。[本轮确认](reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认) · [取证入口](reports/final-acceptance-readiness.md#剩余事项的取证入口)
+2026-12-04，用户确认本轮实操使用 Tencent 测试版本 `827a6ff`，已完成且无问题，4.1–4.4 按项目集中确认方式入档。第 7 课专项、课程方差异判定和第 10 课冻结候选的独立走查仍按对应课程要求核对。[本轮确认](reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认) · [取证入口](reports/final-acceptance-readiness.md#剩余事项的取证入口)
 
 | 验收项 | 已有结果及待办 |
 | --- | --- |

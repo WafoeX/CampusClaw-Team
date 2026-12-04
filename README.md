@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-12-04）**　核心教学功能已合入主干，验收负责人已冻结 PR #85 合入后的 `6503c13` 和本机两份 arm64 制品。主干双门禁、镜像构建、固定制品扫描、九服务 HTTPS 烟测及告警触发和恢复均通过。第 10 课 13/14，项目最终验收 18/21。小组确认本轮实操无问题，项目 4.1–4.4 已集中入档，三名真实使用者的试用已归档。冻结候选关键词依据充分率为 87.50%，低于 90% 目标，验收负责人 ricemin0216 已签署暂不通过、暂不发布。第 7 课专项、课程方判定及第 10 课独立走查证据仍按课程要求核对。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#6503c13-已冻结) · [人工走查](reports/manual-acceptance.md)
+**当前阶段（2026-12-04）**　当前冻结候选为 Tencent 已部署的 `827a6ff`，源码和两份运行制品已核对。第 10 课任务 14/14，项目最终验收 18/21。小组实操采用负责人一次汇总确认。异步 AI 出题的部署验证失败，当前候选待修复复验及正式签署。第 7 课、课程方判定及安全同伴复验按各自证据核对。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#827a6ff-已冻结) · [人工走查](reports/manual-acceptance.md)
 
 ## 开发者快速开始
 
@@ -258,7 +258,7 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 ## 第 10 课交付与最终人工评测
 
-先完成纳入交付范围的必做功能及自动化回归、安全预检与修复技术验证、双门禁、启动与制品追溯、观测通知和对照压测。齐备后冻结候选，项目最终验收集中执行四项技能、手机四步、跨功能场景、同伴独立复验及至少三名真实使用者试用。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步，真人观察集中在最终验收。查看[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md)和[项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md)。当前冻结候选为 `6503c13`，负责人已签署暂不通过、暂不发布。候选制品、冻结版启动配置和待取证项分别见[候选清单](reports/candidate-checklist.md#6503c13-已冻结)、[同伴复跑入口](reports/manual-acceptance.md#同伴复跑入口冻结源码-6503c13)和[剩余事项表](reports/final-acceptance-readiness.md#剩余事项的取证入口)。
+首次冻结前完成必做功能和自动化交付验证，再对同一候选开展技能、H5、跨功能和安全实操。当前冻结候选是 Tencent 的 `827a6ff`，组员可在该版本线上实操，负责人一次汇总日期、版本、覆盖范围和结果或异常。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步。[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md) · [项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md) · [当前候选](reports/candidate-checklist.md#827a6ff-已冻结) · [剩余事项](reports/final-acceptance-readiness.md#剩余事项的取证入口)
 
 第 10 课开始执行技术交付。面向 `main` 的 PR 以及向 `main`、`change/**` 的推送，会在同一工作流内分别运行 `make check` 和 `make check-security`。安全检查先用隔离合成数据跑预检并采集对应提交的资产，然后扫描本地可达历史、候选资产和锁定依赖。两条命令已于 2026-11-19 在候选 `d7ac3d1` 按实际判据本地复核退出 0，证据见[第 10 课变更记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁实际判据复核21-部分l10-03)。两项均已为主干准入条件：仓库管理员于 2026-11-19 将 `make check-security` 加入 `main` 必需状态检查，与既有 `make check` 并列，PR 合并须两项全部通过（见[准入设置记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁准入设置完成21-收尾l10-03l10-f03)）。教师改分和作业提交 `202` 已按上游场景实现；同源 Cookie 与 Bearer Swagger、评分写入入口等剩余差异仍需课程方确认。实际验收将结论与证据指针写入根目录 `report.md`。查看[证据清单和任务](openspec/changes/2026-11-04-define-lesson-10-acceptance/design.md)。
 

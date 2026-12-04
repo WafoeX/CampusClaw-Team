@@ -292,3 +292,11 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 读取 `827a6ff` 的主干运行 `47269601157` 三个作业的原始日志和对应源码，对照冻结版冷启动、登录 Cookie 和教师配置令牌结果。`git diff --exit-code 6503c13..827a6ff -- tests/integration/auth_runtime.py tests/integration/security_precheck_runtime.py .github/workflows/skeleton-check.yml` 退出 `0`。另核对同版本依赖 High/Critical 与六个秘密扫描范围均为 0，以及原 SEC-07 红项和后续修复记录。两版技术结果及证据边界已归档。4.1 保留待核对，现有小组确认尚未附具体检查、结果及执行环境。[技术对照](../../reports/review-01.md#2026-12-04-小组实测版本-827a6ff-的技术对照)
 
 本次对照归档通过 `make check-static CHANGE=2026-11-04-project-final-acceptance`、`git diff --check` 及报告链接核对，项目任务仍为 18/21。按 `project-review` 核对技术证据来源与版本，OpenSpec 补记待人工复核。
+
+## 2026-12-04 更换冻结候选并合并人工记录
+
+用户授权将当前冻结候选切换为 Tencent 已部署版本，并简化人工记录。公网 HTTPS `/health` 返回 `827a6ff44cc9b7f90796b5280cc7b4e3932753a1`，MySQL、Qdrant 均为 ready。SSH 只读核对应用和 MCP 的两个容器镜像 ID、运行状态及服务器源码归档提交，均与新候选清单一致。沿用同提交的双门禁、构建和部署扫描记录。部署验证的异步 AI 出题仍登记为失败，修复后需要真实复验。历史 `6503c13` 的失败、试用及签署按原制品留存。[当前候选](../../reports/candidate-checklist.md#827a6ff-已冻结)
+
+用 `openspec-update-change`、`project-review` 对齐项目最终验收及第 10 课的任务和判据。负责人可一次登记日期、同候选实操范围、结果和异常。组员可独立使用已核实版本的共享测试环境，机器结果按版本引用。第 10 课 5.3 按已收到的小组汇总完成走查交付。1.4、1.5、4.1 保留各自的课程和场景证据，允许共用简表或一句确认。项目进度 18/21，第 10 课任务 14/14。当前候选的终验与发布签署待评定，OpenSpec 修订待人工复核。[当轮确认](../../reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认)
+
+`make check-static CHANGE=2026-11-04-project-final-acceptance`、第 10 课 OpenSpec 严格校验、`git diff --check`、验收链接及任务计数核对均通过。本次重新核实公网探针和服务器制品，应用代码与部署配置未变更。

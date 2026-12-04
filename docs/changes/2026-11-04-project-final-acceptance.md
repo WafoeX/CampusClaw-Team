@@ -286,3 +286,9 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 `make check-static CHANGE=2026-11-04-project-final-acceptance` 首次因默认 uv 缓存写入权限退出 `2`，改用临时缓存后发现尝试关闭 4.1 会使 PSC-N03、PSC-F10、PSC-B01 脱离待核对任务。恢复 4.1 为待核对并保留确认记录后，同一静态门禁退出 `0`，31 项 OpenSpec 严格校验、Ruff、分层、场景映射及 13 个接口清单入口均通过。场景映射和门禁规则沿用原实现。
 
 用户随后补充小组本轮实测使用 `827a6ff`。已将该提交关联到项目 4.1–4.4 的集中确认。课程场景仍按版本核对，项目完成计数仍为 18/21。[确认记录](../../reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认)
+
+### 4.1 实测版本的安全证据对照
+
+读取 `827a6ff` 的主干运行 `47269601157` 三个作业的原始日志和对应源码，对照冻结版冷启动、登录 Cookie 和教师配置令牌结果。`git diff --exit-code 6503c13..827a6ff -- tests/integration/auth_runtime.py tests/integration/security_precheck_runtime.py .github/workflows/skeleton-check.yml` 退出 `0`。另核对同版本依赖 High/Critical 与六个秘密扫描范围均为 0，以及原 SEC-07 红项和后续修复记录。两版技术结果及证据边界已归档。4.1 保留待核对，现有小组确认尚未附具体检查、结果及执行环境。[技术对照](../../reports/review-01.md#2026-12-04-小组实测版本-827a6ff-的技术对照)
+
+本次对照归档通过 `make check-static CHANGE=2026-11-04-project-final-acceptance`、`git diff --check` 及报告链接核对，项目任务仍为 18/21。按 `project-review` 核对技术证据来源与版本，OpenSpec 补记待人工复核。

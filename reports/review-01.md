@@ -15,7 +15,7 @@
 | 应用 | High 0、Critical 0、秘密 0；Medium 1 | `3265c99ca571f1dc54bb4eecd5ff5c4dd7a494a34abb580b25b99e3a2cf62e43` |
 | MCP | High 0、Critical 0、秘密 0；Medium 1 | `221ab80da649b433c729c4b3fec325e7016eec4b85d594bc7c1451ca0f076f70` |
 
-两个 Medium 均为扫描器报告的 zlib 1.3.2-r1（CVE-2026-4738），其修复版本列为 1.4-r0。按现行 High/Critical 与秘密判据，两制品通过。运维在下次基础镜像更新时核对 zlib 并重新扫描。原始结果位于本机 `reports/freeze-6503c13/review-assets/`。本轮在已有验收主机扫描归档，4.1 要求的第二台机器冷启动仍待执行。
+两个 Medium 均为扫描器报告的 zlib 1.3.2-r1（CVE-2026-4738），其修复版本列为 1.4-r0。按现行 High/Critical 与秘密判据，两制品通过。运维在下次基础镜像更新时核对 zlib 并重新扫描。原始结果位于本机 `reports/freeze-6503c13/review-assets/`。本轮在已有验收主机扫描归档，4.1 要求的另一成员在其机器上的冷启动仍待执行。
 
 ## 冻结提交在 GitHub 托管 Linux 上的冷启动与防御检查
 

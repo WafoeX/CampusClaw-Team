@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-12-03）**　核心教学功能已合入主干，验收负责人已冻结 PR #85 合入后的 `6503c13` 和本机两份 arm64 制品。主干双门禁、镜像构建、固定制品扫描、九服务 HTTPS 烟测及告警触发和恢复均通过。第 10 课 11/14，项目最终验收 14/21。独立 AI 已完成十项功能验收的执行与裁决，关键词依据充分率为 87.50%，低于 90% 目标。验收负责人 ricemin0216 已启动人工验收，真实使用反馈、独立复验及课程方判定等待实际记录。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#6503c13-已冻结) · [人工走查](reports/manual-acceptance.md)
+**当前阶段（2026-12-04）**　核心教学功能已合入主干，验收负责人已冻结 PR #85 合入后的 `6503c13` 和本机两份 arm64 制品。主干双门禁、镜像构建、固定制品扫描、九服务 HTTPS 烟测及告警触发和恢复均通过。第 10 课 13/14，项目最终验收 15/21。独立 AI 已完成十项功能验收的执行与裁决，关键词依据充分率为 87.50%，低于 90% 目标。验收负责人 ricemin0216 已对冻结候选签署暂不通过、暂不发布，并确认三名真实使用者已完成试用、无新增问题。逐人记录已归档，独立复验及课程方判定待补。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#6503c13-已冻结) · [人工走查](reports/manual-acceptance.md)
 
 ## 开发者快速开始
 
@@ -258,7 +258,7 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 ## 第 10 课交付与最终人工评测
 
-先完成纳入交付范围的必做功能及自动化回归、安全预检与修复技术验证、双门禁、启动与制品追溯、观测通知和对照压测。齐备后冻结候选，项目最终验收集中执行四项技能、手机四步、跨功能场景、同伴独立复验及至少三名真实使用者试用。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步，真人观察集中在最终验收。查看[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md)和[项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md)。5.1 的[候选清单](reports/candidate-checklist.md)已固定本轮候选 `040f079`（提交、CI 运行与镜像摘要见清单）；冻结决定已于 2026-12-01 由用户作出，真人业务走查、独立复验与真实用户试用按[剩余事项表](reports/final-acceptance-readiness.md)继续执行。
+先完成纳入交付范围的必做功能及自动化回归、安全预检与修复技术验证、双门禁、启动与制品追溯、观测通知和对照压测。齐备后冻结候选，项目最终验收集中执行四项技能、手机四步、跨功能场景、同伴独立复验及至少三名真实使用者试用。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步，真人观察集中在最终验收。查看[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md)和[项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md)。当前冻结候选为 `6503c13`，负责人已签署暂不通过、暂不发布。候选制品、冻结版启动配置和待取证项分别见[候选清单](reports/candidate-checklist.md#6503c13-已冻结)、[同伴复跑入口](reports/manual-acceptance.md#同伴复跑入口冻结源码-6503c13)和[剩余事项表](reports/final-acceptance-readiness.md#剩余事项的取证入口)。
 
 第 10 课开始执行技术交付。面向 `main` 的 PR 以及向 `main`、`change/**` 的推送，会在同一工作流内分别运行 `make check` 和 `make check-security`。安全检查先用隔离合成数据跑预检并采集对应提交的资产，然后扫描本地可达历史、候选资产和锁定依赖。两条命令已于 2026-11-19 在候选 `d7ac3d1` 按实际判据本地复核退出 0，证据见[第 10 课变更记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁实际判据复核21-部分l10-03)。两项均已为主干准入条件：仓库管理员于 2026-11-19 将 `make check-security` 加入 `main` 必需状态检查，与既有 `make check` 并列，PR 合并须两项全部通过（见[准入设置记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁准入设置完成21-收尾l10-03l10-f03)）。教师改分和作业提交 `202` 已按上游场景实现；同源 Cookie 与 Bearer Swagger、评分写入入口等剩余差异仍需课程方确认。实际验收将结论与证据指针写入根目录 `report.md`。查看[证据清单和任务](openspec/changes/2026-11-04-define-lesson-10-acceptance/design.md)。
 

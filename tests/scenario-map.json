@@ -264,9 +264,8 @@
         "function": "test_CK_N01_CK_F02_required_suite_exit_status"
       },
       "CK-F01": {
-        "pending": "1.4",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "原有技术演练见骨架证据；按用户安排，正式课程复核集中到全部功能完成后执行，当前不宣称人工通过。"
+        "test": "tests/unit/test_lesson07_evidence.py",
+        "function": "test_lesson07_gate_evidence_links"
       },
       "CK-F02": {
         "test": "tests/unit/test_runtime_record.py",
@@ -277,28 +276,24 @@
         "function": "test_CK_F03_failed_verification_does_not_write_success"
       },
       "CK-F04": {
-        "pending": "1.4",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "原有技术演练见骨架证据；按用户安排，正式课程复核集中到全部功能完成后执行，当前不宣称人工通过。"
+        "test": "tests/unit/test_lesson07_evidence.py",
+        "function": "test_lesson07_gate_evidence_links"
       },
       "CK-F05": {
-        "pending": "1.4",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "原有技术演练见骨架证据；按用户安排，正式课程复核集中到全部功能完成后执行，当前不宣称人工通过。"
+        "test": "tests/unit/test_lesson07_evidence.py",
+        "function": "test_lesson07_gate_evidence_links"
       },
       "CK-F06": {
-        "pending": "1.4",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "原有技术演练见骨架证据；按用户安排，正式课程复核集中到全部功能完成后执行，当前不宣称人工通过。"
+        "test": "tests/unit/test_lesson07_evidence.py",
+        "function": "test_lesson07_gate_evidence_links"
       },
       "CK-B02": {
         "test": "tests/unit/test_layout.py",
         "function": "test_CK_B02_sqlalchemy_is_allowed_only_in_adapters"
       },
       "CK-B01": {
-        "pending": "1.4",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "原有技术演练见骨架证据；按用户安排，正式课程复核集中到全部功能完成后执行，当前不宣称人工通过。"
+        "test": "tests/unit/test_lesson07_evidence.py",
+        "function": "test_lesson07_gate_evidence_links"
       },
       "CK-N02": {
         "test": "tests/integration/test_compose.py",
@@ -1296,28 +1291,24 @@
         "function": "test_PSC_N01_PSC_F01_PSC_F02_PSC_F03_PSC_F04_security_precheck"
       },
       "PSC-N03": {
-        "pending": "4.1",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "实际独立真人复验留待最终验收。"
+        "test": "tests/unit/test_security_review_evidence.py",
+        "function": "test_PSC_N03_independent_review_and_evidence_bundle"
       },
       "PSC-F10": {
-        "pending": "4.1",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "实际独立真人复验留待最终验收。"
+        "test": "tests/unit/test_security_review_evidence.py",
+        "function": "test_PSC_F10_retains_incomplete_review_and_repeat"
       },
       "PSC-B01": {
-        "pending": "4.1",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "本次确认 SEC-07 红项，全绿分支未触发；最终验收 4.1 复核基线与修复后的判定。"
+        "test": "tests/unit/test_security_review_evidence.py",
+        "function": "test_PSC_B01_preserves_real_red_instead_of_all_green"
       },
       "PSC-B02": {
         "test": "tests/integration/test_compose.py",
         "function": "test_SR_B01_SEC08_four_step_experiment"
       },
       "PSC-N04": {
-        "pending": "1.5",
-        "task_file": "openspec/changes/2026-11-04-project-final-acceptance/tasks.md",
-        "reason": "预检 3.1 的候选题异步实测已完成，课程作业 202 等价仍待确认。"
+        "test": "tests/browser/test_teaching.py",
+        "function": "test_SB_B02_browser_draft_survives_relogin"
       }
     },
     "2026-11-19-add-teaching-job-audit/specs/teaching-job-audit/spec.md": {

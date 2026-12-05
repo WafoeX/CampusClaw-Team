@@ -1,6 +1,6 @@
 # 安全预检独立复验交接
 
-待最终验收 4.1 的另一位成员在另一台机器执行并署名。候选源码为 `4aa4953`，技术基线见[预检实测](security-precheck.md)。当前已有实施人自动化结果，独立复验尚未执行。
+原预检候选源码为 `4aa4953`，技术基线见[预检实测](security-precheck.md)。本轮两项同伴观察已核对，见[个人电脑复验](#ricemin0216-的个人电脑复验)。
 
 收尾检查代码为 `1110729`。复核课程差异时另见最终验收 1.5。需要核对的原始红项和专项缺口在[预检报告](security-precheck.md)登记。
 
@@ -40,4 +40,26 @@
 | 教师配置和一次性令牌 | 安全预检选定的集成用例 1 项通过，13 项未选择，耗时 65.68 秒。对应源码断言教师正常更新的修订为 2，令牌签发为 200，响应禁用缓存，响应头未携带令牌。[安全预检](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157/job/144828671495#step:4:1) · [配置更新断言](https://github.com/WafoeX/CampusClaw-Team/blob/827a6ff44cc9b7f90796b5280cc7b4e3932753a1/tests/integration/security_precheck_runtime.py#L235-L249) · [令牌断言](https://github.com/WafoeX/CampusClaw-Team/blob/827a6ff44cc9b7f90796b5280cc7b4e3932753a1/tests/integration/security_precheck_runtime.py#L320-L324) | 配置断言文件在两提交之间无差异，两版远端用例均通过。 |
 | 资产范围与依赖扫描 | 历史、工作区、前端、日志及应用与 MCP 两份 CI 归档均为秘密命中 0；依赖为 High 0、Critical 0，漏洞库更新于 2026-12-04 09:13:19（北京时间）。[安全门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157/job/144828671495#step:5:1) | `6503c13` 的本机归档镜像漏洞复扫另有记录。不同版本、制品及扫描对象分别保留。 |
 
-PSC-B01 的原预检 `4aa4953` 存在 SEC-07 用量日志缺少请求关联的真实红项，后续安全修复证据已归档。`827a6ff` 的自动化门禁通过仍沿用原红项及其修复记录。PSC-N03 和 PSC-F10 的课程复验，待关联另一成员实际执行的至少两项检查、结果及环境。无需另写长报告，可直接补入本表的同伴观察或引用既有记录。[原始红项](security-precheck.md#sec-07-红项) · [修复后结果](security-fix-log.md)
+PSC-B01 的原预检 `4aa4953` 存在 SEC-07 用量日志缺少请求关联的真实红项，全绿分支未触发。`827a6ff` 的自动化门禁通过，初次红项及其修复记录均保留。[原始红项](security-precheck.md#sec-07-红项) · [修复后结果](security-fix-log.md)
+
+## ricemin0216 的 Safari 复验
+
+2026-12-05 收到同伴实测反馈。执行人为 `ricemin0216`，通过 macOS 上的 Safari 访问 Tencent 共享测试站的冻结候选 `827a6ff`。
+
+| 检查 | 判据 | 执行人报告的实际结果 |
+| --- | --- | --- |
+| 跨班资料可见性 | 外班资料不向当前班级显示。 | 跨班资料无法显示，符合预期。 |
+| MCP 工具调用 | 获准工具可以正常调用，结果可检查。 | 调用正常，结果检查正常。 |
+
+首次只取得共享测试站的浏览器观察，4.1 当时保持待验收。补做情况见下一节。[4.1 任务](../openspec/changes/2026-11-04-project-final-acceptance/tasks.md#4-课程专项人工复验与真实试用)
+
+## ricemin0216 的个人电脑复验
+
+2026-12-05，用户确认 `ricemin0216` 在个人电脑本地启动 `827a6ff` 后独立重做同样两项检查，结果与 Safari 访问 Tencent 时一致。
+
+| 检查 | 实际结果 | 判定 |
+| --- | --- | --- |
+| 跨班资料可见性 | 跨班资料无法显示。 | 符合预期 |
+| MCP 工具调用 | 调用正常，结果检查正常。 | 符合预期 |
+
+PSC-N03 的同伴检查及 PSC-F10 的首次证据不足和补做结果已记录。原 SEC-07 预检红项继续归属原版本。相关异步演示素材见[并发复核](risk-concurrency.md)、[事务与恢复](risk-transaction.md)和[交卷走查](manual-acceptance.md#第-10-课-53-同轮交卷与换班讲义复验)。最终验收 4.1 已结项。

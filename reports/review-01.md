@@ -28,3 +28,16 @@
 | 合法配置动作的令牌与更新 | `make check-security` 第 4 步限定 security_precheck，实际结果 1 项通过，13 项未选择，耗时 63.66 秒。冻结脚本核对正常签发 200、Cache-Control 为 no-store、令牌未进入响应头；同一脚本还核对教师正常更新模板后修订为 2。第 5 步的独立安全门禁另记录日志与两份镜像归档秘密命中均为 0。[安全作业日志](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47013855552/job/143938278800#step:4:1) · [模板更新断言](https://github.com/WafoeX/CampusClaw-Team/blob/6503c138d4c28fb5bc522129bbc2fe189c0d89f0/tests/integration/security_precheck_runtime.py#L235-L251) · [令牌签发断言](https://github.com/WafoeX/CampusClaw-Team/blob/6503c138d4c28fb5bc522129bbc2fe189c0d89f0/tests/integration/security_precheck_runtime.py#L320-L324) | 合成教师取得令牌 200，响应头不含令牌且禁用缓存。执行模板创建 201，专用数据库中的令牌数为 0 → 1 → 0；同轮 app 日志中四项已知敏感值命中为 0。[本机原始操作与范围](review-04.md) |
 
 **技术结论。** 同一冻结源码已在另一台 x86_64 Linux 托管运行器冷启动；两种架构的正常登录 Cookie 属性、配置令牌响应均符合原判据。远端 pytest 的安静模式只输出用例合计，子断言由已执行用例与该提交源码对应；远端构建和集成检查使用不同作业。此记录不能证明 GitHub 运行了本机 arm64 镜像、复现了本机单次 SQL 或令牌行数观测，也没有第二位成员的课堂走查及签名。2026-12-03 本次核对没有重新触发 CI 或运行攻击测试。早期 `4aa4953`、`1110729` 的预检和收尾结论保持各自版本归属。
+
+## 2026-12-04 小组实测版本 827a6ff 的技术对照
+
+负责人确认小组本轮实操使用 `827a6ff44cc9b7f90796b5280cc7b4e3932753a1`，汇总无问题。核对该提交在 GitHub 托管 Ubuntu 24.04 x86_64 的 push 工作流、三份作业日志，以及同提交的认证与配置回归源码。下列制品和扫描记录均归属对应 CI 作业。[小组确认](manual-acceptance.md#2026-12-04-本轮测试汇总确认) · [主干工作流](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157)
+
+| 检查 | `827a6ff` 实际证据 | 与 `6503c13` 的对照 |
+| --- | --- | --- |
+| 冷启动与版本 | 构建作业创建新的 MySQL、Qdrant 卷。构建源码与运行版本均为 `827a6ff`，`/live`、`/health` 均为 200。应用镜像 ID 为 `sha256:3c3edd6046c1bbd1c9a40379b1c6b59ebd48c1224e4faf6acbb83ba4d52505b8`，MCP 为 `sha256:a27e9d6727c1b2a5a520d4b4d7ae4c2358da4c0d624056f2d2aed28efacdafee`。[构建与探针](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157/job/144833634816#step:4:1) | 两个提交的隔离冷启动、版本和双探针均符合判据，各自使用独立制品。 |
+| 登录会话 Cookie | 仓库门禁中集成与教学浏览器共 19 项通过，耗时 673.51 秒。同提交冷启动用例执行认证回归，断言正常登录返回 200，Cookie 带 `Secure`、`HttpOnly`、`SameSite=Strict`、`Path=/`，并检查 `Domain` 字段缺失。[仓库门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157/job/144828671121#step:7:1) · [认证断言](https://github.com/WafoeX/CampusClaw-Team/blob/827a6ff44cc9b7f90796b5280cc7b4e3932753a1/tests/integration/auth_runtime.py#L181-L189) | 认证断言文件在两提交之间无差异，两版远端用例均通过。 |
+| 教师配置和一次性令牌 | 安全预检选定的集成用例 1 项通过，13 项未选择，耗时 65.68 秒。对应源码断言教师正常更新的修订为 2，令牌签发为 200，响应禁用缓存，响应头未携带令牌。[安全预检](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157/job/144828671495#step:4:1) · [配置更新断言](https://github.com/WafoeX/CampusClaw-Team/blob/827a6ff44cc9b7f90796b5280cc7b4e3932753a1/tests/integration/security_precheck_runtime.py#L235-L249) · [令牌断言](https://github.com/WafoeX/CampusClaw-Team/blob/827a6ff44cc9b7f90796b5280cc7b4e3932753a1/tests/integration/security_precheck_runtime.py#L320-L324) | 配置断言文件在两提交之间无差异，两版远端用例均通过。 |
+| 资产范围与依赖扫描 | 历史、工作区、前端、日志及应用与 MCP 两份 CI 归档均为秘密命中 0；依赖为 High 0、Critical 0，漏洞库更新于 2026-12-04 09:13:19（北京时间）。[安全门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47269601157/job/144828671495#step:5:1) | `6503c13` 的本机归档镜像漏洞复扫另有记录。不同版本、制品及扫描对象分别保留。 |
+
+PSC-B01 的原预检 `4aa4953` 存在 SEC-07 用量日志缺少请求关联的真实红项，后续安全修复证据已归档。`827a6ff` 的自动化门禁通过仍沿用原红项及其修复记录。PSC-N03 和 PSC-F10 的课程复验，待关联另一成员实际执行的至少两项检查、结果及环境。无需另写长报告，可直接补入本表的同伴观察或引用既有记录。[原始红项](security-precheck.md#sec-07-红项) · [修复后结果](security-fix-log.md)

@@ -272,3 +272,37 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 继续以最终验收 2.4、2.5 的同一题集和判据复验后继镜像。使用 `openspec-apply-change` 核对任务和状态，按 `project-prompt-eval` 核对候选、模型和标注，按 `project-review` 对照安全、测试、AI 应用及评审规范复查实际证据。PR #91 的分支头 `18c42e1` 对应 PR 运行 `47165324975`，`make check`、`make check-security` 和制品构建均通过。托管 Linux 实际构建及启动试合并提交 `ec201e45b4f64d7b04c4e66abcc0efc9c17994f7`。日志记录 `/live`、`/health` 均为 200，app 和 MCP 镜像 ID 分别为 `sha256:6d1244fb8143ade561c8087756ce59650e410f844a6695fde8f5c34a53282f62`、`sha256:83057a792137a378063b7c95a0cb30d210c0dfaffafaa2318616dc2c9c66581d`。[PR 运行](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47165324975) · [构建和运行版本](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47165324975/job/144472042585)
 
 本机用 `5977446` 完成向量、混合各 34 题真实复测，两个模式均有 24/24 份作答受到出处支持，10/10 道无答案题正确拒答。两组原有的同义题 502 均恢复为 200/0。与同版本的关键词轮一并形成全套 102 组结果，原冻结版的七组失败均已复验。两进程退出 0，专用资源清理已核对。索引 32 段全部发布，应用限流依原规则保留。SK-01 关键词首问及课程取证仍开放，项目任务计数为 15/21。[双模式全量复测](../eval/2026-12-03-retrieval-acceptance-v2.md#2026-12-04-后继-v9-向量与混合全量复测)
+
+## 2026-12-04 集中确认项目实操
+
+### 变更说明
+
+用户确认小组已经实操一遍，汇总无问题、无差异，逐项书面材料未整理，并明确要求简化 OpenSpec 取证。按 `openspec-update-change` 对齐最终验收 proposal、design、tasks，项目 4.1–4.4 共用一次有来源的集中确认，既有报告可直接引用，组员无需另写重复材料。实际操作判据、自动化门禁、课程材料、失败历史及冻结签署继续按原规则处理。第 10 课的课程规约未修订。本次只改项目验收规划与报告。[汇总确认](../../reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认)
+
+### 验证与评审
+
+按 `openspec-apply-change` 和 `project-review` 核对项目最终验收规划、课程 L10-N08、AGENTS、README、安全及评审规范。项目 4.1–4.4 的实操状态按用户确认回填，项目计数为 18/21，第 10 课保持 13/14。实测版本未提供，课程 1.4、1.5 及第 10 课正式独立复验仍按原要求核对。未执行新的业务实测、重新冻结或正式发布。OpenSpec 约束差异待人工复核。[剩余事项](../../reports/final-acceptance-readiness.md#剩余事项的取证入口)
+
+`make check-static CHANGE=2026-11-04-project-final-acceptance` 首次因默认 uv 缓存写入权限退出 `2`，改用临时缓存后发现尝试关闭 4.1 会使 PSC-N03、PSC-F10、PSC-B01 脱离待核对任务。恢复 4.1 为待核对并保留确认记录后，同一静态门禁退出 `0`，31 项 OpenSpec 严格校验、Ruff、分层、场景映射及 13 个接口清单入口均通过。场景映射和门禁规则沿用原实现。
+
+用户随后补充小组本轮实测使用 `827a6ff`。已将该提交关联到项目 4.1–4.4 的集中确认。课程场景仍按版本核对，项目完成计数仍为 18/21。[确认记录](../../reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认)
+
+### 4.1 实测版本的安全证据对照
+
+读取 `827a6ff` 的主干运行 `47269601157` 三个作业的原始日志和对应源码，对照冻结版冷启动、登录 Cookie 和教师配置令牌结果。`git diff --exit-code 6503c13..827a6ff -- tests/integration/auth_runtime.py tests/integration/security_precheck_runtime.py .github/workflows/skeleton-check.yml` 退出 `0`。另核对同版本依赖 High/Critical 与六个秘密扫描范围均为 0，以及原 SEC-07 红项和后续修复记录。两版技术结果及证据边界已归档。4.1 保留待核对，现有小组确认尚未附具体检查、结果及执行环境。[技术对照](../../reports/review-01.md#2026-12-04-小组实测版本-827a6ff-的技术对照)
+
+本次对照归档通过 `make check-static CHANGE=2026-11-04-project-final-acceptance`、`git diff --check` 及报告链接核对，项目任务仍为 18/21。按 `project-review` 核对技术证据来源与版本，OpenSpec 补记待人工复核。
+
+## 2026-12-04 更换冻结候选并合并人工记录
+
+用户授权将当前冻结候选切换为 Tencent 已部署版本，并简化人工记录。公网 HTTPS `/health` 返回 `827a6ff44cc9b7f90796b5280cc7b4e3932753a1`，MySQL、Qdrant 均为 ready。SSH 只读核对应用和 MCP 的两个容器镜像 ID、运行状态及服务器源码归档提交，均与新候选清单一致。沿用同提交的双门禁、构建和部署扫描记录。部署验证的异步 AI 出题仍登记为失败，修复后需要真实复验。历史 `6503c13` 的失败、试用及签署按原制品留存。[当前候选](../../reports/candidate-checklist.md#827a6ff-已冻结)
+
+用 `openspec-update-change`、`project-review` 对齐项目最终验收及第 10 课的任务和判据。负责人可一次登记日期、同候选实操范围、结果和异常。组员可独立使用已核实版本的共享测试环境，机器结果按版本引用。第 10 课 5.3 按已收到的小组汇总完成走查交付。1.4、1.5、4.1 保留各自的课程和场景证据，允许共用简表或一句确认。项目进度 18/21，第 10 课任务 14/14。当前候选的终验与发布签署待评定，OpenSpec 修订待人工复核。[当轮确认](../../reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认)
+
+`make check-static CHANGE=2026-11-04-project-final-acceptance`、第 10 课 OpenSpec 严格校验、`git diff --check`、验收链接及任务计数核对均通过。本次重新核实公网探针和服务器制品，应用代码与部署配置未变更。
+
+## WafoeX 补充实操与师生指南
+
+归档 WafoeX 对 2026-12-04 `827a6ff` 的补充观察。A 班教师可上传资料，A 班学生 1 可查看并问答，B 班学生看不到该资料。执行 MCP 调用后教师能看到调用记录；教师手工编题后，学生可作答并交卷。用户建议完善操作引导，已在 README 提供师生入口，指南覆盖资料、问答、MCP、技能、题库、测验与反馈。4.1 仍待核对独立复验环境，项目完成计数为 18/21。[实际观察](../../reports/manual-acceptance.md#wafoex-在-827a6ff-的师生实操) · [指南反馈](../../reports/feedback.md#827a6ff-的使用指南反馈)
+
+`make check-static CHANGE=2026-11-04-project-final-acceptance` 与 `git diff --check` 通过。按产品及评审规范对照 `827a6ff` 的路由和模板，核对 15 个页面路径、22 个操作标签、指南中的跳转入口，并通过现有技能定义解析器校验 MCP 示例。此轮新增文档和用户反馈归档，未重新执行服务器业务测试。[师生使用指南](../user-guide.md)

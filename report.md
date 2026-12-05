@@ -1,8 +1,8 @@
 # CampusClaw 项目验收报告
 
-2026-12-04，用户确认冻结 Tencent 上的 `827a6ff` 及实际运行制品。第 10 课任务完成 14/14，项目最终验收完成 19/21。当前候选的异步 AI 出题未通过，待修复后复验及正式签署。历史候选 `6503c13` 的暂不通过、暂不发布签署按原记录保留。[当前冻结清单](reports/candidate-checklist.md#827a6ff-已冻结) · [最终验收任务](openspec/changes/2026-11-04-project-final-acceptance/tasks.md)
+2026-12-04，用户确认冻结 Tencent 上的 `827a6ff` 及实际运行制品。第 10 课任务完成 14/14，项目最终验收完成 20/21。当前候选的异步 AI 出题未通过，待修复后复验及正式签署。历史候选 `6503c13` 的暂不通过、暂不发布签署按原记录保留。[当前冻结清单](reports/candidate-checklist.md#827a6ff-已冻结) · [最终验收任务](openspec/changes/2026-11-04-project-final-acceptance/tasks.md)
 
-2026-12-04，用户确认小组在 `827a6ff` 完成本轮实操、未报告问题，4.1–4.4 与第 10 课 5.3 均引用同一份汇总。第 7 课专项和课程方差异判定待确认。[本轮确认](reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认) · [取证入口](reports/final-acceptance-readiness.md#剩余事项的取证入口)
+2026-12-04，用户确认小组在 `827a6ff` 完成本轮实操、未报告问题，4.1–4.4 与第 10 课 5.3 均引用同一份汇总。第 7 课项目证据汇总已结项，课程方差异判定待确认。[本轮确认](reports/manual-acceptance.md#2026-12-04-本轮测试汇总确认) · [取证入口](reports/final-acceptance-readiness.md#剩余事项的取证入口)
 
 | 验收项 | 已有结果及待办 |
 | --- | --- |

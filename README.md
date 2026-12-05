@@ -2,7 +2,7 @@
 
 基于可追溯知识库与 AI 应用平台的班级智能助学系统，面向 Freebird 三人小组学期项目。
 
-**当前阶段（2026-12-05）**　当前冻结候选为 Tencent 已部署的 `827a6ff`，源码和两份运行制品已核对。第 10 课任务 14/14，项目最终验收 20/21。小组实操采用负责人一次汇总确认。异步 AI 出题的部署验证失败，当前候选待修复复验及正式签署。安全同伴复验及第 7 课项目汇总已结项，课程方差异判定待确认。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#827a6ff-已冻结) · [人工走查](reports/manual-acceptance.md)
+**当前阶段（2026-12-05）**　当前冻结候选为 Tencent 已部署的 `827a6ff`，源码和两份运行制品已核对。第 10 课任务 14/14，项目最终验收任务 21/21。小组实操采用负责人一次汇总确认。异步 AI 出题的部署验证失败，当前候选待修复复验及正式签署。安全同伴复验及第 7 课项目汇总已结项，用户确认 1.5 五类差异均接受现有实现。[项目验收报告](report.md) · [候选清单](reports/candidate-checklist.md#827a6ff-已冻结) · [人工走查](reports/manual-acceptance.md)
 
 ## 师生快速开始
 
@@ -264,9 +264,9 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 首次冻结前完成必做功能和自动化交付验证，再对同一候选开展技能、H5、跨功能和安全实操。当前冻结候选是 Tencent 的 `827a6ff`，组员可在该版本线上实操，负责人一次汇总日期、版本、覆盖范围和结果或异常。第 8 课 SEC-08 仅选做准备素材；第 9 课按清单执行必做四步。[第 10 课验收规约](openspec/changes/2026-11-04-define-lesson-10-acceptance/specs/lesson-10-acceptance/spec.md) · [项目业务走查](openspec/changes/2026-11-04-project-final-acceptance/design.md) · [当前候选](reports/candidate-checklist.md#827a6ff-已冻结) · [剩余事项](reports/final-acceptance-readiness.md#剩余事项的取证入口)
 
-第 10 课开始执行技术交付。面向 `main` 的 PR 以及向 `main`、`change/**` 的推送，会在同一工作流内分别运行 `make check` 和 `make check-security`。安全检查先用隔离合成数据跑预检并采集对应提交的资产，然后扫描本地可达历史、候选资产和锁定依赖。两条命令已于 2026-11-19 在候选 `d7ac3d1` 按实际判据本地复核退出 0，证据见[第 10 课变更记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁实际判据复核21-部分l10-03)。两项均已为主干准入条件：仓库管理员于 2026-11-19 将 `make check-security` 加入 `main` 必需状态检查，与既有 `make check` 并列，PR 合并须两项全部通过（见[准入设置记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁准入设置完成21-收尾l10-03l10-f03)）。教师改分和作业提交 `202` 已按上游场景实现；同源 Cookie 与 Bearer Swagger、评分写入入口等剩余差异仍需课程方确认。实际验收将结论与证据指针写入根目录 `report.md`。查看[证据清单和任务](openspec/changes/2026-11-04-define-lesson-10-acceptance/design.md)。
+第 10 课开始执行技术交付。面向 `main` 的 PR 以及向 `main`、`change/**` 的推送，会在同一工作流内分别运行 `make check` 和 `make check-security`。安全检查先用隔离合成数据跑预检并采集对应提交的资产，然后扫描本地可达历史、候选资产和锁定依赖。两条命令已于 2026-11-19 在候选 `d7ac3d1` 按实际判据本地复核退出 0，证据见[第 10 课变更记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁实际判据复核21-部分l10-03)。两项均已为主干准入条件：仓库管理员于 2026-11-19 将 `make check-security` 加入 `main` 必需状态检查，与既有 `make check` 并列，PR 合并须两项全部通过（见[准入设置记录](docs/changes/2026-11-04-define-lesson-10-acceptance.md#2026-11-19-双门禁准入设置完成21-收尾l10-03l10-f03)）。教师改分和作业提交 `202` 已按上游场景实现；同源 Cookie 与 Bearer Swagger、评分写入入口等差异已按 1.5 的汇总确认归档。验收结论和证据见报告。[逐项确认](reports/final-acceptance-readiness.md#课程差异逐项判定) · [证据清单和任务](openspec/changes/2026-11-04-define-lesson-10-acceptance/design.md)
 
-运行 `uv run --locked python scripts/check_pytest.py -q tests/browser/test_teaching.py` 可在隔离 Chromium、HTTPS 和 MySQL 环境实测 390px H5 登录、正式交卷 `202`、`pending → running → succeeded`、失败重试、刷新恢复、来源限制、七列审计关联和换班隔离。候选题使用固定模型；正式交卷使用文件闸门控制真实 MySQL worker 推进，并核对重复点击、成功停询、唯一结果及跨班审计空结果。测试使用合成账号并清理临时容器和数据卷。课程语义仍待确认，真人试用由最终验收 4.5 记录到[试用反馈](reports/feedback.md)。
+运行 `uv run --locked python scripts/check_pytest.py -q tests/browser/test_teaching.py` 可在隔离 Chromium、HTTPS 和 MySQL 环境实测 390px H5 登录、正式交卷 `202`、`pending → running → succeeded`、失败重试、刷新恢复、来源限制、七列审计关联和换班隔离。候选题使用固定模型；正式交卷使用文件闸门控制真实 MySQL worker 推进，并核对重复点击、成功停询、唯一结果及跨班审计空结果。测试使用合成账号并清理临时容器和数据卷。H5 审计关联的课程差异已由 1.5 汇总确认，真人试用由最终验收 4.5 记录。[逐项确认](reports/final-acceptance-readiness.md#课程差异逐项判定) · [试用反馈](reports/feedback.md)
 
 两项 CI 门禁通过后，`Build candidate images` 用同一提交构建应用和 MCP 镜像，再以 `docker compose up --no-build` 在隔离项目中启动成品。作业输出记录提交、镜像标签和摘要、容器镜像身份及实际就绪版本。按同一方式本地复跑可用 `uv run --locked python -m scripts.build_candidate "$(git rev-parse HEAD)"`；依赖仓库不可达时追加 `--mirror-host=<镜像仓库主机名>`，工具只替换已知依赖来源并保留完整 SHA-256。已验证的本地与 CI 候选见[制品运行报告](reports/delivery-runtime.md)。
 
@@ -373,7 +373,7 @@ uv run --locked python scripts/verify_runtime.py --port 8000 --output reports/co
 
 ### 同源接口试调与第5组评测（开发候选）
 
-登录后从导航进入 `/swagger`，读取同源 `/api/v1/openapi.json`，选择路径/方法，填写参数及JSON。该入口是项目原生 OpenAPI 控制台，浏览器自动携带 HttpOnly Cookie 和实际 Origin，控制台补写入头；SSE 显示原始帧。试调会操作当前账号有权访问的数据，请使用合成测试账号。课件 Bearer Swagger 与项目 Cookie 的等价确认仍交最终验收1.5。
+登录后从导航进入 `/swagger`，读取同源 `/api/v1/openapi.json`，选择路径/方法，填写参数及JSON。该入口是项目原生 OpenAPI 控制台，浏览器自动携带 HttpOnly Cookie 和实际 Origin，控制台补写入头；SSE 显示原始帧。试调会操作当前账号有权访问的数据，请使用合成测试账号。课件 Bearer Swagger 与项目 Cookie 的差异已按最终验收 1.5 汇总确认。[逐项确认](reports/final-acceptance-readiness.md#课程差异逐项判定)
 
 教师页面和 `/swagger` 会在每次创建、修改或删除受支持的技能、提示模板、助手配置之前自动获取一次性 CSRF 令牌。直接调用 API 时，同一会话先向 `POST /api/v1/auth/csrf-tokens` 发送 `{"action":"<目标接口的 operationId>"}`，再将返回的 `data.token` 放入本次请求的 `X-CampusClaw-CSRF`。签发和目标请求均沿用 Origin 与 `X-CampusClaw-Request: same-origin`，目标请求仍须通过角色和资源校验。每次重试重新获取令牌。上线前先应用 0014 数据库迁移，再同步切换模板与 API 客户端。
 

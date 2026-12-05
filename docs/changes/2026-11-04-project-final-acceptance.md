@@ -328,3 +328,11 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 用户随后确认接受现有汇总作为项目核验证据。1.4 据此结项，项目进度为 20/21。V2 独立会话标识及任课方回复出处未提供，仍按实际状态列在课程页。五类课程差异的任课方判定继续归 1.5。[第 7 课汇总](../lesson-07/acceptance.md#2026-12-05-成员启动与交叉评审汇总)
 
 补入 CK-F01、F04、F05、F06、B01 的历史门禁证据链接和归档校验。首轮校验误读 CK-F06 的旧汇总行，修正为当前表格并对齐实际红绿原文后复测通过。五个临时报表副本删除对应证据引用时均触发失败，恢复后通过。`make check-static check-test CHANGE=2026-11-04-project-final-acceptance` 复测退出 `0`，包括 705 项单元/API 及 4 项启动检查。OpenSpec 和场景清单调整待人工复核。
+
+## 2026-12-05 课程差异 1.5 结项
+
+用户在验收会话确认五类课程差异均接受现有实现。按 `openspec-apply-change` 核对项目规划与 1.5，按 `project-review` 核对 README、课程对照表、人工走查和完成定义。逐项记录课程依据、当前实现、受影响操作和确认来源。任课方原始回复及姓名未随汇总提供。项目最终验收任务 21/21，第 10 课任务 14/14。[逐项结论](../../reports/final-acceptance-readiness.md#课程差异逐项判定)
+
+PSC-N04 关联已有正式交卷浏览器回归，覆盖 HTTP 202、任务标识和 `pending → running → succeeded`。`uv run --locked python scripts/check_pytest.py -q tests/browser/test_teaching.py` 在本机隔离 Chromium、HTTPS 与 MySQL 环境退出 `0`，1 项通过，耗时 32.42 秒。`make check-static CHANGE=2026-11-04-project-final-acceptance` 退出 `0`，31 项 OpenSpec 严格校验、场景映射和接口清单通过。OpenSpec apply 状态为 `all_done`。[交卷回归](../../tests/browser/test_teaching.py)
+
+本轮更新验收归档与场景映射。`827a6ff` 的部署记录仍列异步 AI 出题失败，当前候选待修复复验及正式签署。OpenSpec 与场景映射待同伴复核。[当前候选](../../reports/candidate-checklist.md#827a6ff-已冻结)

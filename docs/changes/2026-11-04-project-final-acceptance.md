@@ -306,3 +306,7 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 归档 WafoeX 对 2026-12-04 `827a6ff` 的补充观察。A 班教师可上传资料，A 班学生 1 可查看并问答，B 班学生看不到该资料。执行 MCP 调用后教师能看到调用记录；教师手工编题后，学生可作答并交卷。用户建议完善操作引导，已在 README 提供师生入口，指南覆盖资料、问答、MCP、技能、题库、测验与反馈。4.1 仍待核对独立复验环境，项目完成计数为 18/21。[实际观察](../../reports/manual-acceptance.md#wafoex-在-827a6ff-的师生实操) · [指南反馈](../../reports/feedback.md#827a6ff-的使用指南反馈)
 
 `make check-static CHANGE=2026-11-04-project-final-acceptance` 与 `git diff --check` 通过。按产品及评审规范对照 `827a6ff` 的路由和模板，核对 15 个页面路径、22 个操作标签、指南中的跳转入口，并通过现有技能定义解析器校验 MCP 示例。此轮新增文档和用户反馈归档，未重新执行服务器业务测试。[师生使用指南](../user-guide.md)
+
+## 2026-12-05 ricemin0216 补充 4.1 观察
+
+据用户确认，ricemin0216 在 macOS Safari 访问 Tencent 的 `827a6ff` 测试站，观察到跨班资料无法显示，MCP 调用与结果检查正常。已收录两项实际结果及其环境。4.1 仍待同伴按 README 独立启动同一候选后的结果，项目计数为 18/21。OpenSpec 严格校验及 `make check-static CHANGE=2026-11-04-project-final-acceptance` 通过。本轮记录来自用户确认，未重新执行服务器业务测试。[同伴复验记录](../../reports/review-01.md#ricemin0216-的-safari-复验)

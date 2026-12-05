@@ -6,7 +6,7 @@ from app.api.ai_apps import body, pagination
 from app.api.auth import COOKIE
 from app.api.http import success
 from app.api.materials import _query
-from app.services.ai_contracts import AI_CONFIGURE, bad, identifier
+from app.services.ai_contracts import AI_CONFIGURE, identifier
 from app.services.skills import SkillService
 
 SKILL_POLICIES = {
@@ -32,13 +32,7 @@ def install_skills(app, ai_apps, tool_connectors=None):
         return response
 
     def payload():
-        # 在JSON解码之前拒绝超限，重复键由共用解析器拒绝。
-        if request.content_length is not None and request.content_length > 8192:
-            raise bad("技能清单不得超过 8 KiB")
-        value = body()
-        if len(request.get_data()) > 8192:
-            raise bad("技能清单不得超过 8 KiB")
-        return value
+        return body(limit=8192, size_error="技能清单不得超过 8 KiB")
 
     @app.get("/api/v1/skills")
     def list_skills():

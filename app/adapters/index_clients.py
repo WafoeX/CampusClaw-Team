@@ -6,6 +6,7 @@ import re
 import socket
 import time
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
+from threading import Timer
 from urllib.parse import urlsplit
 
 
@@ -36,25 +37,43 @@ class JsonEndpoint:
         factory = self.connection_factory or (
             HTTPSConnection if address.scheme == "https" else HTTPConnection
         )
+        attempt_deadline = min(deadline, time.monotonic() + 15)
         connection = factory(
-            address.hostname, address.port, timeout=remaining(deadline)
+            address.hostname, address.port, timeout=remaining(attempt_deadline)
         )
+        timer = response = None
         try:
             body = None if payload is None else json.dumps(payload, allow_nan=False)
             if context is not None:
                 context.check()
-                connection.connect()
-                upstream_socket = connection.sock
-                context.on_cancel(lambda: upstream_socket.shutdown(socket.SHUT_RDWR))
+            connection.connect()
+            upstream_socket = connection.sock
+
+            def interrupt():
+                try:
+                    upstream_socket.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+            cancel = getattr(context, "on_cancel", None)
+            if cancel is not None:
+                cancel(interrupt)
+            if context is not None:
                 context.check()
+            # Connection: close 等响应可将 socket 所有权转移给 HTTPResponse。
+            # 使用原 socket 中断阻塞读，避免把每次收到少量数据视为刷新总预算。
+            timer = Timer(remaining(attempt_deadline), interrupt)
+            timer.daemon = True
+            timer.start()
             connection.request(
                 method,
                 address.path.rstrip("/") + path,
                 body=body,
                 headers={"Content-Type": "application/json", **self.headers},
             )
-            remaining(deadline)
+            remaining(attempt_deadline)
             response = connection.getresponse()
+            remaining(attempt_deadline)
             status = response.status
             if not 200 <= status < 300:
                 # 不回传服务端响应体，尤其不把上游错误中的输入或凭据写入日志。
@@ -63,10 +82,8 @@ class JsonEndpoint:
                 )
             parts, size = [], 0
             while True:
-                if connection.sock is not None:
-                    connection.sock.settimeout(remaining(deadline))
                 block = response.read1(65536)
-                remaining(deadline)
+                remaining(attempt_deadline)
                 if not block:
                     break
                 size += len(block)
@@ -77,11 +94,19 @@ class JsonEndpoint:
             if not isinstance(result, dict):
                 raise IndexDependencyError("structure")
             return result
+        except IndexDependencyError as error:
+            if error.stage == "deadline" and attempt_deadline < deadline:
+                raise IndexDependencyError("transport", transient=True) from None
+            raise
         except (OSError, HTTPException):
             raise IndexDependencyError("transport", transient=True) from None
-        except (ValueError, UnicodeError):
+        except (ValueError, RecursionError):
             raise IndexDependencyError("structure") from None
         finally:
+            if timer is not None:
+                timer.cancel()
+            if response is not None:
+                response.close()
             connection.close()
 
 

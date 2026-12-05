@@ -71,7 +71,7 @@ def timestamp(value):
         if parsed.tzinfo is None:
             raise ValueError
         return parsed.astimezone(UTC).replace(tzinfo=None)
-    except ValueError:
+    except (ValueError, OverflowError):
         raise invalid("时间须包含时区") from None
 
 

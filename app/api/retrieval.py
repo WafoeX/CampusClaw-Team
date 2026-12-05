@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+
 from flask import g, request
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
@@ -44,11 +46,17 @@ def query_input(name="query", default_mode="keyword"):
 
 
 def install_retrieval(app, service):
+    capacity = app.extensions["long_request_capacity"]
+
     @app.post("/api/v1/searches")
     def search_materials():
-        return success(
-            service.search(g.identity, request.cookies.get(COOKIE), *query_input())
-        )
+        query, mode, scope = query_input()
+        with capacity.reserve() if mode != "keyword" else nullcontext():
+            return success(
+                service.search(
+                    g.identity, request.cookies.get(COOKIE), query, mode, scope
+                )
+            )
 
     @app.get("/api/v1/materials/<value>/citations/<chunk_id>")
     def open_material_citation(value, chunk_id):

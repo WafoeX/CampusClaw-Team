@@ -17,6 +17,8 @@ INDEX_POLICIES = {
 
 
 def install_index_builds(app, service):
+    capacity = app.extensions["long_request_capacity"]
+
     @app.post("/api/v1/materials/<value>/index-builds")
     def create_index_build(value):
         _query()
@@ -31,9 +33,14 @@ def install_index_builds(app, service):
         if fields.keys() - {"mode", "window", "overlap"}:
             raise bad_input()
         config = ChunkConfig(**fields)
-        result, status = service.run(
-            g.identity, request.cookies.get(COOKIE), target, key.encode("ascii"), config
-        )
+        with capacity.reserve():
+            result, status = service.run(
+                g.identity,
+                request.cookies.get(COOKIE),
+                target,
+                key.encode("ascii"),
+                config,
+            )
         return success(result), status
 
     @app.get("/api/v1/materials/<value>/index-builds")

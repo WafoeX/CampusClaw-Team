@@ -28,6 +28,7 @@ TOOL_POLICIES = {
 
 
 def install_tool_connectors(app, service):
+    capacity = app.extensions["long_request_capacity"]
     base = "/api/v1/tool-connectors"
     resource = base + "/<resource_id>"
 
@@ -74,7 +75,9 @@ def install_tool_connectors(app, service):
     def connect_tool_connector(resource_id):
         _query()
         body(set())
-        return success(service.connect(*actor(), identifier(resource_id)))
+        resource_id = identifier(resource_id)
+        with capacity.reserve():
+            return success(service.connect(*actor(), resource_id))
 
     @app.delete(resource + "/connections/current")
     def disconnect_tool_connector(resource_id):

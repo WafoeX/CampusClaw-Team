@@ -1,4 +1,5 @@
 import importlib
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -120,6 +121,31 @@ def test_MP_F01_bad_messages_and_arguments(service):
         )
         assert response.json["error"]["code"] == -32602
         assert b"synthetic-marker" not in response.data
+
+
+def test_AB_F01_mcp_streaming_body_limit_and_no_cache(service):
+    client, _, module = service
+    for method in ("GET", "HEAD", "POST", "DELETE"):
+        denied = client.open("/mcp", method=method)
+        assert denied.status_code == 401
+        assert denied.cache_control.no_store
+        assert denied.headers["X-Content-Type-Options"] == "nosniff"
+    assert client.head("/health").cache_control.no_store
+
+    message = b'{"jsonrpc":"2.0","id":1,"method":"ping"}'
+    stream = BytesIO(message.ljust(module.MAX_BODY + 2, b" "))
+    result = client.post(
+        "/mcp",
+        headers=BASE_HEADERS,
+        content_type="application/json",
+        environ_overrides={
+            "wsgi.input": stream,
+            "wsgi.input_terminated": True,
+            "CONTENT_LENGTH": "",
+        },
+    )
+    assert result.status_code == 413 and result.cache_control.no_store
+    assert stream.tell() == module.MAX_BODY + 1
 
 
 def test_MP_F02_MP_F03_auth_origin_and_expiry(service, monkeypatch):

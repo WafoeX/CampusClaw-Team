@@ -1,13 +1,65 @@
+import json
+import math
 from time import monotonic
 from uuid import uuid4
 
 from flask import g, jsonify, request
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import BadRequest, HTTPException, RequestEntityTooLarge
 
 from app.observability import log_event, utc_time
 from app.services.access import AccessDenied, authorize
 
 PUBLIC_PROBES = {"live": "/live", "health": "/health"}
+MAX_JSON_DEPTH = 32
+
+
+def _unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError
+    return obj
+
+
+def _finite_number(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError
+    return number
+
+
+def _validate_json(value, depth=0):
+    if depth > MAX_JSON_DEPTH:
+        raise ValueError
+    if isinstance(value, dict):
+        for key, child in value.items():
+            key.encode("utf-8")
+            _validate_json(child, depth + 1)
+    elif isinstance(value, list):
+        for child in value:
+            _validate_json(child, depth + 1)
+    elif isinstance(value, str):
+        value.encode("utf-8")
+
+
+def read_json(limit):
+    if request.content_length is not None and request.content_length > limit:
+        raise RequestEntityTooLarge()
+    # 多读一个字节，以区分刚好到达上限和识别不了长度的超限请求体。
+    request.max_content_length = limit + 1
+    data = request.get_data()
+    if len(data) > limit:
+        raise RequestEntityTooLarge()
+    try:
+        value = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_unique_object,
+            parse_float=_finite_number,
+            parse_constant=_finite_number,
+        )
+        _validate_json(value)
+        return value
+    except (ValueError, RecursionError):
+        raise BadRequest() from None
 
 
 def success(data):
@@ -99,8 +151,10 @@ def install_http(
     @app.after_request
     def finish_request(response):
         response.headers["X-Request-ID"] = g.request_id
-        if request.endpoint in PUBLIC_PROBES:
-            response.headers["Cache-Control"] = "no-store"
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
         rule = request.url_rule.rule if request.url_rule is not None else ""
         log_event(
             "http",

@@ -5,7 +5,7 @@ from flask import g, request, send_file
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 from app.api.auth import COOKIE
-from app.api.http import success
+from app.api.http import read_json, success
 from app.services.access import AccessDenied
 from app.services.materials import READ_MATERIALS, WRITE_MATERIALS
 
@@ -72,10 +72,9 @@ def _title(value):
 
 
 def _json(limit):
-    request.max_content_length = limit
     if request.mimetype != "application/json":
         raise bad_input()
-    result = request.get_json()
+    result = read_json(limit)
     if not isinstance(result, dict):
         raise bad_input()
     return result

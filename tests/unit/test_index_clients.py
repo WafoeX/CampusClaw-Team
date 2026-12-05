@@ -2,11 +2,13 @@
 
 import time
 from dataclasses import replace
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 
+from app.adapters.chat_client import ChatClient
 from app.adapters.index_clients import (
     EmbeddingClient,
     IndexDependencyError,
@@ -14,8 +16,9 @@ from app.adapters.index_clients import (
     QdrantIndexClient,
     validate_vector,
 )
-from app.config import ConfigError, EmbeddingSettings
+from app.config import ChatSettings, ConfigError, EmbeddingSettings
 from app.services.index_scope import IndexScope
+from app.services.teaching_candidates import UsageCapture
 
 CONFIG = EmbeddingSettings(
     "https://ai-gateway.devops.hello1023.com/v1",
@@ -243,4 +246,51 @@ def test_IX_F04_transport_redirect_does_not_forward_credentials_or_read_error_bo
         endpoint.request("POST", "/embeddings", {"input": ["甲"]}, deadline())
     factory.assert_called_once()
     connection.getresponse.return_value.read1.assert_not_called()
+
+
+def test_AB_F04_transport_stops_stalled_response_after_socket_detaches():
+    connection = Mock()
+    upstream = connection.sock
+    response = Mock(status=200)
+    shutdown = Event()
+    upstream.shutdown.side_effect = lambda _how: shutdown.set()
+
+    def getresponse():
+        connection.sock = None
+        return response
+
+    def read(_size):
+        assert shutdown.wait(2), "读取应该由传输截止时间中断"
+        return b""
+
+    connection.getresponse.side_effect = getresponse
+    response.read1.side_effect = read
+    endpoint = JsonEndpoint(
+        "https://fixture.invalid", {}, connection_factory=Mock(return_value=connection)
+    )
+    with pytest.raises(IndexDependencyError, match="deadline"):
+        endpoint.request("GET", "/status", None, time.monotonic() + 0.15)
+    upstream.shutdown.assert_called_once()
+    response.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
+def test_AB_F04_background_model_usage_does_not_require_stream_cancellation():
+    connection = Mock()
+    response = connection.getresponse.return_value
+    response.status = 200
+    response.read1.side_effect = [
+        b'{"choices":[{"message":{"content":"{}"}}],"usage":{"total_tokens":7}}',
+        b"",
+    ]
+    endpoint = JsonEndpoint(
+        "https://fixture.invalid", {}, connection_factory=Mock(return_value=connection)
+    )
+    config = ChatSettings("https://fixture.invalid", "fixture", "fixture")
+    usage = UsageCapture()
+    result = ChatClient(config, endpoint=endpoint).complete_once(
+        [], deadline(), context=usage
+    )
+    assert result == {} and usage.total_tokens == 7
+    response.close.assert_called_once()
     connection.close.assert_called_once()

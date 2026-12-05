@@ -310,3 +310,9 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 ## 2026-12-05 ricemin0216 补充 4.1 观察
 
 据用户确认，ricemin0216 在 macOS Safari 访问 Tencent 的 `827a6ff` 测试站，观察到跨班资料无法显示，MCP 调用与结果检查正常。已收录两项实际结果及其环境。4.1 仍待同伴按 README 独立启动同一候选后的结果，项目计数为 18/21。OpenSpec 严格校验及 `make check-static CHANGE=2026-11-04-project-final-acceptance` 通过。本轮记录来自用户确认，未重新执行服务器业务测试。[同伴复验记录](../../reports/review-01.md#ricemin0216-的-safari-复验)
+
+### 个人电脑复验与 4.1 结项
+
+用户补充确认 ricemin0216 在个人电脑本地启动 `827a6ff` 并独立重做两项检查，跨班资料无法显示，MCP 调用与结果检查正常。首次共享站观察保留，原安全预检 SEC-07 红项及修复证据保留。4.1 结项，项目进度为 19/21。[独立复验](../../reports/review-01.md#ricemin0216-的个人电脑复验)
+
+按 `project-add-tests` 补齐三条归档校验，场景分别对应 PSC-N03 的具名实操与六份报告、PSC-F10 的首次不足及补做、PSC-B01 的历史红项及全绿分支未触发。自动化校验引用已有人工证据。三个独立临时报告副本各替换一处判定，相关用例均拒绝错误记录，恢复后通过。`make check-static CHANGE=2026-11-04-project-final-acceptance` 退出 `0`。首次 `make check-test` 的单元/API 通过，启动测试受本机权限限制，获准绑定临时回环后复跑退出 `0`，700 项单元/API 与 4 项启动检查通过。`git diff --check` 通过。约束清单变更待人工复核。

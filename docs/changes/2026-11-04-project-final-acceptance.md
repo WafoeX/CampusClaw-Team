@@ -316,3 +316,9 @@ B 从 `20d8bd6c391270307011348561f0aa56b28d9714` 构建单一 arm64 镜像 `sha2
 用户补充确认 ricemin0216 在个人电脑本地启动 `827a6ff` 并独立重做两项检查，跨班资料无法显示，MCP 调用与结果检查正常。首次共享站观察保留，原安全预检 SEC-07 红项及修复证据保留。4.1 结项，项目进度为 19/21。[独立复验](../../reports/review-01.md#ricemin0216-的个人电脑复验)
 
 按 `project-add-tests` 补齐三条归档校验，场景分别对应 PSC-N03 的具名实操与六份报告、PSC-F10 的首次不足及补做、PSC-B01 的历史红项及全绿分支未触发。自动化校验引用已有人工证据。三个独立临时报告副本各替换一处判定，相关用例均拒绝错误记录，恢复后通过。`make check-static CHANGE=2026-11-04-project-final-acceptance` 退出 `0`。首次 `make check-test` 的单元/API 通过，启动测试受本机权限限制，获准绑定临时回环后复跑退出 `0`，700 项单元/API 与 4 项启动检查通过。`git diff --check` 通过。约束清单变更待人工复核。
+
+## 2026-12-05 第 7 课三名成员实测补录
+
+根据用户确认，WafoeX 在 macOS Chrome、ricemin0216 在 macOS Safari、lezhonglezhong 在 Windows 11 Chrome 各自启动并测试 `7f84c9d93b39a613639558cc4dae63f60ba84778`。实名成员及环境统一入表，交叉评审汇总正常、无异常、无违规。已有 CK 场景技术证据保留来源。V2 独立会话及第 7 课课程口径待关联出处，1.4 保持开放，项目进度 19/21。[第 7 课三人实测](../lesson-07/acceptance.md#2026-12-05-成员启动与交叉评审汇总)
+
+`make check-static CHANGE=2026-11-04-project-final-acceptance`、`git diff --check` 及成员环境、完整提交号与归档链接的一致性核对均通过。成员操作及交叉评审结果来源为用户汇总。

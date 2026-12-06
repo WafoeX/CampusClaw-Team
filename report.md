@@ -52,7 +52,7 @@ PR #93 合入后，主干记录的第 10 课任务为 14/14，项目最终验收
 
 **录屏（待小组完成，3 分钟内）**　开头介绍师生场景，依次展示第 4 节命令和 `make check` 的实际运行与退出结果，长等待快进。再用合成账号展示教师发布已审核测验、学生保存草稿并交卷、教师查看本班成绩。课堂五分钟按本报告六节讲解，门禁投屏展示 PR 红绿记录。[师生操作指南](docs/user-guide.md) · [reports/manual-acceptance.md](reports/manual-acceptance.md)
 
-**真人确认（待办）**　由同伴在 [PR #94](https://github.com/WafoeX/CampusClaw-Team/pull/94) 复核候选代码和性能阈值，记录需求判断及对应的新用例或规则；由负责人决定公网切换并签署。汇报当天上传与仓库一致的报告、录屏链接并完成五分钟讲解。
+**真人评审**　ricemin0216 要求 SQL 为 5 ms、列表 API 为 350 ms 时仍须拒绝。已补[回归用例](tests/unit/test_teaching_bench_gate.py)，待同伴复核批准；由负责人决定公网切换并签署。[原评审意见](https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767) 汇报当天上传与仓库一致的报告、录屏链接并完成五分钟讲解。
 
 ## 6　复盘：勾选任务后，为什么整轮门禁要重跑
 

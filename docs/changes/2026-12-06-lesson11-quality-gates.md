@@ -25,3 +25,10 @@
 固定候选 72c781f 在 GitHub 托管的 make check 与 make check-security 同时通过。常规作业中 728 项单元/API、4 项启动、1 项教学压测、19 项集成与浏览器通过。压测耗时 175.46 秒，集成段 605.85 秒。并发 10 列表 API 样本 120，P95 57.70 ms，成功吞吐 265.29 次/秒，0 错误。[常规门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47605823582/job/145944059528) · [安全门禁](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47605823582/job/145944059701) · [完整压测与判据](../../reports/bench.md)
 
 PR #94 承载同伴评审；覆盖率和吞吐判据是本次采用的技术下限。真人审核时登记评审人、选定阈值的业务理由及补充的测试或规则路径。录屏、课堂提交与现场汇报由小组完成。[评审入口](https://github.com/WafoeX/CampusClaw-Team/pull/94) · [腾讯云真实模型端到端复验](../releases/2026-12-06-tencent-lesson11-test.md)
+
+
+## PR #94 同伴评审补测
+
+ricemin0216 请求验证同一并发档中 SQL P95 为 5 ms、测验列表 API P95 为 350 ms 的结果必须被拒绝。新增 `test_fast_sql_cannot_mask_slow_list_api`，列出两行各 120 个样本的结果，错误数均为零、吞吐均达标，断言现有预算检查拒绝该轮。[评审原文](https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767) · [用例入口](../../tests/unit/test_teaching_bench_gate.py)
+
+使用 project-add-tests 和 project-review 核对并运行 `uv run --locked python scripts/check_pytest.py -q --disable-socket tests/unit/test_teaching_bench_gate.py`，6 项通过。在一次性克隆中仅将被测函数的指标选择从 query 临时替换为 query_sql，单独运行新增用例，因错误实现放行而出现 DID NOT RAISE，退出 1。正式分支沿用原判定函数。该意见的 GitHub 状态为请求修改，批准由同伴本人提交。

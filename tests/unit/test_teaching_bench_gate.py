@@ -17,6 +17,15 @@ def test_gate_rejects_failed_query_budget(change):
         check_query_budget(summary(change))
 
 
+def test_fast_sql_cannot_mask_slow_list_api():
+    result = summary({"p95_ms": 350})
+    sql = {"samples": 120, "errors": 0, "p95_ms": 5, "throughput": 100}
+    result["rows"].insert(0, (10, "query_sql", sql))
+
+    with pytest.raises(AssertionError):
+        check_query_budget(result)
+
+
 def test_gate_accepts_budget_boundaries():
     check_query_budget(summary({}))
 

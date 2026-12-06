@@ -14,8 +14,8 @@ check:
 	$(MAKE) check-test
 	$(MAKE) check-secrets
 	$(MAKE) check-dependencies
-	$(MAKE) check-integration
 	$(MAKE) check-bench
+	$(MAKE) check-integration
 
 check-specs:
 	$(OPENSPEC) validate --all --strict

@@ -1681,6 +1681,28 @@
         "test": "tests/integration/test_alert_console.py",
         "function": "test_AC_N02_AC_B01_real_browser_four_states_and_widths"
       }
+    },
+    "2026-12-06-lesson11-quality-gates/specs/lesson11-quality-gates/spec.md": {
+      "QG-N01": {
+        "test": "tests/bench/test_teaching_bench.py",
+        "function": "test_L10_N06_teaching_benchmark"
+      },
+      "QG-F01": {
+        "test": "tests/unit/test_gate.py",
+        "function": "test_public_module_below_coverage_budget"
+      },
+      "QG-F02": {
+        "test": "tests/unit/test_teaching_bench_gate.py",
+        "function": "test_gate_rejects_failed_query_budget"
+      },
+      "QG-F03": {
+        "test": "tests/unit/test_teaching_bench_gate.py",
+        "function": "test_gate_rejects_failed_query_budget"
+      },
+      "QG-F04": {
+        "test": "tests/unit/test_teaching_bench_gate.py",
+        "function": "test_gate_rejects_failed_query_budget"
+      }
     }
   },
   "planned": {

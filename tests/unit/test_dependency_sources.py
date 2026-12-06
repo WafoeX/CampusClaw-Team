@@ -4,9 +4,12 @@ import subprocess
 
 import pytest
 
-from scripts.dependency_sources import mirrored_image, resolve_test_mirror
-from tests.integration.test_compose import (
+from scripts.dependency_sources import (
     mirrored_dependencies,
+    mirrored_image,
+    resolve_test_mirror,
+)
+from tests.integration.test_compose import (
     pull_dependencies,
     start_stack,
 )

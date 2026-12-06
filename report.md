@@ -19,7 +19,7 @@ CampusClaw 帮学生从本班讲义找到有出处的答案，帮教师用同一
 | 数据库 | 分页索引可回退吗？降级再升级，比较列表、提交标识及成绩。 |
 | 公共函数 | 校验逻辑能处理空值和非法类型吗？断网单元/API 用例测量授权、切片、限流三个公共模块，逐模块最低 90%，本次分别为 100%、98.02%、100%。 |
 | 错误处理 | 无效口令会被误报成服务故障吗？接口回归断言 HTTP 401 与业务码 1101。 |
-| 安全 | 候选制品含秘密或高危依赖吗？扫描历史、资产与锁文件，核对命中数和退出码。 |
+| 安全 | 候选制品含秘密或高危依赖吗？扫描历史、运行资产和锁定依赖；两份候选镜像全等级复扫均为 0，zlib 已升至 1.4-r0。 |
 | 性能 | 十人并发读测验是否退化？固定两班各 1000 条测验，列表 API 的 120 次查询须零错误、P95 ≤ 300 ms、成功吞吐 ≥ 40 次/秒；实测 57.70 ms、265.29 次/秒、零错误。[reports/bench.md](reports/bench.md) |
 
 ## 3　审核记录：三个可复核的发现
@@ -46,7 +46,7 @@ uv run --locked python scripts/check_pytest.py -q -s tests/integration/test_comp
 
 ## 5　门禁与演示
 
-PR #42 刻意把存活探针的预期从 200 改成 201。实际返回 200，本地和 CI 的 `make check` 均退出 2，受保护的 main 显示合入被阻止。恢复断言后，两条流水线转绿，经评审合入。此后安全检查也列为 main 必需项。候选 `72c781f` 两道门禁通过，728 项单元/API、4 项启动、1 项教学压测及 19 项集成/浏览器回归通过。[本轮 CI](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47605823582) 腾讯云公网冻结版 `827a6ff` 曾通过 19 请求烟测，异步出题却在模型调用时中断。12 月 6 日在腾讯云隔离部署候选源码复验，教师请求获 202，任务从 pending 经 running 到 succeeded，真实模型生成一份候选题。[腾讯云复验](docs/releases/2026-12-06-tencent-lesson11-test.md)[reports/gate-red-green.md](reports/gate-red-green.md) · [reports/candidate-checklist.md](reports/candidate-checklist.md)
+PR #42 刻意把存活探针的预期从 200 改成 201。实际返回 200，本地和 CI 的 `make check` 均退出 2，受保护的 main 显示合入被阻止。恢复断言后，两条流水线转绿，经评审合入。此后安全检查也列为 main 必需项。候选 `72c781f` 两道门禁通过，728 项单元/API、4 项启动、1 项教学压测及 19 项集成/浏览器回归通过。[本轮 CI](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47605823582) 腾讯云公网冻结版 `827a6ff` 曾通过 19 请求烟测，异步出题却在模型调用时中断。12 月 6 日在腾讯云隔离部署 CI 构建的 `72c781f` 镜像复验，教师请求获 202，任务从 pending 经 running 到 succeeded，真实模型生成一份候选题。[腾讯云复验](docs/releases/2026-12-06-tencent-lesson11-test.md)[reports/gate-red-green.md](reports/gate-red-green.md) · [reports/candidate-checklist.md](reports/candidate-checklist.md)
 
 PR #93 合入后，主干记录的第 10 课任务为 14/14，项目最终验收任务为 21/21。小组已确认本轮实操及五类课程差异。此前单独验证的版本 `5977446` 的 102 组问答评测中，三种检索模式各有 24/24 题依据充分、10/10 题正确拒答；教学引导另测时，一道题的关键词首问仍缺依据。[真实模型评测](docs/eval/2026-12-03-retrieval-acceptance-v2.md) · [教学引导复测](docs/eval/2026-12-03-bounded-skills-v9.md) · [真实试用](reports/feedback.md)
 

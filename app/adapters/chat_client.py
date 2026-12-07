@@ -119,7 +119,7 @@ class ChatClient:
             if not isinstance(content, str) or not 1 <= len(content) <= 12000:
                 raise ValueError
             payload = json.loads(content, object_pairs_hook=unique_object)
-        except (KeyError, TypeError, ValueError, AttributeError):
+        except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
             raise ChatProtocolError("chat_structure") from None
         self.on_result(
             stage="chat",

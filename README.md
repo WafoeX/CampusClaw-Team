@@ -57,6 +57,8 @@ docker compose logs --tail=50 app
 
 `make check` 通过 `tests/scenario-map.json` 核对已实现场景的 pytest 函数及真实依赖脚本断言。新增或修改能力时同步清单，尚在规划的能力注明状态；工程专项待验证场景绑定真实未完成任务。此清单属于需复核的约束文件。人工评审和正式功能验收继续按对应任务执行。
 
+单 worker 中，资料问答、向量或混合检索、索引构建、连接器发现与既有流式会话共用四个长请求槽位。登录口令校验使用独立的两个并发槽位。满额返回 `429/1600` 及 `Retry-After`。普通关键词检索继续使用常规请求容量。[安全审查与回归记录](docs/changes/2026-12-05-harden-api-boundaries.md)
+
 ### 章节管理与验证
 
 登录后进入 `/chapters`。教师可创建、改名、调序和删除章节，将资料归类；学生可按章节或未分类浏览并打开原文。删除章节将资料移回未分类，保留原文字节；两名教师用同一旧修订归类时，只有一人成功，另一人刷新后重试。
@@ -463,3 +465,5 @@ make check-security SECURITY_ASSETS=reports/security-assets SECURITY_CANDIDATE="
 切换源码候选时，先运行 `uv run --locked python -m scripts.start_acceptance stop`，检出目标完整提交后再执行 `start`、`smoke`。该入口按冷启动取证；仅替换运行中的应用容器可能使旧网关继续使用先前上游地址并返回502。保留首次失败日志后，用上述停启流程复验，不删除数据卷。2026-12-01从29f7ff7切至029a848的实际失败及恢复见[候选复测](reports/delivery-runtime.md#029a848-后继候选与冷启动复验)。
 
 私有状态位于忽略目录 `runtime/acceptance/`。合成账号为 `demo_a_teacher`、`demo_a_student`、`demo_b_teacher`、`demo_b_student`，口令只从 `runtime/acceptance/config.json` 的 `CAMPUSCLAW_SEED_PASSWORD` 在本机读取，不输出到终端或提交。HTTPS 地址为 `https://localhost:8444`，证书只用于该隔离环境。根目录私有 `.env` 可提供 `CHAT_*`、`EMBEDDING_*` 和 `RETRIEVAL_MIN_SCORE`；缺少时状态明确为未配置，确定性烟测不能替代真实模型或真人最终验收。真实运行证据见[完整隔离预验收环境](docs/changes/2026-11-25-acceptance-environment.md)。
+
+第 11 课的必需 CI 沿用 `make check`。其中 `make check-coverage` 运行断网单元/API 套件，分别检查公共授权、资料切片、限流模块的语句覆盖率 ≥ 90%；`make check-bench` 运行真实依赖教学压测，核对错误数、固定样本、列表 API 的 P95 和成功吞吐。[阈值与负载](reports/bench.md#第-11-课合并门禁)

@@ -50,3 +50,24 @@ def test_CK_F02_shell_collection_only_cannot_hide_test_failure(tmp_path, monkeyp
     )
     assert result.returncode == 1, result.stdout + result.stderr
     assert "1 failed" in result.stdout
+
+
+def test_public_module_below_coverage_budget(tmp_path):
+    import coverage
+
+    module = tmp_path / "shared.py"
+    module.write_text("def shared():\n    return 1\n")
+    measurement = coverage.Coverage(data_file=tmp_path / ".coverage")
+    measurement.start()
+    try:
+        exec(compile(module.read_text(), str(module), "exec"), {})
+    finally:
+        measurement.stop()
+        measurement.save()
+    result = subprocess.run(
+        [sys.executable, "-m", "coverage", "report", "--fail-under=90", str(module)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2 and "Coverage failure" in result.stdout

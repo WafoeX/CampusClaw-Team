@@ -12,7 +12,13 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "pytest-randomly>=3,<5", "pytest-socket>=0.7,<1", "ruff>=0.12,<1"]
+dev = [
+    "coverage>=7.6,<8",
+    "pytest>=8,<10",
+    "pytest-randomly>=3,<5",
+    "pytest-socket>=0.7,<1",
+    "ruff>=0.12,<1",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

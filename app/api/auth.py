@@ -1,11 +1,12 @@
 import re
 from datetime import UTC
 from secrets import token_urlsafe
+from threading import BoundedSemaphore
 
 from flask import g, make_response, render_template, request
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
-from app.api.http import success
+from app.api.http import read_json, success
 from app.services.access import AccessDenied, Identity
 from app.services.ai_contracts import AI_CONFIGURE, AI_USE
 from app.services.materials import READ_MATERIALS, WRITE_MATERIALS
@@ -52,9 +53,8 @@ def resolve_session(auth):
 
 
 def _login_input():
-    request.max_content_length = 2048
     try:
-        payload = request.get_json() if request.is_json and not request.args else None
+        payload = read_json(2048) if request.is_json and not request.args else None
         if not isinstance(payload, dict) or payload.keys() != {
             "login_name",
             "password",
@@ -110,6 +110,8 @@ def _return_path(app, path):
 
 
 def install_auth(app, auth, origin, limiter):
+    login_slots = BoundedSemaphore(2)
+
     @app.before_request
     def verify_write_origin():
         if request.routing_exception is not None or request.method in {
@@ -156,7 +158,13 @@ def install_auth(app, auth, origin, limiter):
 
     @app.post("/api/v1/auth/sessions")
     def login():
-        cookie, expires = auth.login(*_login_input())
+        credentials = _login_input()
+        if not login_slots.acquire(blocking=False):
+            raise AccessDenied(429, 1600, "登录请求较多，请稍后重试", retry_after=1)
+        try:
+            cookie, expires = auth.login(*credentials)
+        finally:
+            login_slots.release()
         response = success({"expires_at": _expires_at(expires)})
         response.set_cookie(COOKIE, cookie, **COOKIE_OPTIONS)
         return response

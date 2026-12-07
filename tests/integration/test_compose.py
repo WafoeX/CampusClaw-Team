@@ -13,7 +13,6 @@ import pytest
 from app.config import ChatSettings, ConfigError
 from app.teaching_job_contract import CLASS_CAPACITY
 from scripts.dependency_sources import (
-    mirrored_dependencies,
     resolve_test_dependencies,
     resolve_test_mirror,
 )
@@ -255,13 +254,6 @@ def stack(tmp_path_factory):
             )
         )
         teaching_source_overlay = folder / "teaching-dependency-sources.json"
-        teaching_source_overlay.write_text(
-            json.dumps(
-                mirrored_dependencies(
-                    teaching_configuration, mirror, ("kafka", "kafka-topics")
-                )
-            )
-        )
 
     def compose(*args, check=True, teaching=False, timeout=420):
         extension = []
@@ -271,6 +263,14 @@ def stack(tmp_path_factory):
                 str(ROOT / "docker-compose.teaching.yml"),
             ]
             if teaching_source_overlay:
+                if not teaching_source_overlay.exists():
+                    sources = resolve_test_dependencies(
+                        teaching_configuration,
+                        os.environ,
+                        ("kafka", "kafka-topics"),
+                        env=env,
+                    )
+                    teaching_source_overlay.write_text(json.dumps(sources))
                 extension.extend(("--file", str(teaching_source_overlay)))
             extension.extend(("--profile", "teaching"))
         return subprocess.run(

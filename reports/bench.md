@@ -62,3 +62,16 @@ CAMPUSCLAW_BENCH_LEVELS=1,4,10 CAMPUSCLAW_BENCH_SAMPLES=12 CAMPUSCLAW_BENCH_QUIZ
 用 `uv run --locked python scripts/check_pytest.py -q --tb=short tests/integration/test_compose.py -k cold_start_and_recovery` 在已有测验和正式成绩的合成库验证 0015。降至 0014 后索引消失，列表内容一致。重升和再次升级后索引存在，列表、提交标识和成绩保持原值。1 项通过，147.69 秒。应用回退可保留索引，详见[数据字典](../docs/data-dictionary.md#测验列表分页索引0015)。
 
 首次小样本因 Docker daemon 未运行在启动夹具阶段失败。开启 Docker 后，首轮正式启动在资料夹具引用旧表定义时失败，未取得可比较样本。改用含索引版本字段的表定义后固定脚本，两轮原始日志保留在本地临时目录。未达成有效运行的两轮不用于吞吐或延迟对照。
+
+## 第 11 课合并门禁
+
+`make check-bench` 固定每班 1000 条测验，并发 1、4、10，每档列表 API 120 次。沿用各负载的正确性和零错误断言。在并发 10 的列表 API 上同时要求 P95 ≤ 300 ms、成功吞吐 ≥ 40 次/秒。300 ms 来自上文偏慢线；40 次/秒是本次为共享 CI 选择的退化下限，历史同档两轮均超过 300 次/秒。空结果、样本缺失、依赖故障或任一阈值越界均使默认门禁失败。
+
+
+2026-12-06，候选 `72c781f` 在 GitHub Ubuntu 托管环境通过默认门禁。每档列表测量 120 次，结果如下。同轮其余五类负载均为零错误，执行计划采用 ix_quizzes_class_created_id，无额外排序。[完整逐负载输出](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47605823582/job/145944059528)
+
+| 并发 | P95（毫秒） | 成功吞吐（次/秒） | 错误数 |
+| --- | ---: | ---: | ---: |
+| 1 | 3.51 | 309.40 | 0 |
+| 4 | 14.15 | 353.76 | 0 |
+| 10 | 57.70 | 265.29 | 0 |

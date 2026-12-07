@@ -8,12 +8,13 @@ TRIVY_CACHE := $(CURDIR)/reports/trivy-cache
 SECURITY_ASSETS ?= $(CURDIR)/reports/security-assets
 SECURITY_CANDIDATE ?= $(shell git rev-parse HEAD)
 
-.PHONY: check check-static check-specs check-test check-secrets check-dependencies check-integration check-injection check-security
+.PHONY: check-bench check-coverage check check-static check-specs check-test check-secrets check-dependencies check-integration check-injection check-security
 check:
 	$(MAKE) check-static
 	$(MAKE) check-test
 	$(MAKE) check-secrets
 	$(MAKE) check-dependencies
+	$(MAKE) check-bench
 	$(MAKE) check-integration
 
 check-specs:
@@ -29,8 +30,16 @@ check-static: check-specs
 	$(RUN) python scripts/scenario_trace.py
 	$(RUN) python apitest/run_all.py --validate-only
 
-check-test:
-	$(RUN) python scripts/check_pytest.py -q --disable-socket tests/unit tests/api
+check-coverage:
+	$(RUN) coverage run --source=app scripts/check_pytest.py -q --disable-socket tests/unit tests/api
+	@for module in access chunking rate_limits; do \
+		$(RUN) coverage report --precision=4 --fail-under=90 app/services/$$module.py || exit $$?; \
+	done
+
+check-bench:
+	CAMPUSCLAW_BENCH_GATE=1 CAMPUSCLAW_BENCH_LEVELS=1,4,10 CAMPUSCLAW_BENCH_SAMPLES=12 CAMPUSCLAW_BENCH_QUIZZES=1000 $(RUN) python scripts/check_pytest.py -q -s tests/bench/test_teaching_bench.py
+
+check-test: check-coverage
 	$(RUN) python scripts/check_pytest.py -q tests/test_startup.py
 
 check-secrets:

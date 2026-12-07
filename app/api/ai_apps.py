@@ -1,12 +1,10 @@
 """班级应用、模板和助手API；默认拒绝、同源防护由统一入口执行。"""
 
-import json
-
 from flask import g, request
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 from app.api.auth import COOKIE
-from app.api.http import success
+from app.api.http import read_json, success
 from app.api.materials import REQUEST_KEY, _positive, _query
 from app.services.ai_contracts import AI_CONFIGURE, AI_USE, bad, identifier
 
@@ -40,27 +38,19 @@ AI_POLICIES = {
 }
 
 
-def unique_keys(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError
-        result[key] = value
-    return result
-
-
-def body(keys=None):
-    request.max_content_length = 65536
+def body(keys=None, *, limit=65536, size_error=None):
     try:
         if request.args or not request.is_json:
             raise ValueError
-        value = json.loads(request.get_data(), object_pairs_hook=unique_keys)
+        value = read_json(limit)
         if not isinstance(value, dict) or (
             keys is not None and value.keys() != set(keys)
         ):
             raise ValueError
         return value
-    except (ValueError, UnicodeError, BadRequest, RequestEntityTooLarge):
+    except RequestEntityTooLarge:
+        raise (bad(size_error) if size_error else bad()) from None
+    except (ValueError, BadRequest):
         raise bad() from None
 
 

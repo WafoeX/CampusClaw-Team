@@ -1,6 +1,40 @@
 {
   "version": 1,
   "implemented": {
+    "2026-12-05-harden-api-boundaries/specs/api-boundary-hardening/spec.md": {
+      "AB-N01": {
+        "test": "tests/api/test_api_boundaries.py",
+        "function": "test_AB_N01_shared_response_headers"
+      },
+      "AB-F01": {
+        "test": "tests/api/test_api_boundaries.py",
+        "function": "test_AB_F01_json_validation_rejects_before_service"
+      },
+      "AB-F02": {
+        "test": "tests/api/test_api_boundaries.py",
+        "function": "test_AB_F02_all_registered_web_methods_require_identity_and_write_origin"
+      },
+      "AB-F03": {
+        "test": "tests/api/test_access.py",
+        "function": "test_AC_F05_out_of_scope_equals_missing"
+      },
+      "AB-F04": {
+        "test": "tests/unit/test_index_clients.py",
+        "function": "test_AB_F04_transport_stops_stalled_response_after_socket_detaches"
+      },
+      "AB-B01": {
+        "test": "tests/api/test_api_boundaries.py",
+        "function": "test_AB_B01_expensive_routes_share_capacity_with_streams"
+      },
+      "AB-B02": {
+        "test": "tests/api/test_api_boundaries.py",
+        "function": "test_AB_B02_alert_logout_does_not_revoke_replacement_session"
+      },
+      "AB-B03": {
+        "test": "tests/api/test_api_boundaries.py",
+        "function": "test_AB_B03_password_verification_has_a_separate_capacity"
+      }
+    },
     "2026-11-21-refresh-student-interface/specs/student-interface-theme/spec.md": {
       "SIT-N01": {
         "test": "tests/browser/test_teaching.py",
@@ -1646,6 +1680,28 @@
       "AC-B01": {
         "test": "tests/integration/test_alert_console.py",
         "function": "test_AC_N02_AC_B01_real_browser_four_states_and_widths"
+      }
+    },
+    "2026-12-06-lesson11-quality-gates/specs/lesson11-quality-gates/spec.md": {
+      "QG-N01": {
+        "test": "tests/bench/test_teaching_bench.py",
+        "function": "test_L10_N06_teaching_benchmark"
+      },
+      "QG-F01": {
+        "test": "tests/unit/test_gate.py",
+        "function": "test_public_module_below_coverage_budget"
+      },
+      "QG-F02": {
+        "test": "tests/unit/test_teaching_bench_gate.py",
+        "function": "test_gate_rejects_failed_query_budget"
+      },
+      "QG-F03": {
+        "test": "tests/unit/test_teaching_bench_gate.py",
+        "function": "test_gate_rejects_failed_query_budget"
+      },
+      "QG-F04": {
+        "test": "tests/unit/test_teaching_bench_gate.py",
+        "function": "test_gate_rejects_failed_query_budget"
       }
     }
   },

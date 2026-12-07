@@ -9,7 +9,7 @@ from pathlib import Path
 from time import monotonic
 
 from flask import Flask, g, jsonify, render_template, request
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 from scripts.alert_console.config import Config
 from scripts.alert_console.contracts import validate_event
@@ -18,6 +18,7 @@ from scripts.alert_console.storage import Capacity, Conflict, Store, atomic_writ
 from scripts.observability_dashboard import utc
 
 COOKIE = "__Host-campus-alert-session"
+MAX_BODY = 8192
 
 
 class Identity:
@@ -37,13 +38,16 @@ class Identity:
             self.budgets[key] = (start, count + 1)
             return count >= limit
 
+    def _matches(self, value):
+        return bool(
+            self.token
+            and self.clock() < self.expires
+            and hmac.compare_digest(self.token.encode(), (value or "").encode())
+        )
+
     def valid(self, value):
         with self.lock:
-            return bool(
-                self.token
-                and self.clock() < self.expires
-                and hmac.compare_digest(self.token.encode(), (value or "").encode())
-            )
+            return self._matches(value)
 
     def login(self):
         with self.lock:
@@ -51,15 +55,20 @@ class Identity:
             self.expires = self.clock() + timedelta(hours=8)
             return self.token
 
-    def logout(self):
+    def logout(self, value):
         with self.lock:
+            if not self._matches(value):
+                return False
             self.token = None
+            return True
 
 
 def create_app(config=None, *, clock=lambda: datetime.now(UTC)):
     config = config or Config.from_env()
     app = Flask(__name__)
-    app.config.update(MAX_CONTENT_LENGTH=8192, TRUSTED_HOSTS=["localhost", "127.0.0.1"])
+    app.config.update(
+        MAX_CONTENT_LENGTH=MAX_BODY + 1, TRUSTED_HOSTS=["localhost", "127.0.0.1"]
+    )
     store, samples, auth = (
         Store(config.directory, clock),
         Samples(config.directory, clock),
@@ -95,8 +104,11 @@ def create_app(config=None, *, clock=lambda: datetime.now(UTC)):
                 values[key] = value
             return values
 
+        data = request.get_data()
+        if len(data) > MAX_BODY:
+            raise RequestEntityTooLarge()
         try:
-            return json.loads(request.get_data(), object_pairs_hook=unique)
+            return json.loads(data.decode("utf-8"), object_pairs_hook=unique)
         except (ValueError, RecursionError):
             raise ValueError("参数不合法") from None
 
@@ -197,9 +209,8 @@ def create_app(config=None, *, clock=lambda: datetime.now(UTC)):
     def logout():
         if not same_origin():
             return response(1200, "请求来源不允许", status=403)
-        if not auth.valid(request.cookies.get(COOKIE)):
+        if not auth.logout(request.cookies.get(COOKIE)):
             return denied()
-        auth.logout()
         result = response()
         result.delete_cookie(
             COOKIE, secure=True, httponly=True, samesite="Strict", path="/"

@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation
 
 from flask import Flask, Response, jsonify, request
 from teaching_tools import TOOLS, call_tool
+from werkzeug.exceptions import RequestEntityTooLarge
 
 PROTOCOL_VERSION = "2025-06-18"
 SESSION_HEADER = "Mcp-Session-Id"
@@ -101,8 +102,14 @@ def create_app(clock=time.monotonic):
         raise RuntimeError("MCP_SERVICE_TOKEN 配置无效")
     authorization = f"Bearer {token}".encode("ascii")
     sessions = Sessions(clock)
-    app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = MAX_BODY
+    app = Flask(__name__, static_folder=None)
+    app.config["MAX_CONTENT_LENGTH"] = MAX_BODY + 1
+
+    @app.after_request
+    def secure_response(response):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
 
     @app.get("/health")
     def health():
@@ -134,9 +141,12 @@ def create_app(clock=time.monotonic):
             for media in ("application/json", "text/event-stream")
         ):
             return Response(status=406)
+        data = request.get_data()
+        if len(data) > MAX_BODY:
+            raise RequestEntityTooLarge()
         try:
             message = json.loads(
-                request.get_data().decode("utf-8"),
+                data.decode("utf-8"),
                 parse_float=Decimal,
                 parse_constant=invalid_constant,
                 object_pairs_hook=parse_object,
@@ -178,7 +188,7 @@ def create_app(clock=time.monotonic):
                     },
                 ),
                 200,
-                {SESSION_HEADER: new_id, "Cache-Control": "no-store"},
+                {SESSION_HEADER: new_id},
             )
         if method == "notifications/initialized" and request_id is not None:
             return rpc_error(-32600, request_id, status=400)

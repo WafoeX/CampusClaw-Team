@@ -1,59 +1,104 @@
-# CampusClaw｜第 11 课项目报告
+# CampusClaw 班级智能助学系统｜第 11 课项目报告
 
-**仓库**　[WafoeX/CampusClaw-Team](https://github.com/WafoeX/CampusClaw-Team)　　**演示录屏下载**　尚无网盘分享链接，录屏待提交。
+**Freebird 小组** · 2026-12-07 · [github.com/WafoeX/CampusClaw-Team][repo] · [工程基线 79a7696][revision] · [证据索引][records] · [详细核查报告][audit]
 
-**小组分工**　WafoeX 负责接口安全加固与双门禁取证（提交 `a6866dc`、`61cff65`）；ricemin0216 负责候选冻结和个人电脑独立复验；lezhonglezhong 审阅最终验收 1.3，并在 Windows 11 / Chrome 完成骨架启动与测试。[冻结清单](reports/candidate-checklist.md) · [独立复验](reports/review-01.md) · [最终验收记录](reports/final-acceptance-readiness.md) · [三人实测](docs/lesson-07/acceptance.md)
+| 演示录屏下载地址（百度网盘或北大网盘） | 提取码（如需） |
+| --- | --- |
+|  |  |
+
+**成员分工**
+
+- WafoeX 加固接口并验证工程与安全门禁。[实现 a6866dc][security-fix] · [验证 61cff65][security-proof]
+- ricemin0216 在个人电脑复验冻结版，审阅列表性能门槛。[reports/review-01.md][review01] · [PR #94][pr94]
+- lezhonglezhong 审阅项目最终验收 1.3，并在 Windows 11 的 Chrome 上完成骨架启动与测试。[reports/manual-acceptance.md][manual] · [docs/lesson-07/acceptance.md][team]
 
 ## 1　项目给谁解决什么问题
 
-CampusClaw 帮学生从本班讲义找到有出处的答案，帮教师用同一套资料组织测验、审核题目并查看本班提交结果。[师生操作指南](docs/user-guide.md)
+CampusClaw 让学生答疑时能从引用回到本班讲义原文，也让教师发布测验后直接看到谁已交卷、成绩如何，省去逐份汇总的工作。[docs/user-guide.md][guide]
 
-## 2　AI 写了什么，我们怎样检查
+## 2　AI 写了什么，怎样核查
 
-项目代码与 OpenSpec 规约由 AI 生成。代码与规约之外，AI 编写了协作约束和七类核查清单、接口反例和场景映射、压测脚本和结果分析、评审与返工记录、门禁命令编排、启动说明和师生手册。我们用 Codex 读取仓库规则做初审，用 pytest、隔离 Compose 和 GitHub Actions 验证可观测结果，教学语义及风险取舍交成员确认。[AGENTS.md](AGENTS.md) · [apitest/cases](apitest/cases/) · [tests/scenario-map.json](tests/scenario-map.json) · [tests/bench/teaching_bench.py](tests/bench/teaching_bench.py) · [Makefile](Makefile) · [CI 工作流](.github/workflows/skeleton-check.yml) · [README.md](README.md)
+代码与 OpenSpec 规约由 AI 生成。AI 还编写了七类规则（[AGENTS.md][rules]）、接口反例与场景索引（[apitest/cases/][cases]、[tests/scenario-map.json][scenarios]）、压测脚本与分析（[tests/bench/teaching_bench.py][bench-script]、[reports/bench.md][bench]）、门禁编排（[Makefile][make]、[.github/workflows/skeleton-check.yml][ci]）、启动与师生手册（[README.md][readme]、[docs/user-guide.md][guide]），以及下文的评审、三查与返工记录。Codex 按规则自审，pytest 在隔离 Compose 环境复验，GitHub Actions 执行门禁。
 
-| 七类核查 | 我们问什么、怎样判定 |
+| 核查问题 | 检查手段、判据或实测 |
 | --- | --- |
-| 接口入口 | 匿名和跨班请求怎样响应？接口用例比对未登录 401、跨班与不存在同形 404。 |
-| 业务逻辑 | 学生重复交卷会产生第二份成绩吗？对照规约重发请求，核对原任务及数据库行数。 |
-| 数据库 | 分页索引可回退吗？降级再升级，比较列表、提交标识及成绩。 |
-| 公共函数 | 校验逻辑能处理空值和非法类型吗？断网单元/API 用例测量授权、切片、限流三个公共模块，逐模块最低 90%，本次分别为 100%、98.02%、100%。 |
-| 错误处理 | 无效口令会被误报成服务故障吗？接口回归断言 HTTP 401 与业务码 1101。 |
-| 安全 | 候选制品含秘密或高危依赖吗？扫描历史、运行资产和锁定依赖；两份候选镜像全等级复扫均为 0，zlib 已升至 1.4-r0。 |
-| 性能 | 十人并发读测验是否退化？固定两班各 1000 条测验，列表 API 的 120 次查询须零错误、P95 ≤ 300 ms、成功吞吐 ≥ 40 次/秒；实测 57.70 ms、265.29 次/秒、零错误。[reports/bench.md](reports/bench.md) |
+| 接口入口 · 请求被拒时返回什么？ | 接口用例断言非法参数 400、未登录 401、跨班与不存在同形 404。 |
+| 业务逻辑 · 重交会重复计分吗？ | 对照规约并发重发同一请求，核对任务标识与成绩行数。 |
+| 数据库 · 回退索引会改动成绩吗？ | 迁移降级再升级，对比索引、列表、提交标识及成绩。 |
+| 公共函数 · 空白与超长输入怎样处理？ | 单测断言切片拒绝这两类输入。语句覆盖率逐模块设限 90%，授权、切片、限流实测 100%、98.02%、100%。 |
+| 错误处理 · 出题任务写入失败会报成功吗？ | 注入发件记录写入故障，核验返回 503/1500，任务与审计均无新增。 |
+| 安全 · 代码或制品含凭据、高危依赖吗？ | Gitleaks、Trivy 扫描历史、工作区、前端、日志及两份镜像，凭据命中均为 0。锁定依赖高危、严重漏洞均为 0。[安全作业][security-job] |
+| 性能 · 十人并发读测验列表要等多久？ | 每班 1,000 条，10 并发读 120 次。要求零错误、P95 ≤ 300 ms、成功吞吐 ≥ 40 次/秒。实测零错误、115.09 ms、186.61 次/秒。[压测日志][gate-job] |
 
-## 3　审核记录：三个可复核的发现
+## 3　审核记录
 
-| 手段与对象 | 判据、首次结果与复验 |
-| --- | --- |
-| AI 自审队列采样，脚本构造空队列 | 采样成功且队列为空应显示 0。首版丢弃样本，显示“暂无”；修正缺失状态分组的处理后，实际 MySQL 积压 0 进入面板。[reports/review-02.md](reports/review-02.md) |
-| 脚本检查告警登录 | 非 ASCII 无效口令应返回 401/1101，首轮得到 503/1500。修正恒时比较的输入处理后，41 项相关回归通过。[reports/review-03.md](reports/review-03.md) |
-| 独立 AI 验收员冷启动冻结制品并核对真实 SQL | 更新讲义必须同时限定班级、讲义和修订。合成教师更新后修订从 1 变为 2，MySQL 语句摘要含全部三个条件。[reports/review-04.md](reports/review-04.md) |
+- **队列采样（AI 自审与脚本）。** 已采样的空队列应显示 0。首版丢弃空分组样本，误报“暂无”。修复后，隔离 MySQL 的实际积压 0 出现在面板上。[reports/review-02.md][review02]
+- **告警登录（脚本）。** 非 ASCII 无效口令应返回 401/1101，实得 503/1500。修正口令比较后，含该反例的 41 项回归通过。[reports/review-03.md][review03]
+- **列表延迟（同伴评审）。** ricemin0216 要求即使分页 SQL 只耗时 5 ms，列表 API 达到 350 ms 也必须拦截。小组补上这一用例，故意误选 SQL 时断言失败，改回后通过。原评审人于 12 月 7 日批准。[reports/review-05.md][review05] · [评审原文][decision] · [新增用例][budget-test]
 
-## 4　高风险三查：交卷、恢复与跨班访问
+## 4　并发、事务与权限
 
-| 风险 | 手段、判据和实测结果 |
-| --- | --- |
-| 并发交卷 | 在冻结版 `6503c13` 同时提交八名学生的答卷，检查双 worker 的任务和成绩。八次请求均获 202，库内恰有八份提交、八份结果；同人同键重发取得原任务。[reports/risk-concurrency.md](reports/risk-concurrency.md) |
-| 事务恢复 | 在真实 Kafka 与 MySQL 间重放已提交的事件，检查任务、发件和结果能否保持一致。两次投递只生效一批；正常路径发件一条、结果一条、孤儿任务零条。[reports/risk-transaction.md](reports/risk-transaction.md) |
-| 资源权限 | 用两班身份对照同一资料与关键词。跨班资料与不存在均返回 404/1300；A 班专属词在 A 班命中一条，在 B 班为零。[reports/risk-authz.md](reports/risk-authz.md) |
+以下为冻结版本 `6503c13` 的脚本实测，第 5 节给出主干的定向复跑命令。
 
-在已配置 Docker 和 uv 的仓库根目录复跑三项检查：
-
-```sh
-uv run --locked python scripts/check_pytest.py -q -s tests/integration/test_compose.py -k 'real_kafka or transactions_without_broker or security_precheck'
-```
+- **并发交卷。** 八名学生同时交卷，每人只应计分一次。遇到 503 最多重试两次，八人最终均获 202。两个线程各运行一个 worker，库中恰有八份提交、八份成绩。同人同键重发取回原任务。[reports/risk-concurrency.md][risk-concurrency]
+- **事务恢复。** 在真实 Kafka 和 MySQL 间重放出题事件，要求重复投递只生效一次。两个消费位置读到同一事件，库中仅有一道待审题和一条任务结果。[reports/risk-transaction.md][risk-transaction]
+- **资源权限。** 用两班账号读取讲义，核对资源隔离。跨班与不存在同为 404/1300。本班关键词能查到原文，另一班查同词结果为空、没有引文。[reports/risk-authz.md][risk-authz]
 
 ## 5　门禁与演示
 
-PR #42 刻意把存活探针的预期从 200 改成 201。实际返回 200，本地和 CI 的 `make check` 均退出 2，受保护的 main 显示合入被阻止。恢复断言后，两条流水线转绿，经评审合入。此后安全检查也列为 main 必需项。候选 `72c781f` 两道门禁通过，728 项单元/API、4 项启动、1 项教学压测及 19 项集成/浏览器回归通过。[本轮 CI](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47605823582) 腾讯云公网冻结版 `827a6ff` 曾通过 19 请求烟测，异步出题却在模型调用时中断。12 月 6 日在腾讯云隔离部署 CI 构建的 `72c781f` 镜像复验，教师请求获 202，任务从 pending 经 running 到 succeeded，真实模型生成一份候选题。[腾讯云复验](docs/releases/2026-12-06-tencent-lesson11-test.md)[reports/gate-red-green.md](reports/gate-red-green.md) · [reports/candidate-checklist.md](reports/candidate-checklist.md)
+PR #42 将存活探针的预期从 200 改为 201。实际返回 200，CI 的 `make check` 退出 2，受保护的主干阻止合并。恢复断言后检查转绿，PR 经评审合入。12 月 7 日的主干运行中，两道必需门禁均退出 0，729 项单元/API、4 项启动、1 项教学压测和 19 项集成/浏览器测试通过。[reports/gate-red-green.md][red-green] · [红轮][red] · [绿轮][green] · [本次主干 CI][main-ci]
 
-PR #93 合入后，主干记录的第 10 课任务为 14/14，项目最终验收任务为 21/21。小组已确认本轮实操及五类课程差异。此前单独验证的版本 `5977446` 的 102 组问答评测中，三种检索模式各有 24/24 题依据充分、10/10 题正确拒答；教学引导另测时，一道题的关键词首问仍缺依据。[真实模型评测](docs/eval/2026-12-03-retrieval-acceptance-v2.md) · [教学引导复测](docs/eval/2026-12-03-bounded-skills-v9.md) · [真实试用](reports/feedback.md)
+在测试服务器完整克隆仓库，按 [README.md][readme] 配好 Docker Compose、uv、Python 3.13、Node.js 22、OpenSpec 和 OpenSSL。在仓库根目录依次运行工程门禁、并发与事务用例、权限用例、安全门禁。权限用例会采集本次扫描所需的资产。
 
-**录屏（待小组完成，3 分钟内）**　开头介绍师生场景，依次展示第 4 节命令和 `make check` 的实际运行与退出结果，长等待快进。再用合成账号展示教师发布已审核测验、学生保存草稿并交卷、教师查看本班成绩。课堂五分钟按本报告六节讲解，门禁投屏展示 PR 红绿记录。[师生操作指南](docs/user-guide.md) · [reports/manual-acceptance.md](reports/manual-acceptance.md)
+```sh
+make check
+suite=tests/integration/test_compose.py
+uv run --locked python scripts/check_pytest.py -q "$suite" \
+  -k 'real_kafka or transactions_without_broker'
+assets="$(mktemp -d reports/lesson11.XXXXXX)/assets"
+CAMPUSCLAW_SECURITY_ASSETS="$assets" uv run --locked \
+  python scripts/check_pytest.py -q "$suite" -k security_precheck
+make check-security SECURITY_ASSETS="$assets"
+```
 
-**真人评审**　ricemin0216 要求 SQL 为 5 ms、列表 API 为 350 ms 时仍须拒绝。已补[回归用例](tests/unit/test_teaching_bench_gate.py)，待同伴复核批准；由负责人决定公网切换并签署。[原评审意见](https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767) 汇报当天上传与仓库一致的报告、录屏链接并完成五分钟讲解。
+核心操作从教师登录、审核题目并发布测验开始。学生登录后保存草稿并交卷，教师在本班学习看板核对提交人数和成绩。[docs/user-guide.md][guide]
 
-## 6　复盘：勾选任务后，为什么整轮门禁要重跑
+## 6　返工复盘
 
-安全修复任务 5.2 勾选完成后，场景表里的 PSC-B02 仍指向“待验证”。14:04 完整门禁在静态阶段退出 2。团队把场景绑定到实际四步实验用例，重新跑完门禁，14:15 才得到绿灯，其中 12 项集成测试用了 462.19 秒。下次在勾选任务前先核对场景映射，让这种错配在启动集成环境前暴露。我们选这次返工，是因为能查到起止时间和重跑代价；其他返工的总工时未完整记录，无法按耗时排出第一。[reports/security-rework.md](reports/security-rework.md)
+安全修复归档列出了代价最大的两次返工，我们选取有完整重跑时间的一次。勾选任务 5.2 后，场景 PSC-B02 仍指向“待验证”，14:04 静态门禁退出 2。把场景绑定到真实的四步实验用例后，整轮门禁到 14:15 才转绿，单是重跑 12 项集成测试就用了 462.19 秒。下次勾选任务前先运行场景映射检查，让这类错配在启动集成环境前暴露。[reports/security-fix-log.md][rework-index] · [reports/security-rework.md][rework]
+
+[repo]: https://github.com/WafoeX/CampusClaw-Team
+[revision]: https://github.com/WafoeX/CampusClaw-Team/commit/79a76967b44dae04d201be93d454a0131a6dcdce
+[records]: reports/README.md
+[audit]: docs/changes/2026-12-05-lesson-11-report.md
+[security-fix]: https://github.com/WafoeX/CampusClaw-Team/commit/a6866dc380ac4021bc1704fb029017645420992f
+[security-proof]: https://github.com/WafoeX/CampusClaw-Team/commit/61cff6573c47243b9e33e9c14db2015cbcfd9a4d
+[pr94]: https://github.com/WafoeX/CampusClaw-Team/pull/94
+[decision]: https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767
+[review01]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/review-01.md
+[manual]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/manual-acceptance.md
+[team]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/lesson-07/acceptance.md
+[guide]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/user-guide.md
+[rules]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/AGENTS.md
+[cases]: https://github.com/WafoeX/CampusClaw-Team/tree/79a76967b44dae04d201be93d454a0131a6dcdce/apitest/cases
+[scenarios]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/scenario-map.json
+[bench-script]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/bench/teaching_bench.py
+[bench]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/bench.md
+[make]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/Makefile
+[ci]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/.github/workflows/skeleton-check.yml
+[readme]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/README.md
+[gate-job]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47755541014/job/146417922521#step:7:1
+[security-job]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47755541014/job/146417922919#step:5:1
+[budget-test]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/unit/test_teaching_bench_gate.py#L19-L25
+[review02]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/review-02.md
+[review03]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/review-03.md
+[review05]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/review-05.md
+[risk-concurrency]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-concurrency.md
+[risk-transaction]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-transaction.md
+[risk-authz]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-authz.md
+[red-green]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/gate-red-green.md
+[red]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/44030607570
+[green]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/44030820957
+[main-ci]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47755541014
+[rework-index]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/security-fix-log.md
+[rework]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/security-rework.md

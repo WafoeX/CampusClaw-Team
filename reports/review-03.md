@@ -14,3 +14,12 @@
 | 结论 | 技术修复通过；独立复验由用户本人执行，最终验收负责人ricemin0216核对教学意图与课程口径。人工部分仍未执行。 |
 
 详见[完整变更记录](../docs/changes/2026-12-01-add-alert-console.md)。该记录与[队列问题](review-02.md)分别对应不同真实缺陷，不把重复运行次数当作多份独立人工评审。
+
+## 教师复核
+
+核对首轮日志，`test_AC_F02_credentials_cannot_cross_roles` 中的无效口令检查期望 HTTP 401、业务码 1101，实际返回 HTTP 503、业务码 1500，结果为 `1 failed in 0.09s`。原日志的 SHA-256 为 `8d0c69a48628973c296259c9ea816da67a14be5179fef03525dd9f52ca56e1ff`。在仓库根目录可复跑修复后的[断言](../tests/unit/test_alert_console.py)。
+
+```sh
+uv run --locked python scripts/check_pytest.py -q --disable-socket \
+  tests/unit/test_alert_console.py::test_AC_F02_credentials_cannot_cross_roles
+```

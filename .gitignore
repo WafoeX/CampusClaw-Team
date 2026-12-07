@@ -5,6 +5,16 @@
 !.env.*.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.ppk
+.ssh/
+id_rsa
+id_dsa
+id_ecdsa
+id_ecdsa_sk
+id_ed25519
+id_ed25519_sk
 
 # Python 环境与缓存
 .venv/
@@ -39,6 +49,7 @@ htmlcov/
 
 # 生成制品与原始运行报告；脱敏结论进入 docs/changes
 /reports/*
+!/reports/README.md
 !/reports/security-precheck.md
 !/reports/security-baseline.md
 !/reports/security-fix-log.md
@@ -59,6 +70,7 @@ htmlcov/
 !/reports/review-02.md
 !/reports/review-03.md
 !/reports/review-04.md
+!/reports/review-05.md
 /dist/
 /build/
 *.log

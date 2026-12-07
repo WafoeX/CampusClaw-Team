@@ -6,6 +6,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+HISTORY_LOG_OPTIONS = "--log-opts=--all --full-history -m"
+
 
 def scan(image, folder, mode, *options):
     subprocess.run(
@@ -32,15 +34,15 @@ def scan(image, folder, mode, *options):
     )
 
 
-def scan_history(image, root, scratch):
+def prepare_history_mirror(root, scratch):
     def git(folder, *args):
         return subprocess.check_output(
-            ["git", "-C", str(folder), *args], text=True
+            ["git", "-C", str(folder), *args], text=True, timeout=90
         ).strip()
 
     if git(root, "rev-parse", "--is-shallow-repository") != "false":
-        raise SystemExit("凭据历史扫描需要完整 Git 历史。")
-    expected = git(root, "rev-list", "--all", "--count")
+        raise ValueError("凭据历史扫描需要完整 Git 历史。")
+    expected = set(git(root, "rev-list", "--all").splitlines())
     common = Path(git(root, "rev-parse", "--git-common-dir"))
     if not common.is_absolute():
         common = (root / common).resolve()
@@ -56,6 +58,7 @@ def scan_history(image, root, scratch):
             str(mirror),
         ],
         check=True,
+        timeout=90,
     )
     worktree_heads = [
         line.removeprefix("HEAD ")
@@ -75,10 +78,15 @@ def scan_history(image, root, scratch):
                 f"{head}:refs/campusclaw-worktrees/{index}",
             ],
             check=True,
+            timeout=90,
         )
-    if expected == "0" or git(mirror, "rev-list", "--all", "--count") != expected:
-        raise SystemExit("凭据历史扫描副本未包含全部可达提交。")
-    scan(image, mirror, "git", "--log-opts=--all")
+    if not expected or set(git(mirror, "rev-list", "--all").splitlines()) != expected:
+        raise ValueError("凭据历史扫描副本未包含全部可达提交。")
+    return mirror
+
+
+def scan_history(image, root, scratch):
+    scan(image, prepare_history_mirror(root, scratch), "git", HISTORY_LOG_OPTIONS)
 
 
 def main():
@@ -90,7 +98,10 @@ def main():
     )
     with tempfile.TemporaryDirectory(prefix="campusclaw-secrets-") as directory:
         scratch = Path(directory)
-        scan_history(image, root, scratch)
+        try:
+            scan_history(image, root, scratch)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
         target = scratch / "working-files"
         target.mkdir()
         for entry in entries.split(b"\0"):

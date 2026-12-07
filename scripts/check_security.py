@@ -11,6 +11,11 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+if __package__:
+    from .check_secrets import HISTORY_LOG_OPTIONS, prepare_history_mirror
+else:
+    from check_secrets import HISTORY_LOG_OPTIONS, prepare_history_mirror
+
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_NAMES = ("app.tar", "mcp-server.tar")
 FILES = {
@@ -59,7 +64,7 @@ def public_result(name, code, **counts):
 
 def gitleaks(image, name, source, output, *, history=False):
     mode = "git" if history else "dir"
-    options = ["--log-opts=--all"] if history else []
+    options = [HISTORY_LOG_OPTIONS] if history else []
     mounts = mount(source, "/asset") + mount(output.parent, "/out", readonly=False)
     code, rows = docker_json(
         image,
@@ -184,15 +189,7 @@ def run_checks(args, scratch):
         candidate = False
 
     def history():
-        if git("rev-parse", "--is-shallow-repository").strip() != b"false":
-            return public_result("history", 2)
-        bare = scratch / "history.git"
-        # 复制本地可达引用，避免容器读取用户私有环境或链接工作树的指针。
-        subprocess.run(
-            ["git", "clone", "--mirror", "--no-local", "--quiet", str(ROOT), str(bare)],
-            check=True,
-            timeout=90,
-        )
+        bare = prepare_history_mirror(ROOT, scratch)
         return gitleaks(args.gitleaks, "history", bare, output, history=True)
 
     def worktree():

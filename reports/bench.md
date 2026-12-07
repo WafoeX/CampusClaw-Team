@@ -85,3 +85,13 @@ CAMPUSCLAW_BENCH_LEVELS=1,4,10 CAMPUSCLAW_BENCH_SAMPLES=12 CAMPUSCLAW_BENCH_QUIZ
 | 10 | 115.09 | 186.61 | 0 |
 
 12 月 7 日复核发现，旧门禁只从结果中取十并发那一行。其余档位缺失、MySQL 改为全表扫描时，快于 300 ms 的测量仍可能通过。新门禁核验三档各有一组 120 次真实列表调用、都为零错误，并检查同轮分页 SQL 的 EXPLAIN。只有使用索引点查或范围查且无需额外排序才能通过。十并发仍按完整列表 API 的时延和成功吞吐给出结论。复跑入口为 `make check-bench`。[修复前后的测试结果](../docs/changes/2026-12-06-lesson11-quality-gates.md#12-月-7-日按评分原文复查门禁)
+
+### 候选 47d620e 的服务器复验
+
+GitHub Ubuntu 使用两班各 1,000 条合成测验，在默认 `make check` 中运行教学压测，285.86 秒通过。MySQL 对教师列表的分页 SQL 返回访问方式 `ref`，选中 `ix_quizzes_class_created_id`，无需额外排序。下表测量完整列表 API，每档均达 120 个样本。[固定提交](https://github.com/WafoeX/CampusClaw-Team/commit/47d620e5596f366fb21291ef5540f74333d08dad) · [逐项压测输出](https://github.com/WafoeX/CampusClaw-Team/actions/runs/47795211120/job/146547139782#step:7:1)
+
+| 并发 | 样本 | P95（毫秒） | 成功吞吐（次/秒） | 错误数 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 120 | 3.45 | 308.99 | 0 |
+| 4 | 120 | 17.15 | 310.26 | 0 |
+| 10 | 120 | 102.45 | 235.84 | 0 |

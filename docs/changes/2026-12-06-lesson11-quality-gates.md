@@ -46,3 +46,5 @@ ricemin0216 请求验证同一并发档中 SQL P95 为 5 ms、测验列表 API P
 | 两道凭据扫描入口 | 在临时 Git 仓库放两行无敏感信息的标记。一行只存在于合并时加入的文件，一行只存在于另一个工作树的游离提交。两入口均漏掉前者，独立安全门禁还漏掉后者。 | 两入口都核对源仓库和扫描副本的可达提交集合，并扫描合并提交与各父提交间的差异。浅克隆须报错。 |
 
 定向复跑命令为 `uv run --locked python scripts/check_pytest.py -q --disable-socket tests/unit/test_teaching_bench_gate.py tests/unit/test_security_gate.py`。先在旧实现上跑出 10 个失败、7 个通过，退出 1。修正两道门禁并补入浅克隆用例后为 18 个通过，退出 0。首次静态检查发现测试导入未排序，修正后 `make check-static` 通过，严格规约校验 33 项通过。`make check-coverage` 断网单元与 API 共 740 项通过。授权、切片、限流三个模块的语句覆盖率分别为 100%、98.0198%、100%。[压测反例](../../tests/unit/test_teaching_bench_gate.py) · [历史完整性反例](../../tests/unit/test_security_gate.py)
+
+另用真实 Gitleaks 8.30.1 在临时 Git 仓库运行阳性对照。专用于夹具的规则只识别两行无效标记。用正式门禁的历史副本和 Git 参数扫描，结果同时包含仅在合并时新增的文件和另一个工作树的游离提交文件，扫描器按预期退出 1。正式候选另用默认规则扫描，历史及跟踪文件均为零命中。

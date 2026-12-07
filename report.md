@@ -69,8 +69,8 @@ make check-security SECURITY_ASSETS="$assets"
 
 [repo]: https://github.com/WafoeX/CampusClaw-Team
 [revision]: https://github.com/WafoeX/CampusClaw-Team/commit/79a76967b44dae04d201be93d454a0131a6dcdce
-[records]: reports/README.md#项目成果与成员分工
-[audit]: docs/changes/2026-12-05-lesson-11-report.md
+[records]: https://github.com/WafoeX/CampusClaw-Team/blob/e23a2361753abdcf8591aa424f966ce51aacc7ec/reports/README.md#项目成果与成员分工
+[audit]: https://github.com/WafoeX/CampusClaw-Team/blob/e23a2361753abdcf8591aa424f966ce51aacc7ec/docs/changes/2026-12-05-lesson-11-report.md
 [ask-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/23
 [mcp-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/26
 [quiz-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/25

@@ -49,9 +49,15 @@ def test_L10_N06_teaching_benchmark(stack):
 def check_query_budget(summary):
     assert summary["levels"] == [1, 4, 10] and summary["quizzes_per_class"] == 1000
     assert summary["samples"] == 12
-    (query,) = [
-        row for level, name, row in summary["rows"] if level == 10 and name == "query"
-    ]
-    assert query["samples"] == 120 and query["errors"] == 0, query
-    assert 0 < query["p95_ms"] <= 300, query
-    assert query["throughput"] >= 40, query
+    plan = summary["explain"]
+    assert plan["access_type"] in {"const", "eq_ref", "ref", "range"}, plan
+    assert plan["key"], plan
+    assert plan["filesort"] is False, plan
+
+    queries = [(level, row) for level, name, row in summary["rows"] if name == "query"]
+    assert sorted(level for level, _ in queries) == summary["levels"]
+    for level, query in queries:
+        assert query["samples"] == 120 and query["errors"] == 0, (level, query)
+        if level == 10:
+            assert 0 < query["p95_ms"] <= 300, query
+            assert query["throughput"] >= 40, query

@@ -83,3 +83,5 @@ CAMPUSCLAW_BENCH_LEVELS=1,4,10 CAMPUSCLAW_BENCH_SAMPLES=12 CAMPUSCLAW_BENCH_QUIZ
 | 1 | 3.42 | 321.59 | 0 |
 | 4 | 15.83 | 343.45 | 0 |
 | 10 | 115.09 | 186.61 | 0 |
+
+12 月 7 日复核发现，旧门禁只从结果中取十并发那一行。其余档位缺失、MySQL 改为全表扫描时，快于 300 ms 的测量仍可能通过。新门禁核验三档各有一组 120 次真实列表调用、都为零错误，并检查同轮分页 SQL 的 EXPLAIN。只有使用索引点查或范围查且无需额外排序才能通过。十并发仍按完整列表 API 的时延和成功吞吐给出结论。复跑入口为 `make check-bench`。[修复前后的测试结果](../docs/changes/2026-12-06-lesson11-quality-gates.md#12-月-7-日按评分原文复查门禁)

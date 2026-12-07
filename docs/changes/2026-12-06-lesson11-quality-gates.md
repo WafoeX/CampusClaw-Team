@@ -34,3 +34,15 @@ ricemin0216 请求验证同一并发档中 SQL P95 为 5 ms、测验列表 API P
 使用 project-add-tests 和 project-review 核对并运行 `uv run --locked python scripts/check_pytest.py -q --disable-socket tests/unit/test_teaching_bench_gate.py`，6 项通过。在一次性克隆中仅将被测函数的指标选择从 query 临时替换为 query_sql，单独运行新增用例，因错误实现放行而出现 DID NOT RAISE，退出 1。正式分支沿用原判定函数。该意见的 GitHub 状态为请求修改，批准由同伴本人提交。
 
 12 月 7 日 13:20（北京时间），ricemin0216 批准了补测。PR #94 已合入 `79a7696`，主干工程与安全作业均通过。老师可从[同伴评审记录](../../reports/review-05.md)打开原评审、补测代码和合入后的实测结果。
+
+## 12 月 7 日按评分原文复查门禁
+
+使用 `project-add-tests` 和 `project-review` 对照 QG-F04、L10-N06、PSC-N02、PSC-F09、SEC-05 及测试、安全、运维、数据和评审规范，检查两道门禁实际读取的数据。老师要求慢查询检测能发现全表扫描，安全检查覆盖候选的完整历史。[课程要求](https://devops.hello1023.com/课件/第11课-课件-展示与复盘/index.html) · [压测判定](../../tests/bench/test_teaching_bench.py) · [安全门禁](../../scripts/check_security.py)
+
+| 对象 | 补测办法和实际发现 | 修正后的通过条件 |
+| --- | --- | --- |
+| 测验列表分页 | 给出耗时达标但全表扫描、全索引扫描、缺索引或额外排序的结果，旧门禁四次放行。 | 读取 MySQL EXPLAIN 的访问类型，要求索引点查或范围查，命中索引且无需额外排序。 |
+| 并发 1、4、10 的列表 API | 让第一档缺失、重复、少一个样本或含一次错误，旧门禁四次放行。 | 三档各恰有一组 120 次列表 API 测量，错误为零。十并发另验 P95 和成功吞吐。 |
+| 两道凭据扫描入口 | 在临时 Git 仓库放两行无敏感信息的标记。一行只存在于合并时加入的文件，一行只存在于另一个工作树的游离提交。两入口均漏掉前者，独立安全门禁还漏掉后者。 | 两入口都核对源仓库和扫描副本的可达提交集合，并扫描合并提交与各父提交间的差异。浅克隆须报错。 |
+
+定向复跑命令为 `uv run --locked python scripts/check_pytest.py -q --disable-socket tests/unit/test_teaching_bench_gate.py tests/unit/test_security_gate.py`。先在旧实现上跑出 10 个失败、7 个通过，退出 1。修正两道门禁并补入浅克隆用例后为 18 个通过，退出 0。首次静态检查发现测试导入未排序，修正后 `make check-static` 通过，严格规约校验 33 项通过。`make check-coverage` 断网单元与 API 共 740 项通过。授权、切片、限流三个模块的语句覆盖率分别为 100%、98.0198%、100%。[压测反例](../../tests/unit/test_teaching_bench_gate.py) · [历史完整性反例](../../tests/unit/test_security_gate.py)

@@ -487,6 +487,7 @@ def main():
                 "quizzes_per_class": quiz_count,
                 "workers": 1,
                 "explain": {
+                    "access_type": table["access_type"],
                     "key": table.get("key"),
                     "filesort": order.get("using_filesort", False),
                     "examined_estimate": table["rows_examined_per_scan"],

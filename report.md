@@ -1,24 +1,24 @@
 # CampusClaw 班级智能助学系统｜第 11 课项目报告
 
-**Freebird 小组** · 2026-12-07 · [github.com/WafoeX/CampusClaw-Team][repo] · [工程基线 79a7696][revision] · [证据索引][records] · [详细核查报告][audit]
+**Freebird 小组** · 2026-12-07 · [github.com/WafoeX/CampusClaw-Team][repo] · [工程基线 79a7696][revision] · [成果与分工明细][records] · [详细核查报告][audit]
 
 | 演示录屏下载地址（百度网盘或北大网盘） | 提取码（如需） |
 | --- | --- |
 |  |  |
 
-**成员分工**
+**小组完成的工作与分工**
 
-- WafoeX 加固接口并验证工程与安全门禁。[实现 a6866dc][security-fix] · [验证 61cff65][security-proof]
-- ricemin0216 在个人电脑复验冻结版，审阅列表性能门槛。[reports/review-01.md][review01] · [PR #94][pr94]
-- lezhonglezhong 审阅项目最终验收 1.3，并在 Windows 11 的 Chrome 上完成骨架启动与测试。[reports/manual-acceptance.md][manual] · [docs/lesson-07/acceptance.md][team]
+- **WafoeX｜讲义问答与工具接入。** 把讲义索引、班内检索和原文引用接到师生页面，让助手能调用教师批准的 MCP 工具。加固接口，并将公共函数覆盖率和测验列表压测设为合入条件。[问答 #23][ask-pr] · [工具 #26][mcp-pr] · [门禁 #94][pr94]
+- **ricemin0216｜出题、测验与性能验证。** 实现题目审核、测验发布、草稿和自动评分，再接入后台 AI 出题与教师学习看板。为测验列表建立压测基线、增加分页索引，并在个人电脑复验跨班隔离和工具调用。[题库 #25][quiz-pr] · [出题与看板 #27][jobs-pr] · [压测 #45][bench-pr]
+- **lezhonglezhong｜交卷、改分与错题讲解。** 把交卷改为可恢复的后台任务，重试只计一次。教师改分后仍能查到原分和修改历史，学生可在答案开放后发起错题讲解。用 Windows 11 的 Chrome 验证骨架，并审阅冻结版的权限和事务验收。[交卷 #78][submit-pr] · [改分 #76][score-pr] · [错题 #77][mistake-pr]
 
 ## 1　项目给谁解决什么问题
 
-CampusClaw 让学生答疑时能从引用回到本班讲义原文，也让教师发布测验后直接看到谁已交卷、成绩如何，省去逐份汇总的工作。[docs/user-guide.md][guide]
+CampusClaw 让学生提问时能点回本班讲义核对依据、交卷后能按错题复习，也让教师从同一份讲义备题、发布测验并查看提交率和成绩，省去逐份汇总的工作。[师生使用指南][guide]
 
 ## 2　AI 写了什么，怎样核查
 
-代码与 OpenSpec 规约由 AI 生成。AI 还编写了七类规则（[AGENTS.md][rules]）、接口反例与场景索引（[apitest/cases/][cases]、[tests/scenario-map.json][scenarios]）、压测脚本与分析（[tests/bench/teaching_bench.py][bench-script]、[reports/bench.md][bench]）、门禁编排（[Makefile][make]、[.github/workflows/skeleton-check.yml][ci]）、启动与师生手册（[README.md][readme]、[docs/user-guide.md][guide]），以及下文的评审、三查与返工记录。Codex 按规则自审，pytest 在隔离 Compose 环境复验，GitHub Actions 执行门禁。
+代码和 OpenSpec 规约由 AI 生成。AI 还编写了七类规则、接口反例与场景表、压测与分析、门禁编排、师生手册，以及下文的评审、三查和返工记录。Codex 按规则自审，pytest 复验，GitHub Actions 执行门禁。[AGENTS.md][rules] · [apitest/cases/][cases] · [tests/scenario-map.json][scenarios] · [tests/bench/teaching_bench.py][bench-script] · [reports/bench.md][bench] · [Makefile][make] · [.github/workflows/skeleton-check.yml][ci] · [docs/user-guide.md][guide]
 
 | 核查问题 | 检查手段、判据或实测 |
 | --- | --- |
@@ -48,7 +48,7 @@ CampusClaw 让学生答疑时能从引用回到本班讲义原文，也让教师
 
 PR #42 将存活探针的预期从 200 改为 201。实际返回 200，CI 的 `make check` 退出 2，受保护的主干阻止合并。恢复断言后检查转绿，PR 经评审合入。12 月 7 日的主干运行中，两道必需门禁均退出 0，729 项单元/API、4 项启动、1 项教学压测和 19 项集成/浏览器测试通过。[reports/gate-red-green.md][red-green] · [红轮][red] · [绿轮][green] · [本次主干 CI][main-ci]
 
-在测试服务器完整克隆仓库，按 [README.md][readme] 配好 Docker Compose、uv、Python 3.13、Node.js 22、OpenSpec 和 OpenSSL。在仓库根目录依次运行工程门禁、并发与事务用例、权限用例、安全门禁。权限用例会采集本次扫描所需的资产。
+按仓库说明配好测试服务器。在仓库根目录依次验证工程、并发与事务、权限和安全门禁。权限用例会采集本轮扫描的资产。[环境与启动说明][readme]
 
 ```sh
 make check
@@ -61,7 +61,7 @@ CAMPUSCLAW_SECURITY_ASSETS="$assets" uv run --locked \
 make check-security SECURITY_ASSETS="$assets"
 ```
 
-核心操作从教师登录、审核题目并发布测验开始。学生登录后保存草稿并交卷，教师在本班学习看板核对提交人数和成绩。[docs/user-guide.md][guide]
+小组实操走通了教师上传讲义、同班学生问答、外班不可见，以及教师手工建题、学生交卷。腾讯云隔离测试另用真实模型从讲义生成了一道待审题。[师生实操][manual] · [真实模型复验][tencent]
 
 ## 6　返工复盘
 
@@ -69,15 +69,20 @@ make check-security SECURITY_ASSETS="$assets"
 
 [repo]: https://github.com/WafoeX/CampusClaw-Team
 [revision]: https://github.com/WafoeX/CampusClaw-Team/commit/79a76967b44dae04d201be93d454a0131a6dcdce
-[records]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/README.md
-[audit]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/docs/changes/2026-12-05-lesson-11-report.md
-[security-fix]: https://github.com/WafoeX/CampusClaw-Team/commit/a6866dc380ac4021bc1704fb029017645420992f
-[security-proof]: https://github.com/WafoeX/CampusClaw-Team/commit/61cff6573c47243b9e33e9c14db2015cbcfd9a4d
+[records]: reports/README.md#项目成果与成员分工
+[audit]: docs/changes/2026-12-05-lesson-11-report.md
+[ask-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/23
+[mcp-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/26
+[quiz-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/25
+[jobs-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/27
+[bench-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/45
+[submit-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/78
+[score-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/76
+[mistake-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/77
 [pr94]: https://github.com/WafoeX/CampusClaw-Team/pull/94
 [decision]: https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767
-[review01]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/review-01.md
-[manual]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/manual-acceptance.md
-[team]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/lesson-07/acceptance.md
+[manual]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/manual-acceptance.md#wafoex-在-827a6ff-的师生实操
+[tencent]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/releases/2026-12-06-tencent-lesson11-test.md
 [guide]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/user-guide.md
 [rules]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/AGENTS.md
 [cases]: https://github.com/WafoeX/CampusClaw-Team/tree/79a76967b44dae04d201be93d454a0131a6dcdce/apitest/cases

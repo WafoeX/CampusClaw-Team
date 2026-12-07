@@ -69,8 +69,8 @@ make check-security SECURITY_ASSETS="$assets"
 
 [repo]: https://github.com/WafoeX/CampusClaw-Team
 [revision]: https://github.com/WafoeX/CampusClaw-Team/commit/79a76967b44dae04d201be93d454a0131a6dcdce
-[records]: reports/README.md
-[audit]: docs/changes/2026-12-05-lesson-11-report.md
+[records]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/README.md
+[audit]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/docs/changes/2026-12-05-lesson-11-report.md
 [security-fix]: https://github.com/WafoeX/CampusClaw-Team/commit/a6866dc380ac4021bc1704fb029017645420992f
 [security-proof]: https://github.com/WafoeX/CampusClaw-Team/commit/61cff6573c47243b9e33e9c14db2015cbcfd9a4d
 [pr94]: https://github.com/WafoeX/CampusClaw-Team/pull/94
@@ -83,16 +83,16 @@ make check-security SECURITY_ASSETS="$assets"
 [cases]: https://github.com/WafoeX/CampusClaw-Team/tree/79a76967b44dae04d201be93d454a0131a6dcdce/apitest/cases
 [scenarios]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/scenario-map.json
 [bench-script]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/bench/teaching_bench.py
-[bench]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/bench.md
+[bench]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/bench.md
 [make]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/Makefile
 [ci]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/.github/workflows/skeleton-check.yml
 [readme]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/README.md
 [gate-job]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47755541014/job/146417922521#step:7:1
 [security-job]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47755541014/job/146417922919#step:5:1
 [budget-test]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/unit/test_teaching_bench_gate.py#L19-L25
-[review02]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/review-02.md
-[review03]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/review-03.md
-[review05]: https://github.com/WafoeX/CampusClaw-Team/blob/47912e09f47b834d18c4cfae17494e954dd5c77d/reports/review-05.md
+[review02]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/review-02.md
+[review03]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/review-03.md
+[review05]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/review-05.md
 [risk-concurrency]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-concurrency.md
 [risk-transaction]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-transaction.md
 [risk-authz]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-authz.md

@@ -66,8 +66,8 @@ make check-security SECURITY_ASSETS="$assets"
 
 [repo]: https://github.com/WafoeX/CampusClaw-Team
 [revision]: https://github.com/WafoeX/CampusClaw-Team/commit/47d620e5596f366fb21291ef5540f74333d08dad
-[records]: reports/README.md#项目成果与成员分工
-[audit]: docs/changes/2026-12-05-lesson-11-report.md#补测后的逐项复核
+[records]: https://github.com/WafoeX/CampusClaw-Team/blob/c16283a6fef090d13ce89e8079ed0c85c4d4d4c9/reports/README.md#项目成果与成员分工
+[audit]: https://github.com/WafoeX/CampusClaw-Team/blob/c16283a6fef090d13ce89e8079ed0c85c4d4d4c9/docs/changes/2026-12-05-lesson-11-report.md#补测后的逐项复核
 [ask-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/23
 [mcp-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/26
 [quiz-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/25
@@ -85,7 +85,7 @@ make check-security SECURITY_ASSETS="$assets"
 [cases]: https://github.com/WafoeX/CampusClaw-Team/tree/79a76967b44dae04d201be93d454a0131a6dcdce/apitest/cases
 [scenarios]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/scenario-map.json
 [bench-script]: https://github.com/WafoeX/CampusClaw-Team/blob/47d620e5596f366fb21291ef5540f74333d08dad/tests/bench/teaching_bench.py
-[bench]: reports/bench.md
+[bench]: https://github.com/WafoeX/CampusClaw-Team/blob/c16283a6fef090d13ce89e8079ed0c85c4d4d4c9/reports/bench.md#候选-47d620e-的服务器复验
 [make]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/Makefile
 [ci]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/.github/workflows/skeleton-check.yml
 [readme]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/README.md

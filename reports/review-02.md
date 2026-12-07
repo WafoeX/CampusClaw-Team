@@ -14,3 +14,12 @@
 | 结论 | 自动化技术问题已修复；人工意图确认、独立复验与代码合并评审未执行。 |
 
 没有更改告警阈值、数据库业务数据或已有门禁。详见[变更证据](../docs/changes/2026-12-01-add-alert-console.md)和[连续演练](delivery-runtime.md#2026-12-01-连续告警与候选复验)。
+
+## 教师复核
+
+核对首轮日志，`test_AC_B01_empty_backlog_is_measured_zero` 读取本应包含积压数的采样结果时得到 `None`，取值触发 `TypeError`。同轮结果为 `1 failed, 1 passed in 0.03s`。原日志的 SHA-256 为 `d52f4e3461b5c757fb0164f706f130e1500da2e18bf90eb1728c857c704bef17`。在仓库根目录可复跑修复后的[断言](../tests/unit/test_alert_console_drill.py)。
+
+```sh
+uv run --locked python scripts/check_pytest.py -q --disable-socket \
+  tests/unit/test_alert_console_drill.py::test_AC_B01_empty_backlog_is_measured_zero
+```

@@ -32,3 +32,5 @@ PR #94 承载同伴评审；覆盖率和吞吐判据是本次采用的技术下�
 ricemin0216 请求验证同一并发档中 SQL P95 为 5 ms、测验列表 API P95 为 350 ms 的结果必须被拒绝。新增 `test_fast_sql_cannot_mask_slow_list_api`，列出两行各 120 个样本的结果，错误数均为零、吞吐均达标，断言现有预算检查拒绝该轮。[评审原文](https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767) · [用例入口](../../tests/unit/test_teaching_bench_gate.py)
 
 使用 project-add-tests 和 project-review 核对并运行 `uv run --locked python scripts/check_pytest.py -q --disable-socket tests/unit/test_teaching_bench_gate.py`，6 项通过。在一次性克隆中仅将被测函数的指标选择从 query 临时替换为 query_sql，单独运行新增用例，因错误实现放行而出现 DID NOT RAISE，退出 1。正式分支沿用原判定函数。该意见的 GitHub 状态为请求修改，批准由同伴本人提交。
+
+12 月 7 日 13:20（北京时间），ricemin0216 批准了补测。PR #94 已合入 `79a7696`，主干工程与安全作业均通过。老师可从[同伴评审记录](../../reports/review-05.md)打开原评审、补测代码和合入后的实测结果。

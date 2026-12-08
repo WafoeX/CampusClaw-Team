@@ -1,54 +1,65 @@
-# CampusClaw 班级智能助学系统｜第 11 课项目报告
+# 项目报告 · CampusClaw · Freebird 小组
 
-**Freebird 小组** · 2026-12-07 · [github.com/WafoeX/CampusClaw-Team][repo] · [候选 47d620e][revision] · [成果与分工][records] · [详细核查报告][audit]
+- **项目**　CampusClaw 班级智能助学系统
+- **成员与分工**
+  - **王智立（讲义问答与工具接入）**　用本班师生和外班学生账号核对讲义引用、跨班隔离和获批工具的调用结果。[问答 #23][ask-pr]、[工具 #26][mcp-pr]
+  - **闵耀春（出题、测验与首版评分）**　负责题库审核、测验发布与成绩看板，在评审时确认以教师打开测验列表的完整接口耗时判定性能。[题库 #25][quiz-pr]、[看板 #27][jobs-pr]、[评审 #94][decision]
+  - **钟乐（交卷恢复、改分与错题讲解）**　负责交卷任务持久化及改分留痕，审阅冻结版本的权限和事务验收记录。[交卷 #78][submit-pr]、[改分 #76][score-pr]、[错题 #77][mistake-pr]
+- **仓库地址**　[github.com/WafoeX/CampusClaw-Team][repo]
+- **演示视频下载地址**　<https://disk.pku.edu.cn/link/AA5EBBC9FEA5F64632BD40F0A546E6E8EE>\
+  北大网盘文件夹 **Freebird**　　提取码 **N4AA**　　有效期至 **2027-01-07 10:32**
+- **使用的 Harness**　Codex　　**支撑记录目录**　[`reports/`][records-dir]　　**报告日期**　2026-12-07
 
-| 演示录屏下载地址（百度网盘或北大网盘） | 提取码（如需） |
-| --- | --- |
-|  |  |
+## 1　一句话介绍
 
-**小组完成的工作与分工**
+在 CampusClaw 中，学生可围绕[本班讲义][guide]向 AI 提问、点开引用核对原文，并在答案开放后追问错题解法，教师则可用同一份讲义生成候选题，审核后发布测验，再根据逐题正确率确定讲评重点。
 
-- **WafoeX｜讲义问答与工具接入。** 把讲义索引、班内检索和原文引用接到师生页面，让助手能调用教师批准的 MCP 工具。加固接口，并将公共函数覆盖率和测验列表压测设为合入条件。[问答 #23][ask-pr] · [工具 #26][mcp-pr] · [门禁 #94][pr94]
-- **ricemin0216｜出题、测验与性能验证。** 实现题目审核、测验发布、草稿和自动评分，再接入后台 AI 出题与教师学习看板。为测验列表建立压测基线、增加分页索引，并在个人电脑复验跨班隔离和工具调用。[题库 #25][quiz-pr] · [出题与看板 #27][jobs-pr] · [压测 #45][bench-pr]
-- **lezhonglezhong｜交卷、改分与错题讲解。** 把交卷改为可恢复的后台任务，重试只计一次。教师改分后仍能查到原分和修改历史，学生可在答案开放后发起错题讲解。用 Windows 11 的 Chrome 验证骨架，并审阅冻结版的权限和事务验收。[交卷 #78][submit-pr] · [改分 #76][score-pr] · [错题 #77][mistake-pr]
+## 2　AI 写了什么
 
-## 1　项目给谁解决什么问题
+全部代码、规约与文档均由 AI 生成，组员负责审查和验收。Codex 按 [`AGENTS.md`][rules] 中的“Harness 七类核查”逐项自审，脚本验证结果，有歧义的业务要求经人工确认后补充相应的回归用例。
 
-CampusClaw 让学生提问时能点回本班讲义核对依据、交卷后能按错题复习，也让教师从同一份讲义备题、发布测验并查看提交率和成绩，省去逐份汇总的工作。[师生使用指南][guide]
+- **规则与操作说明**　[`docs/standards/`][standards] 规定变更完成条件，[`.agents/skills/project-review/SKILL.md`][review-skill] 规定如何记录评审证据。
+- **测试用例**　[`apitest/cases/`][cases] 包含参数与权限反例，[`tests/scenario-map.json`][scenarios] 将规约场景对应到测试断言。
+- **评审与风险记录**　AI 起草第 3 节的四份审核记录和第 4 节的三份风险记录，逐份写明检查手段、判据及结果。
+- **压测与门禁**　[`tests/bench/teaching_bench.py`][bench-script] 测量分页 SQL 和列表接口耗时，数据见 [`reports/bench.md`][bench]。[`Makefile`][make] 编排检查，[`.github/workflows/skeleton-check.yml`][ci] 在合并前执行。
+- **使用文档**　[`README.md`][readme] 说明环境配置和启动步骤，[`docs/user-guide.md`][guide] 说明师生如何问答、交卷和查看反馈。
 
-## 2　AI 写了什么，怎样核查
-
-代码与 OpenSpec 规约由 AI 生成。Codex 按 [AGENTS.md][rules] 的七类规则自审。AI 编写接口反例 [apitest/cases/][cases]、场景映射 [tests/scenario-map.json][scenarios]、压测 [tests/bench/teaching_bench.py][bench-script] 及分析 [reports/bench.md][bench]，用 [Makefile][make] 和 [.github/workflows/skeleton-check.yml][ci] 将 pytest 接入合并门禁，并编写师生手册 [docs/user-guide.md][guide] 和下文的核查记录。
-
-| 核查问题 | 检查手段、判据或实测 |
-| --- | --- |
-| 接口入口 · 请求被拒时返回什么？ | 接口用例断言非法参数 400、未登录 401、跨班与不存在同形 404。 |
-| 业务逻辑 · 重交会重复计分吗？ | 对照规约并发重发同一请求，核对任务标识与成绩行数。 |
-| 数据库 · 分页、回滚正常吗？ | EXPLAIN 验分页索引、无额外排序。故障测试验评分回滚、看板无均分。[事务记录][risk-transaction] |
-| 公共函数 · 空白、超长如何处理？ | 单测断言切片拒绝两者。覆盖率每模块须达 90%，授权、切片、限流实测 100%、98.02%、100%。 |
-| 错误处理 · 出题写入失败呢？ | 模拟发件记录写失败，核验返回 503/1500，任务与审计均无新增。 |
-| 安全 · 凭据或跨班数据会泄露吗？ | 注入防护与跨班拒绝通过[隔离回归][gate-job]。历史、工作区、页面、日志及两镜像的凭据命中 0，锁定依赖 High/Critical 均为 0。[安全作业][security-job] |
-| 性能 · 十人并发读测验列表要等多久？ | 每班 1,000 条，10 并发读 120 次。要求零错误、P95 ≤ 300 ms、成功吞吐 ≥ 40 次/秒。实测零错误、102.45 ms、235.84 次/秒。[压测日志][gate-job] |
+| 类 | 核查问题 | 检查手段 |
+| --- | --- | --- |
+| 接口入口 | 请求被拒时，状态码对吗？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 核对路由与参数。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 断言非法参数返回 400、未登录返回 401、跨班读取返回 404。 |
+| 业务逻辑 | 重复交卷会多算一次吗？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 对照交卷状态。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 重发请求，核对任务编号与成绩条数。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>人工确认</b></kbd> 明确有歧义的计分规则及其验收判据。 |
+| 数据库 | 评分写入失败会留下部分数据吗？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 检查事务边界。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 注入 MySQL 写入故障，断言正式提交为 0、看板均分为空。 |
+| 公共函数 | 空白和超长输入如何处理？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 核对输入约定。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 测试空白与超长输入，授权、切片、限流三模块覆盖率各须 ≥ 90%。 |
+| 错误处理 | 出题任务写入失败时如何响应？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 核对错误码。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 模拟发件记录写入失败，断言返回 503/1500，任务与审计均无新增。 |
+| 安全 | 班级资料或凭据会泄露吗？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 核对班级权限与凭据范围。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 用两班账号互查资源，扫描 Git 历史、工作区、页面、日志及两类镜像。 |
+| 性能 | 教师打开测验列表要等多久？ | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 分析耗时环节。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>人工确认</b></kbd> 按完整列表接口验收。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 以 10 并发压测，要求 P95 ≤ 300 ms、吞吐 ≥ 40 次/秒，实测 102.45 ms、235.84 次/秒。 |
 
 ## 3　审核记录
 
-- **队列采样（AI 自审与脚本）。** 已采样的空队列应显示 0。首版丢弃空分组样本，误报“暂无”。修复后，隔离 MySQL 的实际积压 0 出现在面板上。[reports/review-02.md][review02]
-- **告警登录（脚本）。** 非 ASCII 无效口令应返回 401/1101，实得 503/1500。修正口令比较后，含该反例的 41 项回归通过。[reports/review-03.md][review03]
-- **列表延迟（同伴评审）。** ricemin0216 要求即使分页 SQL 只耗时 5 ms，列表 API 达到 350 ms 也必须拦截。小组补上这一用例，故意误选 SQL 时断言失败，改回后通过。原评审人于 12 月 7 日批准。[reports/review-05.md][review05] · [评审原文][decision] · [新增用例][budget-test]
+| # | 用什么手段查 | 查了什么 | 怎么判的 | 结果 |
+| --- | --- | --- | --- | --- |
+| 1 | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>AI 自审</b></kbd> 核对采样逻辑。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 构造空队列。 | 告警面板如何显示待办数 | 有采样且无待办应显示 0，未采样才显示“暂无”。 | 首轮误报“暂无”。将有效样本中缺失的待办分组按 0 计，面板实测显示 0，41 项相关回归通过。[`reports/review-02.md`][review02] |
+| 2 | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 提交异常口令。 | 告警登录收到含非 ASCII 字符的无效口令 | 应返回 HTTP 401、业务码 1101，表示认证失败。 | 首轮误报服务故障（503/1500）。修正口令校验与比较后，该反例返回 401/1101，另有 2 项 TLS／浏览器测试通过。[`reports/review-03.md`][review03] |
+| 3 | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 独立 AI 验收员运行用例，核对 MySQL 更新语句。 | 教师修改本班讲义标题 | 更新须同时匹配班级、讲义编号和当前修订号。 | 早期部分更新只按讲义编号定位。复测时，更新语句包含上述三个条件，标题修改成功，修订号从 1 增至 2。[`reports/review-04.md`][review04] |
+| 4 | <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>人工确认</b></kbd> 在 [PR #94][decision] 中确定接口耗时的验收判据。<kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd> 验证拦截结果。 | 教师打开测验列表时，按哪段耗时验收 | 10 并发时，完整列表接口的 P95 超过 300 ms 就应阻止合入。 | 按评审意见补充[回归用例][budget-test]，模拟 SQL 与接口的 P95 分别为 5 ms 和 350 ms。误选 SQL 时用例失败，改用接口指标后 6 项单测通过，评审人批准。[`reports/review-05.md`][review05] |
 
-## 4　并发、事务与权限
+## 4　高风险三查
 
-冻结版 `6503c13` 的三份实测各附定向命令，第 5 节的工程门禁也会运行这些用例。
+- **并发** <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd>　8 名学生同时交卷，由两个后台进程评分，每人应只计一次。实测恰有 8 份提交、8 份成绩，同一学生用相同幂等键重试取回原任务。[`reports/risk-concurrency.md`][risk-concurrency]
+- **事务** <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd>　注入评分写入故障，检查事务是否完整回滚。实测正式提交为 0、看板均分为空。另将同一出题事件投递两次，库中仅有 1 道待审题和 1 条任务结果。[`reports/risk-transaction.md`][risk-transaction]
+- **权限** <kbd style="color:#982734;border:1px solid #ba626a;border-radius:4px;background:#fff5f5;padding:0 4px;white-space:nowrap"><b>脚本</b></kbd>　两个班分别读取讲义、检索同一专属词。实测本班命中并能核对出处，跨班直接读取与资源不存在同为 404/1300，跨班检索返回空集且无引文。[`reports/risk-authz.md`][risk-authz]
 
-- **并发交卷。** 八名学生同时交卷，每人只应计分一次。遇到 503 最多重试两次，八人最终均获 202。两个线程各运行一个 worker，库中恰有八份提交、八份成绩。同人同键重发取回原任务。[reports/risk-concurrency.md][risk-concurrency]
-- **事务恢复。** 在真实 Kafka 和 MySQL 间重放出题事件，要求重复投递只生效一次。两个消费位置读到同一事件，库中仅有一道待审题和一条任务结果。[reports/risk-transaction.md][risk-transaction]
-- **资源权限。** 用两班账号读取讲义，核对资源隔离。跨班与不存在同为 404/1300。本班关键词能查到原文，另一班查同词结果为空、没有引文。[reports/risk-authz.md][risk-authz]
+三项结果来自版本 `6503c13`。按 [`README.md`][readme] 配好测试服务器后，可在仓库根目录复跑：
+
+```sh
+uv run --locked python scripts/check_pytest.py -q tests/integration/test_compose.py \
+  -k 'cold_start_and_recovery or real_kafka_and_candidate_recovery or security_precheck'
+```
 
 ## 5　门禁与演示
 
-PR #42 将存活探针的预期从 200 改为 201。实际返回 200，`make check` 退出 2，主干阻止合并。恢复断言后转绿，经评审合入。候选 `47d620e` 的两道必需门禁均退出 0，740 项单元/API、4 项启动、1 项压测、19 项集成/浏览器测试通过。[reports/gate-red-green.md][red-green] · [红轮][red] · [绿轮][green] · [候选 CI][candidate-ci]
-
-按仓库说明配好测试服务器，在根目录运行下列命令。权限预检会为同一提交采集页面、日志和镜像。[环境与启动说明][readme]
+- **一次真实拦截**　[PR #42][gate-pr] 将 `/live` 的测试预期从 200 改为 201，实际仍返回 200。`make check` 退出 2，主干阻止合并。恢复断言后 CI 转绿，经评审合入。[`reports/gate-red-green.md`][red-green]
+- **验证命令**　按根目录 [`README.md`][readme] 配好测试服务器后依次执行。在提交 [`47d620e`][candidate-ci] 上，两道门禁均退出 0，740 项单元／接口测试、4 项启动测试、1 项压测、19 项集成／浏览器测试通过，高危及严重依赖漏洞均为 0。
 
 ```sh
 make check &&
@@ -58,30 +69,26 @@ CAMPUSCLAW_SECURITY_ASSETS="$assets" uv run --locked python scripts/check_pytest
 make check-security SECURITY_ASSETS="$assets"
 ```
 
-小组实操走通了教师上传讲义、同班学生问答、外班不可见，以及教师手工建题、学生交卷。腾讯云隔离测试另用真实模型从讲义生成了一道待审题。[师生实操][manual] · [真实模型复验][tencent]
+- **演示录屏**　3 分钟内先介绍项目，依次展示上述命令及结果，再登录教师账号上传讲义，切换学生账号提问并打开引用原文。
 
-## 6　返工复盘
+## 6　复盘
 
-安全归档列出的两次最高成本返工中，有一次留下了完整计时。任务 5.2 已勾选，场景 PSC-B02 却仍指向“待验证”，14:04 门禁退出 2。绑定真实四步实验后，14:15 转绿，其中重跑 12 项集成测试耗时 462.19 秒。下次先查场景映射，再勾选任务。[reports/security-fix-log.md][rework-index] · [reports/security-rework.md][rework]
+场景映射漏改是安全归档中代价最大的两次返工之一。任务 5.2 已勾选，[`tests/scenario-map.json`][scenarios] 中的 PSC-B02 仍标为“待验证”。14:04 门禁失败，改为关联已执行的四步实验后，14:15 复测通过。前后约 11 分钟，其中重跑 12 项集成测试耗时 462.19 秒。此后应先核对场景对应的断言，再勾选任务。[`reports/security-rework.md`][rework]
 
-[repo]: https://github.com/WafoeX/CampusClaw-Team
-[revision]: https://github.com/WafoeX/CampusClaw-Team/commit/47d620e5596f366fb21291ef5540f74333d08dad
-[records]: https://github.com/WafoeX/CampusClaw-Team/blob/c16283a6fef090d13ce89e8079ed0c85c4d4d4c9/reports/README.md#项目成果与成员分工
-[audit]: https://github.com/WafoeX/CampusClaw-Team/blob/c16283a6fef090d13ce89e8079ed0c85c4d4d4c9/docs/changes/2026-12-05-lesson-11-report.md#补测后的逐项复核
 [ask-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/23
 [mcp-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/26
 [quiz-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/25
 [jobs-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/27
-[bench-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/45
+[decision]: https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767
 [submit-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/78
 [score-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/76
 [mistake-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/77
-[pr94]: https://github.com/WafoeX/CampusClaw-Team/pull/94
-[decision]: https://github.com/WafoeX/CampusClaw-Team/pull/94#pullrequestreview-6208582767
-[manual]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/manual-acceptance.md#wafoex-在-827a6ff-的师生实操
-[tencent]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/releases/2026-12-06-tencent-lesson11-test.md
+[repo]: https://github.com/WafoeX/CampusClaw-Team
+[records-dir]: https://github.com/WafoeX/CampusClaw-Team/tree/c16283a6fef090d13ce89e8079ed0c85c4d4d4c9/reports
 [guide]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/docs/user-guide.md
 [rules]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/AGENTS.md
+[standards]: https://github.com/WafoeX/CampusClaw-Team/tree/79a76967b44dae04d201be93d454a0131a6dcdce/docs/standards
+[review-skill]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/.agents/skills/project-review/SKILL.md
 [cases]: https://github.com/WafoeX/CampusClaw-Team/tree/79a76967b44dae04d201be93d454a0131a6dcdce/apitest/cases
 [scenarios]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/scenario-map.json
 [bench-script]: https://github.com/WafoeX/CampusClaw-Team/blob/47d620e5596f366fb21291ef5540f74333d08dad/tests/bench/teaching_bench.py
@@ -89,18 +96,15 @@ make check-security SECURITY_ASSETS="$assets"
 [make]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/Makefile
 [ci]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/.github/workflows/skeleton-check.yml
 [readme]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/README.md
-[gate-job]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47795211120/job/146547139782#step:7:1
-[security-job]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47795211120/job/146547139420#step:5:1
-[budget-test]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/unit/test_teaching_bench_gate.py#L19-L25
 [review02]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/review-02.md
 [review03]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/review-03.md
+[review04]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/review-04.md
+[budget-test]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/tests/unit/test_teaching_bench_gate.py#L19-L25
 [review05]: https://github.com/WafoeX/CampusClaw-Team/blob/929178ed91138dfd7124fa9f1c9988056d571320/reports/review-05.md
 [risk-concurrency]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-concurrency.md
 [risk-transaction]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-transaction.md
 [risk-authz]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/risk-authz.md
+[gate-pr]: https://github.com/WafoeX/CampusClaw-Team/pull/42
 [red-green]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/gate-red-green.md
-[red]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/44030607570
-[green]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/44030820957
 [candidate-ci]: https://github.com/WafoeX/CampusClaw-Team/actions/runs/47795211120
-[rework-index]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/security-fix-log.md
 [rework]: https://github.com/WafoeX/CampusClaw-Team/blob/79a76967b44dae04d201be93d454a0131a6dcdce/reports/security-rework.md
